@@ -2,7 +2,7 @@ import os, sys, importlib, gc, re
 from functools import partial
 from collections import deque
 
-from PyQt6.QtCore import QTimer
+from PyQt6.QtCore import QTimer, QPoint, QSize
 from PyQt6.QtWidgets import QWidget, QFrame, QLineEdit
 from PyQt6.QtWidgets import QSlider, QMenu, QRadioButton
 from PyQt6.QtWidgets import QAbstractButton, QPushButton, QCheckBox
@@ -10,6 +10,8 @@ from PyQt6.QtWidgets import QLabel, QLCDNumber, QListView
 from PyQt6.QtWidgets import QAbstractSpinBox, QDoubleSpinBox, QSpinBox
 from PyQt6.QtWidgets import QProgressBar, QButtonGroup
 from PyQt6.QtWidgets import QTabWidget, QVBoxLayout
+from PyQt6.QtWidgets import QSizePolicy
+
 from PyQt6.QtGui import QAction, QFont
 from PyQt6.sip import isdeleted  # Import the sip module
 
@@ -86,21 +88,82 @@ TYPE_ALIASES = {
 }
 
 MAX_PIN_LEN = 33 # 41 max HAL_NAME_LEN minus 8 chars for 'flexhal.'
-#VALID_HAL_PIN_RE = re.compile(r'^[!-~]+$')
-# Matches any character outside printable ASCII (! to ~) OR #, ', ", \
-#INVALID_HAL_CHAR_RE = re.compile(r'[^!-~]|[#\'"\\]')
-#INVALID_HAL_CHARS_RE = re.compile(r'[#\'"\\]')
-#INVALID_HAL_CHAR_RE = re.compile(r'[^a-zA-Z0-9\-_.:/]')
 INVALID_HAL_CHAR_RE = re.compile(r'[^a-zA-Z0-9\-_.]')
 
-
 def set_screen(parent):
+	position = parent.settings.value('gui/window_position', type=QPoint)
+	size = parent.settings.value('gui/window_size', type=QSize)
+	state = parent.settings.value('gui/window_state', 'normal', type=str)
+
+	horz_policy = parent.sizePolicy().horizontalPolicy()
+	vert_policy = parent.sizePolicy().verticalPolicy()
+
+	is_horz_fixed = horz_policy == QSizePolicy.Policy.Fixed
+	is_vert_fixed = vert_policy == QSizePolicy.Policy.Fixed
+
+	# 1. Restore saved size for any axis that is NOT Fixed in Qt Designer
+	if size is not None and size.isValid():
+		target_w = parent.width() if is_horz_fixed else size.width()
+		target_h = parent.height() if is_vert_fixed else size.height()
+		parent.resize(target_w, target_h)
+
+	# 2. Enforce Fixed size on the Linux window manager if set in Qt Designer
+	if is_horz_fixed and is_vert_fixed:
+		parent.setFixedSize(parent.size())
+	elif is_horz_fixed:
+		parent.setFixedWidth(parent.width())
+	elif is_vert_fixed:
+		parent.setFixedHeight(parent.height())
+
+	# 3. Restore exact screen position
+	if position is not None and not position.isNull():
+		parent.move(position)
+
+
+	# QSizePolicy.Policy.Fixed
+	# QSizePolicy.Policy.Minimum
+	# QSizePolicy.Policy.Maximum
+	# QSizePolicy.Policy.Preferred
+	# QSizePolicy.Policy.Expanding
+	# QSizePolicy.Policy.MinimumExpanding
+	# QSizePolicy.Policy.Ignored
+
+	'''
+	horz_size_policy = parent.sizePolicy().horizontalPolicy()
+	print(f'horz_size_policy {horz_size_policy}')
+	vert_size_policy = parent.sizePolicy().verticalPolicy()
+	print(f'vert_size_policy {vert_size_policy}')
+	window_size_policy = horz_size_policy and vert_size_policy
+	print(f'window_size_policy {window_size_policy}')
+	'''
+
+	#if not window_size_policy: FIXME add window size policy to not use settings
 	# Restores window size, position, and maximization state.
+	'''
+	size = parent.settings.value('gui/window_size')
+	print(f'size {size}')
+	position = parent.settings.value('gui/window_position')
+	print(f'position {position}')
+	state = parent.settings.value('gui/window_state')
+	print(f'state {state}')
 	geometry = parent.settings.value('gui/geometry')
+	print(f'geometry {geometry}')
+
+	position = parent.settings.value('gui/window_position')
+	print(f'position {position}')
+	size = parent.settings.value('gui/window_size')
+	print(f'size {size}')
+	#state = parent.settings.value("window_state", "normal", type=str)
+
+	if position is not None:
+		parent.move(position)
+
+	#parent.resize(size)
 	if geometry:
 		parent.restoreGeometry(geometry)
 	else:
 		parent.move(0, 0) # if no settings move window to upper left corner
+	'''
 
 def setup_vars(parent):
 	parent.program_units = False

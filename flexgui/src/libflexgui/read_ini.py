@@ -312,7 +312,14 @@ def read(parent):
 		parent.qss_file = False
 
 	# check for screen size, a non valid entry will just use self.show()
-	parent.screen_size = parent.inifile.find('FLEXGUI', 'SIZE') or 'normal'
+	parent.screen_size = parent.inifile.find('FLEXGUI', 'SIZE') # returns None if not found
+	if parent.screen_size is not None: # verify it's a good value
+		choices = ['minimized', 'normal', 'maximized', 'full', 'rpi_full']
+		if parent.screen_size.lower() in choices:
+			parent.screen_size = parent.screen_size.lower()
+		else:
+			parent.screen_size = None
+			print('bogus screen size') # FIXME do an error dialog
 
 	# check for touch screen defaults, anything other than true is false
 	touch_spinbox = parent.inifile.find('FLEXGUI', 'TOUCH_SPINBOX') or 'false'

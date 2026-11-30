@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import QApplication, QMainWindow, QSplashScreen
 from PyQt6.QtWidgets import QComboBox, QListWidget, QRadioButton
 from PyQt6.QtWidgets import QListView, QSpinBox, QDoubleSpinBox
 from PyQt6.QtWidgets import QLineEdit, QPlainTextEdit, QMessageBox
+from PyQt6.QtWidgets import QSizePolicy
 from PyQt6.uic import loadUi
 from PyQt6.QtCore import QObject, Qt, QTimer, QEvent, QProcess
 from PyQt6.QtGui import QPixmap, QFont
@@ -491,46 +492,57 @@ class flexgui(QMainWindow):
 		app.installEventFilter(self.keyboard_jog)
 
 		# set the inital screen size if the SIZE key is found in the ini
-		match self.screen_size:
-			case 'minimized':
-				self.showMinimized()
+		if self.screen_size is not None:
+			match self.screen_size:
+				case 'minimized':
+					self.showMinimized()
+					print('showMinimized')
 
-			case 'normal':
-				self.showNormal()
+				case 'normal':
+					self.showNormal()
+					print('showNormal')
 
-			case 'maximized':
-				self.showMaximized()
+				case 'maximized':
+					self.showMaximized()
+					print('showMaximized')
 
-			case 'full':
-				# Removes the minimize/maximize buttons and forces the window to stay on top
-				self.setWindowFlags( Qt.WindowType.Window
-				| Qt.WindowType.CustomizeWindowHint
-				| Qt.WindowType.WindowStaysOnTopHint )
-				self.showFullScreen()
-
-			case "rpi_full":
-				session = os.environ.get("XDG_SESSION_TYPE", "").lower()
-
-				if session == "wayland":
-					# Wayland rule (Pi 5 & newer Pi 4 OS):
-					# Map first, then force the state handle
-					self.show()
-					if self.windowHandle():
-						self.windowHandle().setWindowState(
-						Qt.WindowState.WindowFullScreen
-					)
-				else:
-					# X11 rule (Older Pi 4 OS configurations):
-					# Traditional flags + direct fullscreen call
+				case 'full':
+					# Removes the minimize/maximize buttons and forces the window to stay on top
 					self.setWindowFlags( Qt.WindowType.Window
 					| Qt.WindowType.CustomizeWindowHint
 					| Qt.WindowType.WindowStaysOnTopHint )
 					self.showFullScreen()
+					print('showMinimized')
 
-			case _: # no SIZE key is found
-				self.show()
+				case "rpi_full":
+					session = os.environ.get("XDG_SESSION_TYPE", "").lower()
+					if session == "wayland":
+						# Wayland rule (Pi 5 & newer Pi 4 OS):
+						# Map first, then force the state handle
+						self.show()
+						if self.windowHandle():
+							self.windowHandle().setWindowState(
+							Qt.WindowState.WindowFullScreen)
+					else:
+						# X11 rule (Older Pi 4 OS configurations):
+						# Traditional flags + direct fullscreen call
+						self.setWindowFlags( Qt.WindowType.Window
+						| Qt.WindowType.CustomizeWindowHint
+						| Qt.WindowType.WindowStaysOnTopHint )
+						self.showFullScreen()
 
-		# Defer reading geometry until the event loop finishes showing the window
+		else: # no SIZE key is found in the ini
+			state = self.settings.value("gui/window_state", "normal")
+			match state:
+				case "minimized":
+					self.show()
+					QTimer.singleShot(10, self.showMinimized)
+				case "maximized":
+					self.showMaximized()
+				case _:
+					self.show()
+
+		# Defer reading geometry until the event loop finishes showing the window FIXME remove this when done testing
 		QTimer.singleShot(0, lambda: print_window_size(self))
 
 		def print_window_size(self):
