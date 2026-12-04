@@ -471,6 +471,50 @@ Special Labels
 Run from line label `start_line_lb` displays the current selected line in the NC
 code file.
 
+Axis Labels
+===========
+
+Axis labels can have QSS stylesheet formmating to show the homed state of each
+axis. The object name of each axis label is in the table below.
+
+.. csv-table:: **Axis Homed Labels**
+   :width: 100%
+   :align: center
+   :widths: 33 33 33
+
+	axis_lb_x, axis_lb_y, axis_lb_z
+	axis_lb_a, axis_lb_b, axis_lb_c
+	axis_lb_u, axis_lb_v, axis_lb_w
+
+In your QSS file add the following and change the colors to suit your
+configuration colors.
+
+.. code-block:: text
+
+	/* Axis badge base */
+	QLabel[objectName^="axis_lb_"] {
+		font-size: 30px;
+		font-weight: bold;
+		background-color: #0b111a;
+		border: 2px solid #355070;
+		border-radius: 10px;
+		padding: 2px 10px;
+	}
+
+	/* Axis is Homed */
+	QLabel[objectName^="axis_lb_"][homed="true"] {
+		/*color: #38bdf8;*/ /* Bright cyan-blue (native to blue theme) */
+		color: #00ce00;
+		border-color: #16a34a;
+	}
+
+	/* Axis is not Homed */
+	QLabel[objectName^="axis_lb_"][homed="false"] {
+		color: #fbbf24; /* Warm amber-gold (complements navy without clashing like red) */
+		border-color: #d97706;
+	}
+
+
 Axis Position Labels
 ====================
 
