@@ -438,12 +438,31 @@ def io_watch(parent):
 		if float_value != hal_value:
 			getattr(parent, key).setValue(hal_value)
 
+def is_axis_homed(parent, axis_letter):
+	parent.status.poll()
+	joint = parent.axis_joint_map.get(axis_letter.upper())
+
+	if joint is None:
+		return False
+
+	return bool(parent.status.homed[joint])
+
 def update_home_controls(parent):
 	parent.status.poll()
 	if parent.probing:
 		for item in parent.unhome_controls:
 			getattr(parent, item).setEnabled(False)
 		return
+
+	for axis, child in parent.axis_labels.items():
+		joint = parent.axis_joint_map.get(axis.upper())
+		is_homed = bool(joint is not None and parent.status.homed[joint])
+
+		# Only re-polish the widget when the state changes
+		if child.property('homed') != is_homed:
+			child.setProperty('homed', is_homed)
+			child.style().unpolish(child)
+			child.style().polish(child)
 
 	if parent.status.task_state == emc.STATE_ON:
 		if parent.status.task_mode == emc.MODE_MANUAL:

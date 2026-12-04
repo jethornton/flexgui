@@ -1209,6 +1209,18 @@ def setup_buttons(parent): # connect buttons to functions
 				info = 'This button will not flash.'
 				dialogs.error_msg_ok(parent, title, msg, info)
 
+def setup_labels(parent):
+	parent.axis_labels = {}
+	for axis in AXES:
+		name = f'axis_lb_{axis}'
+		if name in parent.child_names:
+			child = getattr(parent, name)
+			# Set initial default state
+			child.setProperty('homed', False)
+			parent.axis_labels[axis] = child
+	for key, value in parent.axis_labels.items():
+		print(key, value)
+
 def setup_status_labels(parent):
 	parent.stat_dict = {'adaptive_feed_enabled': {0: False, 1: True},
 	'motion_mode': {1: 'TRAJ_MODE_FREE', 2: 'TRAJ_MODE_COORD', 3: 'TRAJ_MODE_TELEOP'},
