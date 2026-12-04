@@ -5,12 +5,12 @@ QPushButton {
 	background-color: #000099;
 	font-family: "DejaVu Sans Mono", "Monospace", "Courier New", monospace;
 	font-size: 15pt;
+	font-weight: bold;
 	min-width: 75px;
 	min-height: 75px;
-	font-weight: bold;
 	border-width: 5px;
 	border-style: outset;
-	border-color: #ffffff;
+	border-color: #0000fc;
 	border-radius: 6px;
 	padding: 4px;
 }
@@ -36,14 +36,38 @@ QPushButton:checked {
 
 /* Disabled State: Flat 'solid' low-contrast border */
 QPushButton:disabled {
-	background-color: #22252a;
-	border-width: 2px;
+	background-color: #262626;
 	border-style: solid;
-	border-color: #2f333a;
-	color: #666c75;
+	border-color: #4d4d4d;
+	color: #737373;
 }
 
 /* Special settings */
+
+/* Axis badge color */
+QLabel[objectName^="axis_lb_"] {
+	font-family: "DejaVu Sans Mono", "Monospace", "Courier New", monospace;
+	font-size: 24pt;
+	font-weight: bold;
+	border: 2px solid;
+	border-radius: 10px;
+	font-weight: bold;
+}
+
+QLabel[objectName^="axis_lb_"][homed="true"] {
+	/* Contrast Ratio 9.06:1 */
+	color: #4ade80; /* Crisp mint/emerald green */
+	background-color: #06281e; /* Deep teal-green (blends cleanly with blue) */
+	border-color: #22c55e;
+}
+
+QLabel[objectName^="axis_lb_"][homed="false"] {
+	/* Contrast Ratio 8.83:1 */
+	color: #fca5a5; /* Bright soft red (high contrast against dark fill) */
+	background-color: #3b0d14; /* Deep burgundy/wine (avoids muddy purple against blue) */
+	border-color: #ef4444;
+}
+
 
 QFrame#controls_frame QPushButton {
 	min-width: 80px;
@@ -57,6 +81,11 @@ QFrame#dro_frame QLabel {
 	font-family: "DejaVu Sans Mono", "Monospace", "Courier New", monospace;
 	font-size: 18pt;
 	font-weight: 900;
+}
+/* Optional: Style vertical QFrame lines inside dro_frame */
+#dro_frame QFrame[frameShape="5"] { /* 5 = VLine */
+	color: #3b82f6;
+	max-width: 2px;
 }
 
 
