@@ -283,6 +283,7 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 		if not self.display_loaded:
 			super(emc_plot ,self).showEvent(event)
 			self.set_current_view()
+			#self.zoom_to_extents()
 			self.display_loaded = True
 
 	def load(self, filename = None):
@@ -471,6 +472,7 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 	# setup details when window shows
 	def realize(self):
 		self.set_current_view()
+		#self.zoom_to_extents()
 		# if user view has not been preset - set it now
 		# as it's in a reasonable place
 		if not self._presetFlag:
@@ -1057,6 +1059,20 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 	####################################
 	# view controls
 	####################################
+	def extents_info(self):
+		if self._current_file and getattr(self, 'canon', None):
+			min_ext = self.canon.min_extents
+			max_ext = self.canon.max_extents
+		else:
+			min_ext, max_ext = self.soft_limits()
+
+		mid = [(a + b) / 2.0 for a, b in zip(max_ext, min_ext)]
+		size = [(a - b) for a, b in zip(max_ext, min_ext)]
+		return mid, size
+
+	def zoom_to_extents(self):
+		self.set_current_view()
+
 	def set_prime(self, x, y):
 		if self.select_primed:
 			primedx, primedy = self.select_primed
