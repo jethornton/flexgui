@@ -132,30 +132,35 @@ def action_edit(parent): # actionEdit
 def action_reload(parent): # actionReload
 	parent.status.poll()
 	nc_code_file = parent.status.file or False
+
 	if nc_code_file:
 		parent.command.program_open(nc_code_file)
-		if 'plot_widget' in parent.child_names:
-			parent.plotter.clear_live_plotter()
-			parent.plotter.update()
-			parent.plotter.load(nc_code_file)
-		if 'gcode_pte' in parent.child_names:
+
+	if 'gcode_pte' in parent.child_names:
+		if nc_code_file:
 			with open(nc_code_file) as f:
 				parent.gcode_pte.setPlainText(f.read())
 				parent.file_changed = False
+		elif not parent.gcode_pte.document().isEmpty():
+			action_save_as(parent)
 
-		# This updates the LED
-		if 'save_pb' in parent.child_names:
-			if hasattr(parent.save_pb, 'state'):
-				parent.save_pb.state = False
-		if 'save_as_pb' in parent.child_names:
-			if hasattr(parent.save_as_pb, 'state'):
-				parent.save_as_pb.state = False
-		if 'reload_pb' in parent.child_names:
-			if hasattr(parent.reload_pb, 'state'):
-				parent.reload_pb.state = False
+	if 'plot_widget' in parent.child_names:
+		if nc_code_file:
+			parent.plotter.clear_live_plotter()
+			parent.plotter.update()
+			parent.plotter.load(nc_code_file)
 
-	elif not parent.gcode_pte.document().isEmpty():
-		action_save_as(parent)
+	# This updates the LED buttons
+	if 'save_pb' in parent.child_names:
+		if hasattr(parent.save_pb, 'state'):
+			parent.save_pb.state = False
+	if 'save_as_pb' in parent.child_names:
+		if hasattr(parent.save_as_pb, 'state'):
+			parent.save_as_pb.state = False
+	if 'reload_pb' in parent.child_names:
+		if hasattr(parent.reload_pb, 'state'):
+			parent.reload_pb.state = False
+
 
 def action_save(parent): # actionSave requires the QPlainTextEdit gcode_pte
 	nc_code_file = parent.status.file or False
