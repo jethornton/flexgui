@@ -12,7 +12,7 @@ from PyQt6.QtWidgets import QProgressBar, QButtonGroup
 from PyQt6.QtWidgets import QTabWidget, QVBoxLayout
 from PyQt6.QtWidgets import QSizePolicy
 
-from PyQt6.QtGui import QAction, QFont
+from PyQt6.QtGui import QAction, QFont, QColor
 from PyQt6.sip import isdeleted  # Import the sip module
 
 import hal
@@ -133,7 +133,7 @@ def setup_vars(parent):
 	parent.nccode_le = []
 	parent.keyboard_le = []
 	parent.nc_viewer = []
-	parent.led_pin_names = []
+	#parent.led_pin_names = []
 
 	# put any variables in here that might be called during startup
 	parent.selected_style = '''
@@ -408,7 +408,7 @@ def setup_hal_leds(parent):
 			new_led.setObjectName(led_dict['name'])
 			setattr(parent, led_dict['name'], new_led) # give the new label the old name
 			parent.hal_leds[led_dict['name']] = led_dict['pin_name']
-			parent.led_pin_names.append(pin_name)
+			#parent.led_pin_names.append(pin_name)
 
 def setup_hal_led_text_labels(parent):
 	parent.hal_led_text_labels = {}
@@ -417,9 +417,6 @@ def setup_hal_led_text_labels(parent):
 			continue
 
 		if child.property('function') == 'hal_led_text':
-			obj_name = child.objectName()
-			pin_name = child.property('pin_name')
-
 			if not validate_pin_name(parent, child): # FIXME this needs to be later
 				continue
 
@@ -459,7 +456,7 @@ def setup_hal_led_text_labels(parent):
 			new_led.setObjectName(led_dict['name'])
 			setattr(parent, led_dict['name'], new_led) # give the new label the old name
 			parent.hal_led_text_labels[led_dict['name']] = pin_name
-			parent.led_pin_names.append(pin_name)
+			#parent.led_pin_names.append(pin_name)
 
 def setup_hal_led_labels(parent):
 	parent.hal_led_labels = {}
@@ -468,9 +465,6 @@ def setup_hal_led_labels(parent):
 			continue
 
 		if child.property('function') == 'hal_led_label':
-			pin_name = child.property('pin_name')
-			obj_name = child.objectName()
-
 			if not validate_pin_name(parent, child): # FIXME this needs to be later
 				continue
 
@@ -514,7 +508,6 @@ def setup_hal_led_labels(parent):
 			new_label.setObjectName(led_dict['name'])
 			setattr(parent, led_dict['name'], new_label) # give the new label the old name
 			parent.hal_led_labels[led_dict['name']] = led_dict['pin_name']
-			parent.led_pin_names.append(pin_name)
 
 def setup_hal_led_buttons(parent):
 	##### HAL LED QPushButtons #####
@@ -586,34 +579,39 @@ def setup_hal_led_buttons(parent):
 			gc.collect()
 			new_button.setObjectName(led_dict['name'])
 			setattr(parent, led_dict['name'], new_button) # give the new button the old name
-			parent.led_pin_names.append(pin_name)
 
 	##### LED Indicator QPushButton #####
 	# Control Button with a LED in the upper right corner, Bool=led_indicator
+	led_prop_map = {
+		'led_diameter': ('diameter', parent.led_diameter, float),
+		'led_right_offset': ('right_offset', parent.led_right_offset, float),
+		'led_top_offset': ('top_offset', parent.led_top_offset, float),
+		'led_on_color': ('on_color', parent.led_on_color, QColor),
+		'led_off_color': ('off_color', parent.led_off_color, QColor),
+	}
+	reserved_keys = {'name', 'text', 'led_indicator', *led_prop_map.keys()}
+
 	for child in parent.findChildren(QPushButton):
 		if isdeleted(child):
 			continue
 
-		if child.property('led_indicator'): # FIXME why is pin_name commented out?
-			obj_name = child.objectName()
-			#pin_name = child.property('pin_name')
-			btn_text = child.text()
+		if child.property('led_indicator'):
+			btn_dict = {
+				'name': child.objectName(),
+				'text': child.text(),
+			}
 
-			btn_dict = {}
-			btn_dict['name'] = child.objectName()
-			btn_dict['text'] = child.text()
-			skip_names = ['diameter', 'right_offset', 'top_offset', 'on_color', 'off_color']
 			# get dynamic properties that are not specific to led
 			for prop_name_bytes in child.dynamicPropertyNames():
 				prop_name = prop_name_bytes.data().decode('utf-8')
-				prop_value = child.property(prop_name)
-				if prop_name not in skip_names: # add other properties not specific to led
-					btn_dict[prop_name] = prop_value
-			btn_dict['diameter'] = child.property('led_diameter') or parent.led_diameter
-			btn_dict['right_offset'] = child.property('led_right_offset') or parent.led_right_offset
-			btn_dict['top_offset'] = child.property('led_top_offset') or parent.led_top_offset
-			btn_dict['on_color'] = child.property('led_on_color') or parent.led_on_color
-			btn_dict['off_color'] = child.property('led_off_color') or parent.led_off_color
+				if prop_name not in reserved_keys:
+					btn_dict[prop_name] = child.property(prop_name)
+
+			# preserve 0 values by checking "is not None" instead of "or"
+			for qt_prop, (kwarg_key, default_val, cast) in led_prop_map.items():
+				val = child.property(qt_prop)
+				btn_dict[kwarg_key] = cast(val if val is not None else default_val)
+
 			new_button = IndicatorButton(**btn_dict)
 
 			layout = child.parent().layout()
@@ -630,9 +628,7 @@ def setup_hal_led_buttons(parent):
 			# copy dynamic properties
 			for prop_name_bytearray in child.dynamicPropertyNames():
 				prop_name = prop_name_bytearray.data().decode('utf-8')
-				prop_value = child.property(prop_name)
-				# Set the property on the new button
-				new_button.setProperty(prop_name, prop_value)
+				new_button.setProperty(prop_name, child.property(prop_name))
 
 			# copy style from old button to new button
 			new_button.setFont(child.font())
@@ -645,8 +641,7 @@ def setup_hal_led_buttons(parent):
 			child.deleteLater()
 			gc.collect()
 			new_button.setObjectName(btn_dict['name'])
-			setattr(parent, btn_dict['name'], new_button) # give the new button the old name
-			#parent.led_pin_names.append(pin_name)
+			setattr(parent, btn_dict['name'], new_button)
 
 '''
 from this point on use parent.child_names to get the widgets because the LED

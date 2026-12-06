@@ -189,7 +189,6 @@ class LEDTextLabel(QLabel):
 	# expose property
 	state = pyqtProperty(bool, getLed, setLed)
 
-# A QPushButton with a LED in the upper right corner
 # QPushButton HAL LED in upper right corner, String function=hal_led_button
 class LEDButton(QPushButton):
 	_state = False
@@ -217,7 +216,6 @@ class LEDButton(QPushButton):
 		y = self._top_offset
 		painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
 
-
 		color = self._on_color if self._state else self._off_color
 		gradient = radial_gradient(x, y, self._diameter, color)
 
@@ -234,43 +232,40 @@ class LEDButton(QPushButton):
 
 # Control Button with a LED in the upper right corner, Bool=led_indicator
 class IndicatorButton(QPushButton):
-	_state = False
-
 	def __init__(self, **kwargs):
 		super().__init__()
-		self.setText(kwargs['text'])
-		self._diameter = kwargs['diameter']
-		self._top_offset = kwargs['top_offset']
-		self._right_offset = kwargs['right_offset']
-		self._on_color = kwargs['on_color']
-		self._off_color = kwargs['off_color']
+		self._state = False
+		self.setText(kwargs.get('text', ''))
+		self._diameter = float(kwargs.get('diameter', 10))
+		self._top_offset = float(kwargs.get('top_offset', 5))
+		self._right_offset = float(kwargs.get('right_offset', 5))
+		self._on_color = QColor(kwargs.get('on_color', 'green'))
+		self._off_color = QColor(kwargs.get('off_color', 'red'))
 
 	def paintEvent(self, event):
 		super().paintEvent(event)
 		painter = QPainter(self)
-		size = self.rect()
-		x_center = size.width() - ((self._diameter / 2) + self._right_offset)
-		y_center = (self._diameter / 2) + self._top_offset
-		x = size.width() - self._diameter - self._right_offset
-		y = self._top_offset
 		painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+
+		x = self.width() - self._diameter - self._right_offset
+		y = self._top_offset
+		led_rect = QRectF(x, y, self._diameter, self._diameter)
 
 		color = self._on_color if self._state else self._off_color
 		gradient = radial_gradient(x, y, self._diameter, color)
 
 		painter.setBrush(QBrush(gradient))
-		painter.setPen(color)
-		painter.drawEllipse(QPointF(x_center, y_center), self._diameter / 2, self._diameter / 2)
+		painter.setPen(Qt.PenStyle.NoPen)
+		painter.drawEllipse(led_rect)
 
 	def setLed(self, val):
 		if self._state != val:
 			self._state = val
-			self.update() # only trigger paintEvent when the state changes
+			self.update()
 
 	def getLed(self):
 		return self._state
 
-	# expose property
 	state = pyqtProperty(bool, getLed, setLed)
 
 # A QLabel with a HAL pin and a LED in the upper right corner
