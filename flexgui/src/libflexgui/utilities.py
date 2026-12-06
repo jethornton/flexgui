@@ -567,7 +567,7 @@ def update_controls(parent):
 	tool_loaded = parent.status.tool_in_spindle
 	interp_state = parent.status.interp_state
 	# INTERP_IDLE INTERP_READING INTERP_PAUSED INTERP_WAITING
-	motion_mode = parent.status.motion_mode
+	# motion_mode = parent.status.motion_mode FIXME not used at this time maybe later
 	#TRAJ_MODE_FREE TRAJ_MODE_COORD TRAJ_MODE_TELEOP
 	motion_type = parent.status.motion_type
 	# MOTION_TYPE_NONE MOTION_TYPE_TRAVERSE MOTION_TYPE_FEED MOTION_TYPE_ARC
@@ -578,7 +578,7 @@ def update_controls(parent):
 	# STATE_ESTOP STATE_ESTOP_RESET STATE_ON
 	state = parent.status.state
 	# RCS_DONE RCS_EXEC RCS_ERROR
-	task_paused = bool(parent.status.task_paused)
+	# task_paused = bool(parent.status.task_paused) FIXME  not used at this time maybe later
 
 	if parent.file_changed:
 		for item in parent.file_save_controls:
@@ -608,8 +608,13 @@ def update_controls(parent):
 			if hasattr(parent.power_pb, 'state'): # if LED button update LED color
 				parent.power_pb.state = False
 
-		# update estop and power if state changes for any reason.
+		# make sure probe enable is off if estop or power are pressed when enabled
+		if 'probing_enable_pb' in parent.child_names:
+			if parent.probing_enable_pb.isChecked():
+				parent.probing_enable_pb.setChecked(False)
+				parent.probing = False
 
+		# update estop and power if state changes for any reason.
 		for key, value in parent.state_estop_names.items():
 			getattr(parent, key).setText(value)
 		for item in parent.power_controls:
@@ -650,7 +655,7 @@ def update_controls(parent):
 			getattr(parent, item).setEnabled(True)
 		for item in parent.ladder_editor_control:
 			getattr(parent, item).setEnabled(True)
-		for item in parent.probe_enable:
+		for item in parent.probe_controls:
 			getattr(parent, item).setEnabled(False)
 
 	if task_state == emc.STATE_ESTOP_RESET:
@@ -663,6 +668,12 @@ def update_controls(parent):
 		# update estop and power text
 		for key, value in parent.state_estop_reset_names.items():
 			getattr(parent, key).setText(value)
+
+		# make sure probe enable is off if estop or power are pressed when enabled
+		if 'probing_enable_pb' in parent.child_names:
+			if parent.probing_enable_pb.isChecked():
+				parent.probing_enable_pb.setChecked(False)
+				parent.probing = False
 
 		for item in parent.power_controls:
 			getattr(parent, item).setEnabled(True)
@@ -702,7 +713,7 @@ def update_controls(parent):
 			getattr(parent, item).setEnabled(True)
 		for item in parent.ladder_editor_control:
 			getattr(parent, item).setEnabled(True)
-		for item in parent.probe_enable:
+		for item in parent.probe_controls:
 			getattr(parent, item).setEnabled(False)
 
 	if task_state == emc.STATE_ON:
@@ -797,7 +808,7 @@ def update_controls(parent):
 				getattr(parent, item).setEnabled(False)
 			for item in parent.pause_controls:
 				getattr(parent, item).setEnabled(False)
-			for item in parent.resume_controls: # FIXME test if this is really needed
+			for item in parent.resume_controls:
 				getattr(parent, item).setEnabled(False)
 
 			if 'gcode_pte' in parent.child_names:
