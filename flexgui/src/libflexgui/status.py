@@ -102,6 +102,8 @@ def update(parent):
 		if 'motion_mode_lb' in parent.child_names: # update the label
 			parent.motion_mode_lb.setText(MOTION_MODES[parent.status.motion_mode])
 
+		utilities.update_controls(parent)
+
 		parent.motion_mode = parent.status.motion_mode
 
 	# **** MOTION TYPE ****

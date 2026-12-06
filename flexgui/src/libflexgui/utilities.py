@@ -567,25 +567,25 @@ def update_controls(parent):
 	tool_loaded = parent.status.tool_in_spindle
 	interp_state = parent.status.interp_state
 	# INTERP_IDLE INTERP_READING INTERP_PAUSED INTERP_WAITING
+	motion_mode = parent.status.motion_mode
+	#TRAJ_MODE_FREE TRAJ_MODE_COORD TRAJ_MODE_TELEOP
 	motion_type = parent.status.motion_type
-	# TRAJ_MODE_FREE TRAJ_MODE_COORD TRAJ_MODE_TELEOP
+	# MOTION_TYPE_NONE MOTION_TYPE_TRAVERSE MOTION_TYPE_FEED MOTION_TYPE_ARC
+	# MOTION_TYPE_TOOLCHANGE MOTION_TYPE_PROBING MOTION_TYPE_INDEXROTARY
 	task_mode = parent.status.task_mode
 	# MODE_MANUAL MODE_AUTO MODE_MDI
 	task_state = parent.status.task_state
 	# STATE_ESTOP STATE_ESTOP_RESET STATE_ON
 	state = parent.status.state
 	# RCS_DONE RCS_EXEC RCS_ERROR
-
-	# parent.hal_controls = [] # enabled when estop on
-	# parent.on_controls = [] # enabled when power on
-	# parent.homed_controls = [] # enabled when power on, homed
+	task_paused = bool(parent.status.task_paused)
 
 	if parent.file_changed:
 		for item in parent.file_save_controls:
 			getattr(parent, item).setEnabled(True)
 		for item in parent.file_edit_controls:
 			getattr(parent, item).setEnabled(True)
-	elif not parent.file_changed:
+	else: # file not changed
 		for item in parent.file_save_controls:
 			getattr(parent, item).setEnabled(False)
 		for item in parent.file_edit_controls:
@@ -598,14 +598,14 @@ def update_controls(parent):
 				parent.estop_pb.blockSignals(True)
 				parent.estop_pb.setChecked(False)
 				parent.estop_pb.blockSignals(False)
-			if hasattr(parent.estop_pb, 'state'):
+			if hasattr(parent.estop_pb, 'state'): # if LED button update LED color
 				parent.estop_pb.state = False
 		if 'power_pb' in parent.child_names:
 			if parent.power_pb.isChecked():
 				parent.power_pb.blockSignals(True)
 				parent.power_pb.setChecked(False)
 				parent.power_pb.blockSignals(False)
-			if hasattr(parent.power_pb, 'state'):
+			if hasattr(parent.power_pb, 'state'): # if LED button update LED color
 				parent.power_pb.state = False
 
 		# update estop and power if state changes for any reason.
@@ -650,12 +650,14 @@ def update_controls(parent):
 			getattr(parent, item).setEnabled(True)
 		for item in parent.ladder_editor_control:
 			getattr(parent, item).setEnabled(True)
+		for item in parent.probe_enable:
+			getattr(parent, item).setEnabled(False)
 
 	if task_state == emc.STATE_ESTOP_RESET:
-		# update led states
+		 # if LED button update LED color
 		if 'estop_pb' in parent.child_names and hasattr(parent.estop_pb, 'state'):
 			parent.estop_pb.state = True
-		if 'power_pb' in parent.child_names and hasattr(parent.estop_pb, 'state'):
+		if 'power_pb' in parent.child_names and hasattr(parent.power_pb, 'state'):
 			parent.power_pb.state = False
 
 		# update estop and power text
@@ -700,12 +702,14 @@ def update_controls(parent):
 			getattr(parent, item).setEnabled(True)
 		for item in parent.ladder_editor_control:
 			getattr(parent, item).setEnabled(True)
+		for item in parent.probe_enable:
+			getattr(parent, item).setEnabled(False)
 
 	if task_state == emc.STATE_ON:
-		# update led states
+		 # if LED button update LED color
 		if 'estop_pb' in parent.child_names and hasattr(parent.estop_pb, 'state'):
 			parent.estop_pb.state = True
-		if 'power_pb' in parent.child_names and hasattr(parent.estop_pb, 'state'):
+		if 'power_pb' in parent.child_names and hasattr(parent.power_pb, 'state'):
 			parent.power_pb.state = True
 
 		# update power text
@@ -719,10 +723,9 @@ def update_controls(parent):
 		if all_homed:
 			for item in parent.homed_controls:
 				getattr(parent, item).setEnabled(True)
-		if not all_homed:
+		else: # not homed
 			for item in parent.homed_controls:
 				getattr(parent, item).setEnabled(False)
-
 
 		if task_mode == emc.MODE_AUTO: # program running
 			for item in parent.file_open_controls:
@@ -758,51 +761,56 @@ def update_controls(parent):
 			if state == emc.RCS_EXEC: # INTERPRETER RUNNING
 				for item in parent.run_controls:
 					getattr(parent, item).setEnabled(False)
-				for item in parent.step_controls:
-					getattr(parent, item).setEnabled(False)
 				for item in parent.spindle_controls:
 					getattr(parent, item).setEnabled(False)
 
-			if state == emc.RCS_EXEC and interp_state == emc.INTERP_PAUSED:
-				for item in parent.pause_controls:
-					getattr(parent, item).setEnabled(False)
-				if parent.step:
-					for item in parent.step_controls:
-						getattr(parent, item).setEnabled(True)
-				else:
+				# if motion type is 0 or interp paused handle paused and step
+				if not motion_type: # not in motion
+					for item in parent.pause_controls:
+						getattr(parent, item).setEnabled(False)
 					for item in parent.resume_controls:
 						getattr(parent, item).setEnabled(True)
-			if state == emc.RCS_EXEC and motion_type == 0: # MOTION_TYPE_NONE
-				if parent.step:
 					for item in parent.step_controls:
 						getattr(parent, item).setEnabled(True)
-
-			if state == emc.RCS_EXEC and motion_type != 0: # NOT MOTION_TYPE_NONE
-				if interp_state != emc.INTERP_PAUSED:
-					if parent.step:
-						for item in parent.step_controls:
-							getattr(parent, item).setEnabled(False)
-					else:
-						for item in parent.pause_controls:
-							getattr(parent, item).setEnabled(True)
+				elif interp_state == emc.INTERP_PAUSED: # motion paused
+					for item in parent.pause_controls:
+						getattr(parent, item).setEnabled(False)
 					for item in parent.resume_controls:
+						getattr(parent, item).setEnabled(True)
+					for item in parent.step_controls:
+						getattr(parent, item).setEnabled(False)
+				else: # in motion
+					for item in parent.pause_controls:
+						getattr(parent, item).setEnabled(True)
+					for item in parent.resume_controls:
+						getattr(parent, item).setEnabled(False)
+					for item in parent.step_controls:
 						getattr(parent, item).setEnabled(False)
 
 			if state == emc.RCS_ERROR:
 				parent.command.mode(emc.MODE_MANUAL)
 
 		elif task_mode == emc.MODE_MANUAL:
+			for item in parent.run_controls:
+				getattr(parent, item).setEnabled(False)
+			for item in parent.step_controls:
+				getattr(parent, item).setEnabled(False)
+			for item in parent.pause_controls:
+				getattr(parent, item).setEnabled(False)
+			for item in parent.resume_controls: # FIXME test if this is really needed
+				getattr(parent, item).setEnabled(False)
+
 			if 'gcode_pte' in parent.child_names:
 				parent.gcode_pte.setReadOnly(False)
 
-			if all_homed:
+			if all_homed: # this only enables the probe control
 				for item in parent.probe_enable:
 					getattr(parent, item).setEnabled(True)
-			if not all_homed:
+			else: # not all homed disable the probe control
 				for item in parent.probe_enable:
 					getattr(parent, item).setEnabled(False)
 
-			if parent.probing:
+			if parent.probing: # when probing is enabled disable most other controls
 				for item in parent.probe_controls:
 					getattr(parent, item).setEnabled(True)
 				for item in parent.run_controls:
@@ -831,12 +839,8 @@ def update_controls(parent):
 				for item in parent.coordinate_system_controls:
 					getattr(parent, item).setEnabled(False)
 
-			if not parent.probing: # not probing
+			else: # not probing
 				for item in parent.file_open_controls:
-					getattr(parent, item).setEnabled(True)
-				for item in parent.file_save_controls:
-					getattr(parent, item).setEnabled(True)
-				for item in parent.file_edit_controls:
 					getattr(parent, item).setEnabled(True)
 				for item in parent.tool_table_controls:
 					getattr(parent, item).setEnabled(True)
@@ -846,37 +850,23 @@ def update_controls(parent):
 					getattr(parent, item).setEnabled(True)
 				for item in parent.probe_controls:
 					getattr(parent, item).setEnabled(False)
+				for item in parent.jog_controls:
+					getattr(parent, item).setEnabled(True)
 
-				if task_state == emc.STATE_ON:
-					for item in parent.jog_controls:
-						getattr(parent, item).setEnabled(True)
-					if all_homed:
-						for item in parent.tool_change_controls:
-							getattr(parent, item).setEnabled(True)
-						for item in parent.axis_touchoff_controls:
-							getattr(parent, item).setEnabled(True)
-						for item in parent.coordinate_system_controls:
-							getattr(parent, item).setEnabled(True)
-						for item in parent.mdi_controls:
-							getattr(parent, item).setEnabled(True)
-
-						if tool_loaded > 0:
-							for item in parent.tool_touchoff_controls:
-								getattr(parent, item).setEnabled(True)
-
-				if all_homed and file_loaded or parent.stop:
-					for item in parent.run_controls:
-						getattr(parent, item).setEnabled(True)
-					for item in parent.step_controls:
-						getattr(parent, item).setEnabled(True)
-					for item in parent.spindle_controls:
-						getattr(parent, item).setEnabled(True)
-					for item in parent.pause_controls:
-						getattr(parent, item).setEnabled(False)
-					for item in parent.resume_controls:
-						getattr(parent, item).setEnabled(False)
-					parent.stop = False
-					parent.step = False
+				for item in parent.tool_change_controls:
+					getattr(parent, item).setEnabled(all_homed)
+				for item in parent.axis_touchoff_controls:
+					getattr(parent, item).setEnabled(all_homed)
+				for item in parent.coordinate_system_controls:
+					getattr(parent, item).setEnabled(all_homed)
+				for item in parent.mdi_controls:
+					getattr(parent, item).setEnabled(all_homed)
+				for item in parent.tool_touchoff_controls:
+					getattr(parent, item).setEnabled(all_homed and tool_loaded > 0)
+				for item in parent.run_controls:
+					getattr(parent, item).setEnabled(all_homed and file_loaded)
+				for item in parent.step_controls:
+					getattr(parent, item).setEnabled(all_homed and file_loaded)
 
 		elif task_mode == emc.MODE_MDI: # mdi running
 			for item in parent.file_open_controls:
@@ -885,7 +875,6 @@ def update_controls(parent):
 				getattr(parent, item).setEnabled(False)
 			for item in parent.file_edit_controls:
 				getattr(parent, item).setEnabled(False)
-
 			for item in parent.run_controls:
 				getattr(parent, item).setEnabled(False)
 			for item in parent.step_controls:

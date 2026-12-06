@@ -119,52 +119,6 @@ def set_screen(parent):
 	if position is not None and not position.isNull():
 		parent.move(position)
 
-
-	# QSizePolicy.Policy.Fixed
-	# QSizePolicy.Policy.Minimum
-	# QSizePolicy.Policy.Maximum
-	# QSizePolicy.Policy.Preferred
-	# QSizePolicy.Policy.Expanding
-	# QSizePolicy.Policy.MinimumExpanding
-	# QSizePolicy.Policy.Ignored
-
-	'''
-	horz_size_policy = parent.sizePolicy().horizontalPolicy()
-	print(f'horz_size_policy {horz_size_policy}')
-	vert_size_policy = parent.sizePolicy().verticalPolicy()
-	print(f'vert_size_policy {vert_size_policy}')
-	window_size_policy = horz_size_policy and vert_size_policy
-	print(f'window_size_policy {window_size_policy}')
-	'''
-
-	#if not window_size_policy: FIXME add window size policy to not use settings
-	# Restores window size, position, and maximization state.
-	'''
-	size = parent.settings.value('gui/window_size')
-	print(f'size {size}')
-	position = parent.settings.value('gui/window_position')
-	print(f'position {position}')
-	state = parent.settings.value('gui/window_state')
-	print(f'state {state}')
-	geometry = parent.settings.value('gui/geometry')
-	print(f'geometry {geometry}')
-
-	position = parent.settings.value('gui/window_position')
-	print(f'position {position}')
-	size = parent.settings.value('gui/window_size')
-	print(f'size {size}')
-	#state = parent.settings.value("window_state", "normal", type=str)
-
-	if position is not None:
-		parent.move(position)
-
-	#parent.resize(size)
-	if geometry:
-		parent.restoreGeometry(geometry)
-	else:
-		parent.move(0, 0) # if no settings move window to upper left corner
-	'''
-
 def setup_vars(parent):
 	parent.program_units = False
 	parent.g_codes = () # G Codes tuple
@@ -174,8 +128,6 @@ def setup_vars(parent):
 	parent.motion_line = -1
 	parent.plot_units = False
 	parent.probing = False
-	parent.stop = False
-	parent.step = False
 
 	parent.number_le = []
 	parent.nccode_le = []
@@ -334,9 +286,7 @@ def validate_pin_name(parent, child):
 		)
 	# Step 6: Check for invalid HAL characters and report exact matches
 	elif INVALID_HAL_CHAR_RE.search(pin_name): # not catching my#/bad^na:me<> no debug prints
-		print('bad')
 		bad_chars = _format_invalid_chars(pin_name)
-		print(f'bad_chars {bad_chars}')
 		msg = (
 			f'The {widget_type} "{obj_name}" pin_name "{pin_name}" contains invalid '
 			f'character(s): {bad_chars}. The HAL pin can not be created.'
@@ -1218,8 +1168,6 @@ def setup_labels(parent):
 			# Set initial default state
 			child.setProperty('homed', False)
 			parent.axis_labels[axis] = child
-	for key, value in parent.axis_labels.items():
-		print(key, value)
 
 def setup_status_labels(parent):
 	parent.stat_dict = {'adaptive_feed_enabled': {0: False, 1: True},
@@ -2574,28 +2522,6 @@ def setup_touchoff(parent): # touchoff an axis
 					getattr(parent, item).setEnabled(False)
 					getattr(parent, item).setText('Error!')
 
-'''
-def setup_touchoff_current(parent):
-	for axis in AXES:
-		if f'zero_pb_{axis}' in parent.child_names:
-			print(f'zero_pb_{axis}')
-			getattr(parent, f'zero_pb_{axis}').clicked.connect(partial(commands.touchoff_current, parent))
-def setup_touchoff_current(parent):
-	for axis in AXES:
-		name = f'zero_pb_{axis}'
-		if name in parent.child_names:
-			getattr(parent, name).clicked.connect(
-				lambda clicked, a=axis: commands.touchoff_current(parent, a)
-			)
-			# parent.home_required.append(name)
-
-	if 'zero_pb_all' in parent.child_names:
-		parent.zero_pb_all.clicked.connect(
-			lambda clicked: commands.touchoff_current(parent, 'all')
-		)
-		# parent.home_required.append('zero_pb_all')
-'''
-
 def setup_touchoff_current(parent):
 	for axis in AXES:
 		name = f'zero_pb_{axis}'
@@ -2948,8 +2874,6 @@ def setup_hal(parent):
 						child.valueChanged.connect(partial(utilities.update_hal_io, parent))
 						parent.hal_io_int[obj_name] = pin_name
 						set_hal_enables(parent, child)
-					else:
-						print('opps')
 
 				elif isinstance(child, QDoubleSpinBox):
 					if not validate_pin_name(parent, child):
@@ -3363,14 +3287,11 @@ def setup_hal_io_state(parent):
 
 def check_pin_exists(parent, child, *pins):
 	# make a list of pins and issues for the dialog.error_msg_ok
-	#print(f'pins {pins}')
 	name = child.objectName()
 	pins_ok = False
 	msg = None
 	for pin in pins:
-		#print(f'pin {pin}')
 		pin_name = child.property(pin)
-		#print(f'{pin} {pin_name} {type(pin_name)}')
 		if pin_name is None: # update msg
 			msg = (f'Watch Label {name} pin "{pin}" is missing.')
 			pins_ok = False
@@ -3431,75 +3352,6 @@ def setup_hal_watch(parent):
 					if check_pin_exists(parent, child, 'hours', 'minutes', 'seconds'):
 						pins = [child.property('hours'), child.property('minutes'), child.property('seconds')]
 						parent.hal_watch_time_hms[child.objectName()] = pins
-
-'''
-def setup_hal_watch(parent):
-	# Initialize HAL watch storage dictionaries
-	parent.hal_watch_bit = {}
-	parent.hal_watch_int = {}
-	parent.hal_watch_float = {}
-	parent.hal_watch_time_hm = {}
-	parent.hal_watch_time_hms = {}
-	for child in parent.findChildren(QLabel):
-		if child.property('function') == 'hal_watch_bit':
-			print(f'child.property("pin_name") {child.property("pin_name")}')
-			check_pin_exists(child.property('pin_name'))
-
-	def report_error(label, obj_name, pin_name): # FIXME use validate_pin_name
-		"""Displays error dialog and disables the faulty label."""
-		title = 'Configuration Error'
-		msg = f'The HAL Watch Label "{obj_name}" HAL pin "{pin_name}" was not found.'
-		info = 'The Label will be disabled!'
-		dialogs.error_msg_ok(parent, title, msg, info)
-		label.setText('Error!')
-		label.setEnabled(False)
-
-	def validate_pins(label, obj_name, pins): # FIXME use validate_pin_name
-		"""Returns True if all pins exist, False otherwise."""
-		for pin in pins:
-			try:
-				hal.get_value(pin)
-			except Exception:
-				report_error(label, obj_name, pin)
-				return False
-		return True
-
-	for label in parent.findChildren(QLabel):
-		func = label.property('function')
-		if not func:
-			continue
-
-		obj_name = label.objectName()
-
-		# Handle Bit and Integer types
-		if func in ['hal_watch_bit', 'hal_watch_int']: # FIXME use validate_pin_name
-			pin = label.property('pin_name')
-			
-
-			if validate_pins(label, obj_name, [pin]):
-				target_dict = parent.hal_watch_bit if func == 'hal_watch_bit' else parent.hal_watch_int
-				target_dict[obj_name] = pin
-
-		# Handle Float type
-		elif func == 'hal_watch_float': # FIXME use validate_pin_name
-			pin = label.property('pin_name')
-			if validate_pins(label, obj_name, [pin]):
-				p = label.property('precision')
-				precision = p if p is not None else parent.default_precision
-				parent.hal_watch_float[obj_name] = [pin, precision]
-
-		# Handle Hours/Minutes type
-		elif func == 'hal_watch_time_hm': # FIXME use validate_pin_name
-			pins = [label.property('hours'), label.property('minutes')]
-			if validate_pins(label, obj_name, pins):
-				parent.hal_watch_time_hm[obj_name] = pins
-
-		# Handle Hours/Minutes/Seconds type
-		elif func == 'hal_watch_time_hms': # FIXME use validate_pin_name
-			pins = [label.property('hours'), label.property('minutes'), label.property('seconds')]
-			if validate_pins(label, obj_name, pins):
-				parent.hal_watch_time_hms[obj_name] = pins
-'''
 
 def setup_toolbar(parent):
 	if 'flex_E_Stop' in parent.child_names:
