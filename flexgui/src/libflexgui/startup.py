@@ -2711,7 +2711,6 @@ def setup_watch_var(parent):
 def setup_hal(parent):
 	# LinuxCNC all imports are handled above, is there any way to improve this code?
 	# this creates all the HAL pins for HAL widgets
-	# FIXME check for always_on and either state_on or all_homed
 
 	hal_labels = []
 	hal_avr_f_labels = [] # average float labels
@@ -3074,13 +3073,12 @@ def setup_hal(parent):
 				continue
 
 			hal_type = validate_hal_type(parent, child)
-			#hal_type = resolve_hal_type(child.property('hal_type'))
 
 			if hal_type is not None:
 				#hal_dir = getattr(hal, 'HAL_IN')
 				setattr(parent, f'{pin_name}', parent.halcomp.newpin(pin_name, hal_type, ACTIVE_DIRS['IN']))
 				# if hal type is float add it to hal_float with precision
-				if hal_type == 2: # HAL_FLOAT
+				if hal_type == ACTIVE_TYPES["REAL"]: # HAL_FLOAT or REAL
 					p = child.property('precision')
 					p = p if p is not None else parent.default_precision
 					parent.hal_float_lcds[f'{obj_name}'] = [pin_name, p] # lcd ,status item, precision
@@ -3157,7 +3155,6 @@ def setup_hal(parent):
 			s = child.property('samples') or 10
 			r = child.property('rounding') or parent.default_precision
 
-			#hal_dir = getattr(hal, 'HAL_IN')
 			setattr(parent, f'{pin_name}', parent.halcomp.newpin(pin_name, TYPE_ALIASES['FLOAT'], ACTIVE_DIRS['IN']))
 
 			p = child.property('precision')
@@ -3173,7 +3170,6 @@ def setup_hal(parent):
 			pin_name = child.property('pin_name')
 			hal_type_name = child.property('hal_type')
 			hal_type = validate_hal_type(parent, child)
-			#hal_type = resolve_hal_type(child.property('hal_type'))
 
 			if not validate_pin_name(parent, child):
 				continue
@@ -3181,7 +3177,7 @@ def setup_hal(parent):
 			s = child.property('samples') or 10
 
 			if hal_type in (ACTIVE_TYPES['SINT'], ACTIVE_TYPES['UINT']): # FIXME need to standardize this
-				#hal_dir = getattr(hal, 'HAL_IN')
+
 				setattr(parent, f'{pin_name}', parent.halcomp.newpin(pin_name, hal_type, ACTIVE_DIRS['IN']))
 				parent.hal_avr_int[obj_name] = [pin_name, deque([0], maxlen=s)]
 
