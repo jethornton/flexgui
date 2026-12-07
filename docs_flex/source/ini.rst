@@ -360,9 +360,10 @@ The first item in the list will be considered the default and set when FlexGUI
 starts. If you wish disable grid by default, add a `0` item to the beginning of
 the list.
 
-To toggle the plotter grid on and off with a checkbox add the following to the
-ini file in the [FLEXGUI] section. Units are [TRAJ] LINEAR_UNITS from the ini
-file. The value must be either an integer or a float.
+To toggle the plotter grid on and off with a checkbox named `view_grid_cb` or
+pushbutton named `view_grid_pb` add the following to the ini file in the
+[FLEXGUI] section. Units are [TRAJ] LINEAR_UNITS from the ini file. The value
+must be either an integer or a float.
 
 .. code-block:: text
 

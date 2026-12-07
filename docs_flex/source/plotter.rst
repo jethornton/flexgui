@@ -162,7 +162,9 @@ units. The `Grids` menu can be part of the main menu bar, or added to a submenu.
 To configure the size options of the grid see the 
 :ref:`Plotter Section <plotter>` of the INI configuration documents.
 
-The grid can be toggled on and off using a default grid size from the ini file.
+The grid can be toggled on and off using a default grid size from the ini file
+with either a QCheckBox or a QPushButton. This makes is possible to toggle the
+grid if you have a touch screen and no menu.
 
 .. code-block:: text
 
@@ -175,6 +177,7 @@ The grid can be toggled on and off using a default grid size from the ini file.
    :widths: 33 33 33
 
 	**Function**, **Widget**, **Object Name**
+	Toggle Grid, QPushButton, view_grid_pb
 	Toggle Grid, QCheckBox, view_grid_cb
 
 DRO

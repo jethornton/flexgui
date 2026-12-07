@@ -3578,7 +3578,7 @@ def setup_plotter(parent):
 					utilities.sync_toolbuttons(parent, v)
 				))
 
-		# Setup Plotter Grid Toggle
+		# Setup Plotter Grid Toggle # FIXME add view_grid_pb
 		default_grid_size = 0.0
 		menu = parent.findChild(QAction, 'actionGrids') or parent.findChild(QMenu, 'actionGrids')
 		if 'view_grid_cb' in parent.child_names:
@@ -3595,6 +3595,22 @@ def setup_plotter(parent):
 				dialogs.error_msg_ok(parent, title, msg, info)
 				parent.view_grid_cb.setEnabled(False)
 				parent.view_grid_cb.setText('Error')
+
+		if 'view_grid_pb' in parent.child_names:
+			if parent.default_grid:
+				if not parent.view_grid_pb.isCheckable():
+					parent.view_grid_pb.setCheckable(True)
+				parent.view_grid_pb.toggled.connect(partial(utilities.toggle_grid, parent))
+				if parent.settings.contains(f'PLOT/view_grid_pb'):
+					state = True if parent.settings.value(f'PLOT/view_grid_pb') == 'true' else False
+			else:
+				title = 'Configuration Error'
+				msg = ('The DEFAULT_GRID key is either missing in the INI file or not '
+				'a valid value.')
+				info = 'The view_grid_pb pushbutton will be disabled'
+				dialogs.error_msg_ok(parent, title, msg, info)
+				parent.view_grid_pb.setEnabled(False)
+				parent.view_grid_pb.setText('Error')
 
 		# Setup Plotter Grid Menu
 		elif menu:
