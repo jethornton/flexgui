@@ -464,7 +464,7 @@ def setup_hal_led_labels(parent):
 			continue
 
 		if child.property('function') == 'hal_led_label':
-			if not validate_pin_name(parent, child): # FIXME this needs to be later
+			if not validate_pin_name(parent, child):
 				continue
 
 			led_dict = {}
@@ -528,7 +528,7 @@ def setup_hal_led_buttons(parent):
 				dialogs.error_msg_ok(parent, title, msg, info)
 				continue
 
-			if not validate_pin_name(parent, child): # FIXME this needs to be later
+			if not validate_pin_name(parent, child):
 				continue
 
 			led_dict = {}
@@ -2742,7 +2742,7 @@ def setup_hal(parent):
 	with open(var_file, 'r') as f:
 		var_list = f.readlines()
 
-	##### HAL LED ##### FIXME check pin_name again here
+	##### HAL LED #####
 	# These are not QLabel but Indicator
 	# All validity checks are done when the Indicator is created
 	for child in parent.findChildren(Indicator):
@@ -2753,7 +2753,7 @@ def setup_hal(parent):
 				continue
 			setattr(parent, f'{pin_name}', parent.halcomp.newpin(pin_name, ACTIVE_TYPES['BOOL'], ACTIVE_DIRS['IN']))
 
-	##### HAL_LED_TEXT_LABELS ##### FIXME check pin_name again here
+	##### HAL_LED_TEXT_LABELS #####
 	# These are not QLabel but LEDTextLabel
 	# All validity checks are done when the LEDTextLabel is created
 	for child in parent.findChildren(LEDTextLabel):
@@ -2764,7 +2764,7 @@ def setup_hal(parent):
 				continue
 			setattr(parent, f'{pin_name}', parent.halcomp.newpin(pin_name, ACTIVE_TYPES['BOOL'], ACTIVE_DIRS['IN']))
 
-	##### HAL_LED_LABELS ##### FIXME check pin_name again here
+	##### HAL_LED_LABELS #####
 	# These are not QLabel but IndicatorLabel
 	# All validity checks are done when the IndicatorLabel is created
 	for child in parent.findChildren(IndicatorLabel):
@@ -2775,7 +2775,7 @@ def setup_hal(parent):
 				continue
 			setattr(parent, f'{pin_name}', parent.halcomp.newpin(pin_name, ACTIVE_TYPES['BOOL'], ACTIVE_DIRS['IN']))
 
-	##### HAL_LED_BUTTONS ##### FIXME check pin_name again here
+	##### HAL_LED_BUTTONS #####
 	# these are not QPushButtons but LEDButton
 	# All validity checks are done when the LEDButton is created
 	for child in parent.findChildren(LEDButton):
