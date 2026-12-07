@@ -239,7 +239,7 @@ def _format_invalid_chars(pin_name):
 			bad_chars.append(label)
 	return ', '.join(bad_chars)
 
-def _pin_exists(halcomp, pin_name): # FIXME halcomp exists as parent.halcomp
+def _pin_exists(halcomp, pin_name):
 	try:
 		_ = halcomp[pin_name]
 		return True
@@ -417,7 +417,7 @@ def setup_hal_led_text_labels(parent):
 			continue
 
 		if child.property('function') == 'hal_led_text':
-			if not validate_pin_name(parent, child): # FIXME this needs to be later
+			if not validate_pin_name(parent, child):
 				continue
 
 			led_dict = {}
@@ -455,8 +455,7 @@ def setup_hal_led_text_labels(parent):
 			gc.collect()
 			new_led.setObjectName(led_dict['name'])
 			setattr(parent, led_dict['name'], new_led) # give the new label the old name
-			parent.hal_led_text_labels[led_dict['name']] = pin_name
-			#parent.led_pin_names.append(pin_name)
+			parent.hal_led_text_labels[led_dict['name']] = child.property('pin_name')
 
 def setup_hal_led_labels(parent):
 	parent.hal_led_labels = {}
