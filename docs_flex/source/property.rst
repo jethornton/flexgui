@@ -2,8 +2,12 @@
 Dynamic Properties
 ==================
 
-Flex GUI uses a lot Dynamic Properties to customize widget behavior and add
-more functionality to a widget.
+Flex GUI uses Dynamic Properties to customize widget behavior and add more
+functionality to a widget. Using Dynamic Properties has the advantage that no
+custom Qt Designer is needed to create widgets in your GUI.
+
+Creating
+~~~~~~~~
 
 To Create a Dynamic Property the first thing you do is select the widget.
 

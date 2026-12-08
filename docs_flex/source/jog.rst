@@ -33,8 +33,8 @@ Velocity Slider
 
 .. _keyboard-jog:
 
-Keyboard Jogging
-----------------
+Keyboard Jog
+------------
 
 Keyboard jogging uses the following keys to jog the X, Y, Z, A, B and C axes.
 
@@ -77,8 +77,8 @@ checked.
 	**Function**, **Widget**, **Name**
 	Jog Enable, QCheckBox, keyboard_jog_cb
 
-Keyboard Turbo Jog
-------------------
+Turbo Jog
+~~~~~~~~~
 
 The `Shift` key can be used to jog at turbo speed. The turbo speed is set in the
 INI file in Section FLEXGUI. The speed is in user units per second and it
@@ -92,8 +92,8 @@ Releasing `Shift` key while jogging in Turbo mode will stop the jog.
 	[FLEXGUI]
 	KEYBOARD_SHIFT_VEL = 1.0
 
-Keyboard Jog Increment
-----------------------
+Jog Increment
+~~~~~~~~~~~~~
 
 To use the keyboard to select the jog increment in the `jog_modes_cb` combobox
 add the following to the [FLEXGUI] section of the INI file. When keyboard
@@ -105,8 +105,8 @@ key to select jog incrments in the `jog_modes_cb` combobox.
 	[FLEXGUI]
 	KB_JOG_INCREMENT = True
 
-Auto Keyboard Jog Focus
------------------------
+Auto Jog Focus
+~~~~~~~~~~~~~~
 
 When using the `keybaord_jog_cb` QCheckbox to control jogging, the arrow keys
 may conflict with some controls (eg. edit lines, text boxes, spin boxes, and 
@@ -130,8 +130,8 @@ To enable this mode, add the following configuration to the ini file:
    interact with one another and with keyboard jogging.  Test your GUI's 
    keyboard jog and keyboard focus configuration thoroughly.
 
-Jog Button Controls
--------------------
+Jog Controls
+------------
 `Jog Controls Tutorial <https://youtu.be/ReVeEB5tEYM>`_
 
 This type of jog controls provides a button for each axis and jog direction.
@@ -161,8 +161,8 @@ This type of jog controls provides a button for each axis and jog direction.
 	V, jog_plus_pb_7, jog_minus_pb_7
 	W, jog_plus_pb_8, jog_minus_pb_8
 
-Jog Selected Axis Controls
---------------------------
+Jog Selected Axis
+-----------------
 
 To add Axis style jog controls where you select an axis then the plus/minus
 buttons jog the selected axis add a QRadioButton for each axis and a QPushButton
@@ -180,6 +180,8 @@ for Plus and Minus. Axes are 0-8 for X, Y, Z, A, B, C, U, V, W.
 
 Axis Index
 ----------
+
+LinuxCNC axes use the following index map.
 
 .. code-block:: text
 

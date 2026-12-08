@@ -1122,7 +1122,7 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 			d = max(min_half, e1 * scale, (e2 * scale) * w / h)
 		self.set_eyepoint(d ** 2)
 
-
+	# FIXME remove this code
 	'''
 
 def set_eyepoint_from_extents(self, e1, e2):

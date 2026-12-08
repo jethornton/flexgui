@@ -77,7 +77,7 @@ ini file in the [FLEXGUI] section.
    hal_manualtoolchange lines or remove them.
 
 Input Accept
-------------
+~~~~~~~~~~~~
 
 To use a HAL pin to accept the manual tool change connect your output pin to
 `flexhal.tc-ok` pin. The pin must be connected in the postgui.hal file. The
@@ -85,8 +85,8 @@ manual tool change must be enabled in the INI file as shown above.
 
 .. NOTE:: The pin is only connected to the function during a manual tool change.
 
-Manual Tool Change Error
-------------------------
+Tool Change Error
+~~~~~~~~~~~~~~~~~
 
 If you get an error that hal_manualtoolchange component exists look in your hal
 files for the hal_manualtoolchange lines in the Manual Tool Change Option below.
@@ -95,8 +95,8 @@ If you're using a copy of one of the Axis sims the hal_manualtoolchange
 component can be hard to find. It's recommended that you start with a simple
 configuration like the Flex example simple-sim.
 
-Manual Tool Change Option
--------------------------
+HAL Tool Change
+~~~~~~~~~~~~~~~
 
 The HAL Manual Tool Change requires at least the following HAL code in the main
 hal file if not using the builtin Flex Manual Tool Change above.
@@ -157,8 +157,8 @@ Tool touch off QLineEdit for each axis.
 .. image:: /images/tools-09.png
    :align: center
 
-Tool Touchoff Selected Axis
----------------------------
+Use Selected Axis
+~~~~~~~~~~~~~~~~~
 
 To have Axis style tool touch off add a QPushButton named
 `tool_touchoff_selected_pb`. You must have at least one QRadiobutton for an axis

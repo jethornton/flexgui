@@ -330,6 +330,8 @@ The plotter orientation can be set to one of the following x, x2, y, y2, z, or p
 	[FLEXGUI]
 	PLOT_VIEW = x
 
+.. _plot-font:
+
 Font Size
 ~~~~~~~~~
 

@@ -17,7 +17,6 @@ the value by the `INCREMENT` setting in the [SPINDLE_0] section down to the
 .. csv-table:: **Single Spindle Controls**
    :width: 100%
    :align: center
-   :widths: 30 30 40
 
 	**Control Function**, **Object Type**, **Object Name**
 	Spindle Forward, QPushButton, spindle_fwd_pb
@@ -36,7 +35,6 @@ use the following Object Names.
 .. csv-table:: **Single Spindle Status Labels**
    :width: 100%
    :align: center
-   :widths: 35 30 35
 
 	**Control Function**, **Object Type**, **Object Name**
 	Spindle Brake, QLabel, spindle_brake_lb
@@ -78,7 +76,6 @@ number you want to monitor.
 .. csv-table:: **Multiple Spindle Status Labels**
    :width: 100%
    :align: center
-   :widths: 35 30 35
 
 	**Control Function**, **Object Type**, **Object Name**
 	Spindle Brake, QLabel, spindle_brake_s_lb
@@ -91,7 +88,7 @@ number you want to monitor.
 	Spindle Override Percent, QLabel, spindle_override_s_lb
 	Spindle Orient State, QLabel, spindle_orient_state_s_lb
 
-.. NOTE:: Replace the `n` with 0 - 7 to indicate which spindle to monitor
+.. NOTE:: Replace the `s` with 0 - 7 to indicate which spindle to monitor
 
 .. NOTE:: Spindle Speed does not show override. Spindle Commanded Speed is
    commanded speed including override.
@@ -111,7 +108,6 @@ in the Object Name with the spindle number you want to control.
 .. csv-table:: **Multiple Spindle Controls**
    :width: 100%
    :align: center
-   :widths: 30 30 40
 
 	**Control Function**, **Object Type**, **Object Name**
 	Spindle Forward, QPushButton, spindle_fwd_s_pb
@@ -132,7 +128,6 @@ spindle number you want to set the `S` word for.
 .. csv-table:: **Set the S Word**
    :width: 100%
    :align: center
-   :widths: 30 30 40
 
 	**Control Function**, **Object Type**, **Object Name**
 	Set S Word, QPushButton, set_speed_s_pb
@@ -149,7 +144,6 @@ with n being 0 or the Single Spindle Override.
 .. csv-table:: **Single Spindle Override**
    :width: 100%
    :align: center
-   :widths: 30 30 40
 
 	**Control Function**, **Object Type**, **Object Name**
 	Spindle Override, QSlider, spindle_override_sl
@@ -162,15 +156,19 @@ replace the `s` in the Object Name with the number of the spindle you want to ov
 .. csv-table:: **Multiple Spindle Override**
    :width: 100%
    :align: center
-   :widths: 30 30 40
 
 	**Control Function**, **Object Type**, **Object Name**
 	Spindle Override, QSlider, spindle_override_s_sl
 
 See the Status Labels above for spindle override status labels.
 
-Spindle Speed Presets
----------------------
+Spindle Presets
+---------------
+
+QPushButtons can be created to set speeds and overrides to a fixed value.
+
+Speed Presets
+~~~~~~~~~~~~~
 
 Each spindle can have QPushButtons configured to set a speed. Replace `s` in the
 Object Name with the spindle number and the `nnn` with the speed you want the
@@ -179,15 +177,14 @@ spindle to change to when you press the button. The default spindle is `0`.
 .. csv-table:: **Spindle Speed Presets**
    :width: 100%
    :align: left
-   :widths: 40 20 40
 
 	**Function**, **Widget**, **Object Name**
 	Spindle Speed Preset, QPushButton, spindle_set_s_nnn
 
 .. _spindle_override_presets:
 
-Spindle Override Presets
-------------------------
+Override Presets
+~~~~~~~~~~~~~~~~
 
 A QPushButton can be used to set the spindle override to a set value. The value
 must be within the range of the override slider.
@@ -195,7 +192,6 @@ must be within the range of the override slider.
 .. csv-table:: **Single Spindle Override Presets**
    :width: 100%
    :align: left
-   :widths: 40 20 40
 
 	**Function**, **Widget**, **Object Name**
 	Spindle Override Preset, QPushButton, spindle_percent_nnn
@@ -208,7 +204,6 @@ QPushbutton name would be `spindle_percent_2_75`.
 .. csv-table:: **Multiple Spindle Override Presets**
    :width: 100%
    :align: left
-   :widths: 40 20 40
 
 	**Function**, **Widget**, **Object Name**
 	Spindle Override Preset, QPushButton, spindle_percent_s_nnn

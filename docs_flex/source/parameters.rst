@@ -2,7 +2,9 @@
 Parameters
 ==========
 
-Parameter values in the var file can be set and watched for changes.
+Parameter values in the var file can be set and watched for changes. User
+defined parameters are in the range of 31-5000 and must be added to the
+parameter file to use them.
 
 Setting Parameters
 ------------------

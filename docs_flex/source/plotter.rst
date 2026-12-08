@@ -184,5 +184,6 @@ DRO
 ---
 
 The font size can be set in the ini file by adding in the [FLEXGUI] section
-DRO_FONT_SIZE = n where n is an integer. The default size is 12.
+DRO_FONT_SIZE = n where n is an integer. The default size is 12. See the 
+:ref:`plot-font` setting in the ini file.
 

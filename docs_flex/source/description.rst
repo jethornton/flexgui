@@ -5,7 +5,7 @@ Flex GUI
 Flex GUI is a flexible GUI that can be customized to suit your needs.
 
 Description
-===========
+-----------
 
 Creating a GUI with Flex requires NO programming or coding experience. All you
 need to do is drag and drop widgets into a Qt Main Window and change the object

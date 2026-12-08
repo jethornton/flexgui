@@ -168,8 +168,8 @@ See :ref:`LED Settings <led_defaults>` for more information.
 
 .. tip:: A space after the button text gives more room for the LED
 
-Coordinate System Controls
---------------------------
+Coordinate System
+-----------------
 
 A QPushButton can be used to clear the current coordinate system by using 0 as
 the index or any one of the 9 coordinate systems with (1-9).
@@ -314,8 +314,8 @@ QPushButtons with the following Dynamic Properties. See :doc:`property`
 
 .. note:: The Forward and Backward Buttons should not be in the QStackedWidget
 
-File Load Buttons
------------------
+Load File
+---------
 To create a QPushButton to load a specific file add two Dynamic Properties.
 
 .. csv-table:: **File Load Buttons**

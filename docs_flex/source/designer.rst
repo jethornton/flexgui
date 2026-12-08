@@ -4,8 +4,8 @@ Qt Designer
 
 .. _install_designer:
 
-Installing the Qt Designer
---------------------------
+Installing
+----------
 
 In a terminal, install Qt Designer 5 with
 

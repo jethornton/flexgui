@@ -5,8 +5,8 @@ Menu
 `Adding Menu Items Tutorial <https://youtu.be/ukwunHGCglk>`_
 `Tool Bar Buttons Tutorial <https://youtu.be/X_SMoJ9sYbI>`_
 
-.. note:: Every menu item has a command button, so you don't need to use any
-   menu items if you don't want to.
+.. note:: Every menu item has a command button so you don't need to use any
+   menu items to get the function of a menu item.
 
 Adding a menu item creates an action. When you create File > Open menu, the
 `actionOpen` action is created.
@@ -23,6 +23,9 @@ The image is from the Qt Designer.
 
 .. image:: /images/menu-02.png
    :align: center
+
+Menu Items
+----------
 
 The following table shows the menu name you type into Qt Designer and the action
 name that is created by the Qt Designer. Menu categories like `File` don't

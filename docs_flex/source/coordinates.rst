@@ -4,8 +4,8 @@ Coordinate Systems
 
 `Coordinate System Tutorial <https://youtu.be/Bsk7_Ij7tVc/>`_
 
-Coordinate System Touchoff
---------------------------
+Axis Touchoff
+-------------
 
 To touch-off an axis, use a QPushButton and QLineEdit to set the touch-off value.
 Optionally you can have a QComboBox to select the Coordinate System to touch off
