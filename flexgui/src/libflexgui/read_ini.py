@@ -312,15 +312,15 @@ def read(parent):
 		parent.qss_file = False
 
 	# check for screen size, a non valid entry will just use self.show()
-	screen_size = parent.inifile.find('FLEXGUI', 'SIZE') # returns None if not found
-	if screen_size is not None: # verify it's a good value
+	parent.screen_size = parent.inifile.find('FLEXGUI', 'SIZE') # returns None if not found
+	if parent.screen_size is not None: # verify it's a good value
 		choices = ['minimized', 'normal', 'maximized', 'full', 'rpi_full']
-		if screen_size.lower() in choices:
-			parent.screen_size = screen_size.lower()
+		if parent.screen_size.lower() in choices:
+			parent.screen_size = parent.screen_size.lower()
 		else:
 			parent.screen_size = None
 			title = 'Configuration Error'
-			msg = (f'The INI entry [FLEXGUI] SIZE "{screen_size}" is not a valid '
+			msg = (f'The INI entry [FLEXGUI] SIZE "{parent.screen_size}" is not a valid '
 			'screen size.')
 			info = 'Screen Size not set!'
 			dialogs.error_msg_ok(parent, title, msg, info)
