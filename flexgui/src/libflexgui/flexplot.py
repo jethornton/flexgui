@@ -107,6 +107,7 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 
 	def __init__(self, parent=None):
 		super(emc_plot,self).__init__(parent)
+		self.plot_zoom = getattr(parent, 'plot_zoom', 0.75)
 		if GL3_RENDERER:
 			# a core profile context is required by the new shader-based
 			# renderer, and rejects the legacy immediate-mode calls below
@@ -1056,21 +1057,88 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 		except Exception as e:
 			pass
 
-	####################################
+	################
 	# view controls
-	####################################
+	################
 	def extents_info(self):
 		if self._current_file and getattr(self, 'canon', None):
+			# if a file is loaded the center is the center of the plot
 			min_ext = self.canon.min_extents
 			max_ext = self.canon.max_extents
 		else:
+			# if no file the center is the center of the soft limits
 			min_ext, max_ext = self.soft_limits()
 
 		mid = [(a + b) / 2.0 for a, b in zip(max_ext, min_ext)]
 		size = [(a - b) for a, b in zip(max_ext, min_ext)]
 		return mid, size
 
-	def zoom_to_extents(self):
+	def set_eyepoint_from_extents(self, e1, e2):
+		min_half = 1.0
+		scale = 0.5 / self.plot_zoom
+		w = max(self.width(), 1)
+		h = max(self.height(), 1)
+		if w > h:
+			d = max(min_half, e2 * scale, (e1 * scale) * h / w)
+		else:
+			d = max(min_half, e1 * scale, (e2 * scale) * w / h)
+		self.set_eyepoint(d ** 2)
+
+
+	'''
+
+def set_eyepoint_from_extents(self, e1, e2):
+	min_half = 1.0
+	scale = 0.5 * self.pad
+	w = max(self.width(), 1)
+	h = max(self.height(), 1)
+	if w > h:
+		d = max(min_half, e2 * scale, (e1 * scale) * h / w)
+	else:
+		d = max(min_half, e1 * scale, (e2 * scale) * w / h)
+	self.set_eyepoint(d ** 2)
+
+	def set_eyepoint_from_extents(self, e1, e2):
+		pad = 1.10 # 1.0 = edge-to-edge, 1.10 = 10% margin, 1.25 = 25% margin
+		min_half = 1.0 # minimum half-span in display units (prevents over-zooming tiny parts)
+
+		scale = 0.5 * pad
+		w = max(self.width(), 1)
+		h = max(self.height(), 1)
+		if w > h:
+			d = max(min_half, e2 * scale, (e1 * scale) * h / w)
+		else:
+			d = max(min_half, e1 * scale, (e2 * scale) * w / h)
+		self.set_eyepoint(d ** 2)
+
+	def set_eyepoint_from_extents(self, e1, e2):
+		w = max(self.width(), 1)
+		h = max(self.height(), 1)
+		if w > h:
+			d = max(1.0, e2 * 0.55, (e1 * 0.55) * h / w)
+		else:
+			d = max(1.0, e1 * 0.55, (e2 * 0.55) * w / h)
+		self.set_eyepoint(d ** 2)
+
+	def set_view_p(self):
+		self.set_view(theta=-45.0, phi=55.0)
+		mid, size = self.extents_info()
+		self.set_centerpoint(*mid)
+		diag = math.sqrt(size[0]**2 + size[1]**2 + size[2]**2)
+		fovy = math.radians(min(self.fovy, self.fovx))
+		d = (diag * self.pad + 1.0) / 2.0 / math.sin(fovy / 2.0)
+		self.set_eyepoint(d)
+	'''
+
+	def set_view_p(self):
+		super().set_view_p()
+		# GlNavBase defaults to 1.1x padding (~91% fill); scale to match PLOT_ZOOM
+		d = (self.distance - self.zcenter) / (1.1 * self.plot_zoom)
+		self.set_eyepoint(d)
+
+
+	def zoom_to_extents(self): # FIXME does this do anything?
+		print('zoom_to_extents')
 		self.set_current_view()
 
 	def set_prime(self, x, y):

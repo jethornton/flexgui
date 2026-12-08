@@ -507,6 +507,15 @@ def read(parent):
 		parent.grids = False
 		parent.auto_plot_units = False
 
+	# plot default zoom level
+	#parent.plot_zoom = parent.inifile.find('FLEXGUI', 'PLOT_ZOOM') or 0.75
+	raw_zoom = parent.inifile.find('FLEXGUI', 'PLOT_ZOOM')
+	try:
+		zoom = float(raw_zoom) if raw_zoom else 0.75
+	except ValueError:
+		zoom = 0.75
+	parent.plot_zoom = min(max(zoom, 0.1), 1.0)
+
 	auto_dro_units = parent.inifile.find('FLEXGUI', 'DRO_UNITS') or 'false'
 	parent.auto_dro_units = auto_dro_units.strip().lower() == 'true'
 
