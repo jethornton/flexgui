@@ -1,10 +1,5 @@
 
 def save_settings(parent):
-	'''
-	user choices for the window are minimized, maximized or normal
-	full is only set in the program FIXME just set state, size and position here
-	and deal with size policy on startup because it might change
-	'''
 	if parent.isFullScreen():
 		parent.settings.remove('gui/window_state')
 	elif parent.isMinimized():

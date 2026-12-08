@@ -538,14 +538,6 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 		self.logger.clear()
 		self.update()
 
-	''' removed for HiDPI displays
-	def winfo_width(self):
-		return self.geometry().width()
-
-	def winfo_height(self):
-		return self.geometry().height()
-	'''
-
 	def activate(self):
 		self.makeCurrent()
 
@@ -567,20 +559,6 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 	def winfo_height(self):
 		return int(self.height() * self.devicePixelRatioF())
 
-	''' these cause and error with self.get_allocated_height()
-	# the next 3 functions were added from grandixximo fix HiDPI
-	def winfo_scale(self):
-		# Device pixels per logical (mouse event) pixel, for glnav's panning.
-		return self.get_scale_factor()
-
-	def winfo_width(self):
-		# Device pixels: the area's framebuffer is allocated at the window
-		# scale, and the viewport and pick target are sized from these.
-		return self.get_allocated_width() * self.get_scale_factor()
-
-	def winfo_height(self):
-		return self.get_allocated_height() * self.get_scale_factor()
-	'''
 	# redirect for conversion from pygtk to pyqt
 	# gcannon assumes this function name
 	def _redraw(self):
@@ -1011,12 +989,6 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 
 	# resizes the view to fit the window
 	def resizeGL(self, width, height):
-		''' changed for HiDPI displays
-		side = min(width, height)
-		if side < 0:
-			return
-		GL.glViewport((width - side) // 2, (height - side) // 2, side, side)
-		'''
 		dpr = self.devicePixelRatioF()
 		w = int(width * dpr)
 		h = int(height * dpr)
@@ -1122,58 +1094,12 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 			d = max(min_half, e1 * scale, (e2 * scale) * w / h)
 		self.set_eyepoint(d ** 2)
 
-	# FIXME remove this code
-	'''
-
-def set_eyepoint_from_extents(self, e1, e2):
-	min_half = 1.0
-	scale = 0.5 * self.pad
-	w = max(self.width(), 1)
-	h = max(self.height(), 1)
-	if w > h:
-		d = max(min_half, e2 * scale, (e1 * scale) * h / w)
-	else:
-		d = max(min_half, e1 * scale, (e2 * scale) * w / h)
-	self.set_eyepoint(d ** 2)
-
-	def set_eyepoint_from_extents(self, e1, e2):
-		pad = 1.10 # 1.0 = edge-to-edge, 1.10 = 10% margin, 1.25 = 25% margin
-		min_half = 1.0 # minimum half-span in display units (prevents over-zooming tiny parts)
-
-		scale = 0.5 * pad
-		w = max(self.width(), 1)
-		h = max(self.height(), 1)
-		if w > h:
-			d = max(min_half, e2 * scale, (e1 * scale) * h / w)
-		else:
-			d = max(min_half, e1 * scale, (e2 * scale) * w / h)
-		self.set_eyepoint(d ** 2)
-
-	def set_eyepoint_from_extents(self, e1, e2):
-		w = max(self.width(), 1)
-		h = max(self.height(), 1)
-		if w > h:
-			d = max(1.0, e2 * 0.55, (e1 * 0.55) * h / w)
-		else:
-			d = max(1.0, e1 * 0.55, (e2 * 0.55) * w / h)
-		self.set_eyepoint(d ** 2)
-
-	def set_view_p(self):
-		self.set_view(theta=-45.0, phi=55.0)
-		mid, size = self.extents_info()
-		self.set_centerpoint(*mid)
-		diag = math.sqrt(size[0]**2 + size[1]**2 + size[2]**2)
-		fovy = math.radians(min(self.fovy, self.fovx))
-		d = (diag * self.pad + 1.0) / 2.0 / math.sin(fovy / 2.0)
-		self.set_eyepoint(d)
-	'''
 
 	def set_view_p(self):
 		super().set_view_p()
 		# GlNavBase defaults to 1.1x padding (~91% fill); scale to match PLOT_ZOOM
 		d = (self.distance - self.zcenter) / (1.1 * self.plot_zoom)
 		self.set_eyepoint(d)
-
 
 	def zoom_to_extents(self): # FIXME does this do anything?
 		print('zoom_to_extents')

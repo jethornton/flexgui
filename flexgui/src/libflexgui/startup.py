@@ -1218,13 +1218,6 @@ def setup_status_labels(parent):
 				info = f'Please remove "{item}_lb" from your UI file.'
 				dialogs.error_msg_ok(parent, title, msg, info)
 
-	'''
-	# check for status labels in the ui key is label and value is status item
-	parent.status_labels = {} # create an empty dictionary
-	for item in status_items: # iterate the status items list
-		if f'{item}_lb' in parent.child_names: # if the label is found
-			parent.status_labels[f'{item}_lb'] = item # add the status and label
-	'''
 	# status exponent labels
 	parent.status_exponent_labels = {}
 	status_exponent_items = ['acceleration', 'max_acceleration', 'max_velocity']
@@ -3011,15 +3004,6 @@ def setup_hal(parent):
 				setattr(parent.halcomp, pin_name, child.value())
 				child.valueChanged.connect(partial(utilities.update_hal_spinbox, parent))
 				set_hal_enables(parent, child)
-			'''
-			else:
-				title = 'Configuration Error'
-				msg = (f'The HAL type "{hal_type_name}" is not valid for a HAL spinbox. ')
-				info = f'The "{obj_name}" spinbox will be disabled.'
-				dialogs.error_msg_ok(parent, title, msg, info)
-				child.setEnabled(False)
-				continue
-			'''
 
 	##### HAL Double Spinboxes #####
 	if len(hal_dbl_spinboxes) > 0:

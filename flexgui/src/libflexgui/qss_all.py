@@ -400,14 +400,6 @@ def all_create_stylesheet(parent, what):
 	qss_utilities.create_stylesheet(parent, 'QSpinBox', 'spinBox', 'sb')
 	qss_toolbutton.create_stylesheet(parent)
 
-	'''
-	qss_pushbutton.create_stylesheet(parent)
-	qss_checkbox.create_stylesheet(parent)
-	qss_radiobutton.create_stylesheet(parent)
-	qss_spinbox.create_stylesheet(parent)
-	qss_label.create_stylesheet(parent)
-	'''
-
 def clear_stylesheet(parent):
 	qss_containers.clear_stylesheet(parent)
 	qss_pushbutton.clear_stylesheet(parent)

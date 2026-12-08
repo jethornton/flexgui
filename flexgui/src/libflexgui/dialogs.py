@@ -481,14 +481,6 @@ def help_dialog(parent):
 		height = btn.property('vert_size') or 250
 		if isinstance(height, str):
 			height = int(height)
-		'''
-		x_pos = btn.property('x_pos') or 100
-		if isinstance(x_pos, str):
-			x_pos = int(x_pos)
-		y_pos = btn.property('y_pos') or 100
-		if isinstance(y_pos, str):
-			y_pos = int(y_pos)
-		'''
 
 		if os.path.isfile(help_file):
 			parent.help_dialog = QDialog(parent)
