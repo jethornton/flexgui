@@ -538,11 +538,13 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 		self.logger.clear()
 		self.update()
 
+	''' removed for HiDPI displays
 	def winfo_width(self):
 		return self.geometry().width()
 
 	def winfo_height(self):
 		return self.geometry().height()
+	'''
 
 	def activate(self):
 		self.makeCurrent()
@@ -553,6 +555,32 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 	def swapbuffers(self):
 		self.swapBuffers()
 
+	def winfo_scale(self):
+		# Device pixels per logical (mouse event) pixel, for glnav's panning.
+		return self.devicePixelRatioF()
+
+	def winfo_width(self):
+		# Device pixels: the area's framebuffer is allocated at the window
+		# scale, and the viewport and pick target are sized from these.
+		return int(self.width() * self.devicePixelRatioF())
+
+	def winfo_height(self):
+		return int(self.height() * self.devicePixelRatioF())
+
+	''' these cause and error with self.get_allocated_height()
+	# the next 3 functions were added from grandixximo fix HiDPI
+	def winfo_scale(self):
+		# Device pixels per logical (mouse event) pixel, for glnav's panning.
+		return self.get_scale_factor()
+
+	def winfo_width(self):
+		# Device pixels: the area's framebuffer is allocated at the window
+		# scale, and the viewport and pick target are sized from these.
+		return self.get_allocated_width() * self.get_scale_factor()
+
+	def winfo_height(self):
+		return self.get_allocated_height() * self.get_scale_factor()
+	'''
 	# redirect for conversion from pygtk to pyqt
 	# gcannon assumes this function name
 	def _redraw(self):
@@ -983,10 +1011,18 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 
 	# resizes the view to fit the window
 	def resizeGL(self, width, height):
+		''' changed for HiDPI displays
 		side = min(width, height)
 		if side < 0:
 			return
 		GL.glViewport((width - side) // 2, (height - side) // 2, side, side)
+		'''
+		dpr = self.devicePixelRatioF()
+		w = int(width * dpr)
+		h = int(height * dpr)
+		if w <= 0 or h <= 0:
+			return
+		GL.glViewport(0, 0, w, h)
 
 		if GL3_RENDERER:
 			# no fixed-function matrix stack to touch under a core-profile
@@ -1076,8 +1112,10 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 	def set_eyepoint_from_extents(self, e1, e2):
 		min_half = 1.0
 		scale = 0.5 / self.plot_zoom
-		w = max(self.width(), 1)
-		h = max(self.height(), 1)
+		#w = max(self.width(), 1) changed for HiDPI displays
+		w = max(self.winfo_width(), 1)
+		#h = max(self.height(), 1) changed for HiDPI displays
+		h = max(self.winfo_height(), 1)
 		if w > h:
 			d = max(min_half, e2 * scale, (e1 * scale) * h / w)
 		else:
@@ -1158,7 +1196,9 @@ def set_eyepoint_from_extents(self, e1, e2):
 		if not self.select_primed: return
 		x, y = self.select_primed
 		self.select_primed = None
-		self.select(x, y)
+		scale = self.winfo_scale()
+		#self.select(x, y) removed for HiDPI displays
+		self.select(int(x * scale), int(y * scale))
 
 	def select_cancel(self, widget=None, event=None):
 		self.select_primed = None
