@@ -1202,8 +1202,9 @@ def setup_status_labels(parent):
 	'paused', 'pocket_prepped', 'position', 'probe_tripped', 'probe_val',
 	'probed_position', 'probing', 'queue', 'queue_full', 'read_line', 'spindle',
 	'spindles', 'state', 'task_mode', 'task_paused', 'task_state',
-	'tool_in_spindle', 'tool_from_pocket', 'tool_offset', 'tool_table']
+	'tool_from_pocket', 'tool_offset', 'tool_table']
 
+	# FIXME move tool_in_spindle to 1493 and show None if it's 0
 	# check for status labels in the ui key is label and value is status item
 	parent.status_labels = {} # create an empty dictionary
 	for item in status_items: # iterate the status items list
@@ -1489,9 +1490,14 @@ def setup_status_labels(parent):
 
 	# check for tool table labels in the ui , 'comment'
 	# id and orientation are integers and the rest are floats
+	parent.current_tool = {}
+	if 'tool_in_spindle_lb' in parent.child_names:
+		parent.current_tool['tool_in_spindle_lb'] = 'tool_in_spindle'
+
 	parent.current_tool_intergers = {}
-	parent.current_tool_floats = {}
 	tool_table_intergers = ['id', 'orientation']
+
+	parent.current_tool_floats = {}
 	tool_table_floats = ['xoffset', 'yoffset', 'zoffset', 'aoffset',
 		'boffset', 'coffset', 'uoffset', 'voffset', 'woffset', 'diameter',
 		'frontangle', 'backangle']

@@ -557,8 +557,15 @@ def update(parent):
 	for key, value in parent.status_aio.items():
 		getattr(parent, f'{key}').setText(f'{getattr(parent.status, f"{value[0]}")[value[1]]:.{value[2]}f}')
 
-	# current tool info
+	# current tool information is in tool table index 0
 	if parent.current_tool_info != parent.status.tool_table[0]:
+		for key, value in parent.current_tool.items():
+			tool = getattr(parent.status, f'{value}')
+			if tool == 0:
+				getattr(parent, key).setText('None')
+			else:
+				getattr(parent, key).setText(str(tool))
+
 		for key, value in parent.current_tool_intergers.items():
 			tr = parent.status.tool_table[0]
 			getattr(parent, key).setText(f'{getattr(tr, value)}')
