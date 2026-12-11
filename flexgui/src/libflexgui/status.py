@@ -1,6 +1,7 @@
 import math, statistics
 
-from PyQt6.QtGui import QTextCursor
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QTextCursor, QFontMetrics
 from PyQt6.QtWidgets import QLCDNumber
 
 import linuxcnc as emc
@@ -9,30 +10,26 @@ import hal
 from libflexgui import utilities
 from libflexgui import dialogs
 
-EXEC_STATES = {1: 'EXEC_ERROR', 2: 'EXEC_DONE', 3: 'EXEC_WAITING_FOR_MOTION',
-	4: 'EXEC_WAITING_FOR_MOTION_QUEUE', 5: 'EXEC_WAITING_FOR_IO',
-	7: 'EXEC_WAITING_FOR_MOTION_AND_IO', 8: 'EXEC_WAITING_FOR_DELAY',
-	9: 'EXEC_WAITING_FOR_SYSTEM_CMD', 10: 'EXEC_WAITING_FOR_SPINDLE_ORIENTED', }
+EXEC_STATES = {1: 'ERROR', 2: 'DONE', 3: 'WAITING FOR MOTION',
+	4: 'WAITING FOR MOTION QUEUE', 5: 'WAITING FOR IO',
+	7: 'WAITING FOR MOTION AND IO', 8: 'WAITING FOR DELAY',
+	9: 'WAITING FOR SYSTEM CMD', 10: 'WAITING FOR SPINDLE ORIENTED', }
 
-INTERP_STATES = {1: 'INTERP_IDLE', 2: 'INTERP_READING', 3: 'INTERP_PAUSED',
-	4: 'INTERP_WAITING'}
+INTERP_STATES = {1: 'IDLE', 2: 'READING', 3: 'PAUSED', 4: 'WAITING'}
 
-INTERPRETER_ERRCODES = {0: 'INTERP_OK', 1: 'INTERP_EXIT',
-	2: 'INTERP_EXECUTE_FINISH', 3 :'INTERP_ENDFILE', 4 :'INTERP_FILE_NOT_OPEN',
-	5 :'INTERP_ERROR'}
+INTERPRETER_ERRCODES = {0: 'OK', 1: 'EXIT', 2: 'EXECUTE FINISH', 3 :'ENDFILE',
+	4 :'FILE NOT OPEN', 5 :'ERROR'}
 
-MOTION_MODES = {1: 'TRAJ_MODE_FREE', 2: 'TRAJ_MODE_COORD', 3: 'TRAJ_MODE_TELEOP'}
+MOTION_MODES = {1: 'MODE FREE', 2: 'MODE COORD', 3: 'MODE TELEOP'}
 
-MOTION_TYPES = {0: 'MOTION_TYPE_NONE', 1: 'MOTION_TYPE_TRAVERSE',
-	2: 'MOTION_TYPE_FEED', 3: 'MOTION_TYPE_ARC', 4: 'MOTION_TYPE_TOOLCHANGE',
-	5: 'MOTION_TYPE_PROBING', 6: 'MOTION_TYPE_INDEXROTARY'}
+MOTION_TYPES = {0: 'NONE', 1: 'TRAVERSE', 2: 'FEED', 3: 'ARC', 4: 'TOOLCHANGE',
+	5: 'PROBING', 6: 'INDEXROTARY'}
 
-STATES = {1: 'RCS_DONE', 2: 'RCS_EXEC', 3: 'RCS_ERROR'}
+STATES = {1: 'DONE', 2: 'EXEC', 3: 'ERROR'}
 
-TASK_MODES = {1: 'MODE_MANUAL', 2: 'MODE_AUTO', 3: 'MODE_MDI'}
+TASK_MODES = {1: 'MANUAL', 2: 'AUTO', 3: 'MDI'}
 
-TASK_STATES = {1: 'STATE_ESTOP', 2: 'STATE_ESTOP_RESET', 3: 'STATE_OFF',
-	4: 'STATE_ON'}
+TASK_STATES = {1: 'ESTOP', 2: 'ESTOP_RESET', 3: 'OFF', 4: 'ON'}
 
 # Axes
 X = 0
@@ -60,8 +57,6 @@ def update(parent):
 		if print_changes:
 			print(f'EXEC STATE: {EXEC_STATES[parent.status.exec_state]}')
 			changed = True
-		if 'exec_state_lb' in parent.child_names: # update the label
-			parent.exec_state_lb.setText(EXEC_STATES[parent.status.exec_state])
 
 		if parent.status.exec_state == emc.EXEC_DONE:
 			utilities.update_controls(parent)
@@ -74,8 +69,6 @@ def update(parent):
 		if print_changes:
 			print(f'INTERP STATE: {INTERP_STATES[parent.status.interp_state]}')
 			changed = True
-		if 'interp_state_lb' in parent.child_names: # update the label
-			parent.interp_state_lb.setText(INTERP_STATES[parent.status.interp_state])
 
 		utilities.update_controls(parent)
 
@@ -88,8 +81,6 @@ def update(parent):
 		if print_changes:
 			print(f'INTERPRETER ERRCODE: {INTERPRETER_ERRCODES[parent.status.interpreter_errcode]}')
 			changed = True
-		if 'interpreter_errcode_lb' in parent.child_names: # update the label
-			parent.interpreter_errcode_lb.setText(INTERPRETER_ERRCODES[parent.status.interpreter_errcode])
 
 		parent.interpreter_errcode = parent.status.interpreter_errcode
 
@@ -99,8 +90,6 @@ def update(parent):
 		if print_changes:
 			print(f'MOTION MODE: {MOTION_MODES[parent.status.motion_mode]}')
 			changed = True
-		if 'motion_mode_lb' in parent.child_names: # update the label
-			parent.motion_mode_lb.setText(MOTION_MODES[parent.status.motion_mode])
 
 		utilities.update_controls(parent)
 
@@ -114,8 +103,6 @@ def update(parent):
 		if print_changes:
 			print(f'MOTION TYPE: {MOTION_TYPES[parent.status.motion_type]}')
 			changed = True
-		if 'motion_type_lb' in parent.child_names: # update the label
-			parent.motion_type_lb.setText(MOTION_TYPES[parent.status.motion_type])
 
 		utilities.update_controls(parent)
 
@@ -127,8 +114,6 @@ def update(parent):
 		if print_changes:
 			print(f'STATE: {STATES[parent.status.state]}')
 			changed = True
-		if 'state_lb' in parent.child_names: # update the label
-			parent.state_lb.setText(STATES[parent.status.state])
 
 		if (parent.status.state == emc.RCS_DONE
 			and parent.status.task_mode == emc.MODE_AUTO
@@ -151,8 +136,6 @@ def update(parent):
 		if print_changes:
 			print(f'TASK MODE: {TASK_MODES[parent.status.task_mode]}')
 			changed = True
-		if 'task_mode_lb' in parent.child_names: # update the label
-			parent.task_mode_lb.setText(TASK_MODES[parent.status.task_mode])
 
 		if 'run_pb' in parent.child_names and hasattr(parent.run_pb, 'state'):
 			if (parent.status.task_mode == emc.MODE_AUTO or
@@ -178,13 +161,28 @@ def update(parent):
 		if print_changes:
 			print(f'TASK STATE: {TASK_STATES[parent.status.task_state]}')
 			changed = True
-		if 'task_state_lb' in parent.child_names: # update the label
-			parent.task_state_lb.setText(TASK_STATES[parent.status.task_state])
 
 		utilities.update_home_controls(parent)
 		utilities.update_controls(parent)
 
 		parent.task_state = parent.status.task_state
+
+	# **** MACHINE STATE ****
+	paused = parent.status.paused or parent.status.interp_state == emc.INTERP_PAUSED
+	current_state = [parent.status.task_state, parent.probing, paused, parent.status.task_mode]
+	if parent.machine_state != current_state:
+		if 'machine_state_lb' in parent.child_names:
+			if parent.status.task_state == emc.STATE_ESTOP:
+				parent.machine_state_lb.setText('E-STOP')
+			elif parent.status.task_state == emc.STATE_ESTOP_RESET:
+				parent.machine_state_lb.setText('POWER OFF')
+			elif parent.probing: # probing
+				parent.machine_state_lb.setText('PROBING')
+			elif paused:
+				parent.machine_state_lb.setText('PAUSED')
+			else:
+				parent.machine_state_lb.setText(f'{TASK_MODES[parent.status.task_mode]}')
+		parent.machine_state = current_state
 
 	# **** FILE CHANGE ****
 	if parent.file != parent.status.file:
@@ -597,6 +595,82 @@ def update(parent):
 		secs = hal.get_value(value[2])
 		getattr(parent, key).setText(f'{hrs:02}:{mins:02}:{secs:02}')
 
+
+	# **** HANDLE ERRORS ****
+	error = parent.error.poll()
+	if error:
+		kind, text = error
+		if kind in (emc.NML_ERROR, emc.OPERATOR_ERROR):
+			error_type = 'Error'
+		else:
+			error_type = 'Info'
+		if 'override_limits_cb' in parent.child_names:
+			if 'limit switch error' in text:
+				parent.override_limits_cb.setEnabled(True)
+		if error_type == 'Info':
+			if 'info_pte' in parent.child_names:
+				parent.info_pte.appendPlainText(error_type)
+				parent.info_pte.appendPlainText(text)
+			elif 'errors_pte' in parent.child_names:
+				parent.errors_pte.appendPlainText(error_type)
+				parent.errors_pte.appendPlainText(text)
+				parent.errors_pte.setFocus()
+			if 'statusbar' in parent.child_names:
+				msg = f'{error_type}: {text}'.replace('\n', ' ').strip()
+				metrics = QFontMetrics(parent.statusbar.font())
+				elided_msg = metrics.elidedText(msg, Qt.TextElideMode.ElideRight, parent.statusbar.width() - 20)
+				parent.statusbar.setStyleSheet('background-color: yellow; color: black;')
+				parent.statusbar.showMessage(elided_msg, 10000)
+		elif error_type == 'Error':
+			if 'errors_pte' in parent.child_names:
+				parent.errors_pte.appendPlainText(error_type)
+				parent.errors_pte.appendPlainText(text)
+				parent.errors_pte.setFocus()
+			if 'statusbar' in parent.child_names:
+				msg = f'{error_type}: {text}'.replace('\n', ' ').strip()
+				metrics = QFontMetrics(parent.statusbar.font())
+				elided_msg = metrics.elidedText(msg, Qt.TextElideMode.ElideRight, parent.statusbar.width() - 20)
+				parent.statusbar.setStyleSheet('background-color: red; color: white;')
+				parent.statusbar.showMessage(elided_msg, 10000)
+			if parent.status.task_mode == emc.MODE_MDI:
+				utilities.update_mdi(parent)
+
+	'''
+
+	# **** HANDLE ERRORS ****
+	error = parent.error.poll()
+	if error:
+		kind, text = error
+		if kind in (emc.NML_ERROR, emc.OPERATOR_ERROR):
+			error_type = 'Error'
+		else:
+			error_type = 'Info'
+		if 'override_limits_cb' in parent.child_names:
+			if 'limit switch error' in text:
+				parent.override_limits_cb.setEnabled(True)
+		if error_type == 'Info':
+			if 'info_pte' in parent.child_names:
+				parent.info_pte.appendPlainText(error_type)
+				parent.info_pte.appendPlainText(text)
+			elif 'errors_pte' in parent.child_names:
+				parent.errors_pte.appendPlainText(error_type)
+				parent.errors_pte.appendPlainText(text)
+				parent.errors_pte.setFocus()
+			if 'statusbar' in parent.child_names:
+				parent.statusbar.setStyleSheet('background-color: yellow; color: black;')
+				parent.statusbar.showMessage('Info', 10000)
+		elif error_type == 'Error':
+			if 'errors_pte' in parent.child_names:
+				parent.errors_pte.appendPlainText(error_type)
+				parent.errors_pte.appendPlainText(text)
+				parent.errors_pte.setFocus()
+				if 'statusbar' in parent.child_names:
+					parent.statusbar.setStyleSheet('background-color: red; color: white;')
+					parent.statusbar.showMessage('Error', 10000)
+			if parent.status.task_mode == emc.MODE_MDI:
+				utilities.update_mdi(parent)
+
+
 	# **** HANDLE ERRORS ****
 	error = parent.error.poll()
 	if error:
@@ -625,7 +699,7 @@ def update(parent):
 					parent.statusbar.showMessage('Error', 10000)
 			if parent.status.task_mode ==  emc.MODE_MDI:
 				utilities.update_mdi(parent)
-
+	'''
 	if changed:
 		print('End of changes\n')
 		changed = False

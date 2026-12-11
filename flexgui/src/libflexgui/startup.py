@@ -15,6 +15,7 @@ from PyQt6.QtWidgets import QSizePolicy
 from PyQt6.QtGui import QAction, QFont, QColor
 from PyQt6.sip import isdeleted  # Import the sip module
 
+import linuxcnc as emc
 import hal
 import hal_glib
 
@@ -89,6 +90,8 @@ TYPE_ALIASES = {
 
 MAX_PIN_LEN = 33 # 41 max HAL_NAME_LEN minus 8 chars for 'flexhal.'
 INVALID_HAL_CHAR_RE = re.compile(r'[^a-zA-Z0-9\-_.]')
+
+TASK_MODES = {1: 'MANUAL', 2: 'AUTO', 3: 'MDI'}
 
 def set_screen(parent):
 	position = parent.settings.value('gui/window_position', type=QPoint)
@@ -1165,30 +1168,30 @@ def setup_labels(parent):
 
 def setup_status_labels(parent):
 	parent.stat_dict = {'adaptive_feed_enabled': {0: False, 1: True},
-	'motion_mode': {1: 'TRAJ_MODE_FREE', 2: 'TRAJ_MODE_COORD', 3: 'TRAJ_MODE_TELEOP'},
-	'exec_state': {1: 'EXEC_ERROR', 2: 'EXEC_DONE', 3: 'EXEC_WAITING_FOR_MOTION',
-		4: 'EXEC_WAITING_FOR_MOTION_QUEUE', 5: 'EXEC_WAITING_FOR_IO',
-		7: 'EXEC_WAITING_FOR_MOTION_AND_IO', 8: 'EXEC_WAITING_FOR_DELAY',
-		9: 'EXEC_WAITING_FOR_SYSTEM_CMD', 10: 'EXEC_WAITING_FOR_SPINDLE_ORIENTED',},
+	'motion_mode': {1: 'MODE FREE', 2: 'MODE COORD', 3: 'MODE TELEOP'},
+	'exec_state': {1: 'ERROR', 2: 'DONE', 3: 'WAITING FOR MOTION',
+		4: 'WAITING FOR MOTION QUEUE', 5: 'WAITING FOR IO',
+		7: 'WAITING FOR MOTION AND IO', 8: 'WAITING FOR DELAY',
+		9: 'WAITING FOR SYSTEM CMD', 10: 'WAITING FOR SPINDLE ORIENTED',},
 	'estop': {0: False, 1: True},
 	'flood': {0: 'OFF', 1: 'ON'},
 	'mist': {0: 'OFF', 1: 'ON'},
 	'g5x_index': {1: 'G54', 2: 'G55', 3: 'G56', 4: 'G57', 5: 'G58', 6: 'G59',
 		7: 'G59.1', 8: 'G59.2', 9: 'G59.3'},
-	'interp_state': {1: 'INTERP_IDLE', 2: 'INTERP_READING',
-		3: 'INTERP_PAUSED', 4: 'INTERP_WAITING'},
-	'interpreter_errcode': {0: 'INTERP_OK', 1: 'INTERP_EXIT',
-		2: 'INTERP_EXECUTE_FINISH', 3: 'INTERP_ENDFILE', 4: 'INTERP_FILE_NOT_OPEN',
-		5: 'INTERP_ERROR'},
-	'kinematics_type': {1: 'KINEMATICS_IDENTITY', 2: 'KINEMATICS_FORWARD_ONLY',
-		3: 'KINEMATICS_INVERSE_ONLY', 4: 'KINEMATICS_BOTH'},
-	'motion_mode': {1: 'TRAJ_MODE_FREE', 2: 'TRAJ_MODE_COORD', 3: 'TRAJ_MODE_TELEOP'},
-	'motion_type': {0: 'MOTION_TYPE_NONE', 1: 'MOTION_TYPE_TRAVERSE',
-		2: 'MOTION_TYPE_FEED', 3: 'MOTION_TYPE_ARC', 4: 'MOTION_TYPE_TOOLCHANGE',
-		5: 'MOTION_TYPE_PROBING', 6: 'MOTION_TYPE_INDEXROTARY'},
-	'state': {1: 'RCS_DONE', 2: 'RCS_EXEC', 3: 'RCS_ERROR'},
-	'task_mode': {1: 'MODE_MANUAL', 2: 'MODE_AUTO', 3: 'MODE_MDI', },
-	'task_state': {1: 'STATE_ESTOP', 2: 'STATE_ESTOP_RESET', 4: 'STATE_ON', },
+	'interp_state': {1: 'IDLE', 2: 'READING',
+		3: 'PAUSED', 4: 'WAITING'},
+	'interpreter_errcode': {0: 'OK', 1: 'EXIT',
+		2: 'EXECUTE FINISH', 3: 'ENDFILE', 4: 'FILE NOT OPEN',
+		5: 'ERROR'},
+	'kinematics_type': {1: 'IDENTITY', 2: 'FORWARD ONLY',
+		3: 'INVERSE ONLY', 4: 'BOTH'},
+	'motion_mode': {1: 'MODE FREE', 2: 'MODE COORD', 3: 'MODE TELEOP'},
+	'motion_type': {0: 'TYPE NONE', 1: 'TYPE TRAVERSE',
+		2: 'TYPE FEED', 3: 'TYPE ARC', 4: 'TYPE TOOLCHANGE',
+		5: 'TYPE PROBING', 6: 'TYPE INDEXROTARY'},
+	'state': {1: 'DONE', 2: 'EXEC', 3: 'ERROR'},
+	'task_mode': {1: 'MANUAL', 2: 'AUTO', 3: 'MDI', },
+	'task_state': {1: 'ESTOP', 2: 'ESTOP RESET', 4: 'ON', },
 	}
 
 	status_items = ['active_queue', 'actual_position', 'ain', 'aout', 'axis',
@@ -1204,7 +1207,6 @@ def setup_status_labels(parent):
 	'spindles', 'state', 'task_mode', 'task_paused', 'task_state',
 	'tool_from_pocket', 'tool_offset', 'tool_table']
 
-	# FIXME move tool_in_spindle to 1493 and show None if it's 0
 	# check for status labels in the ui key is label and value is status item
 	parent.status_labels = {} # create an empty dictionary
 	for item in status_items: # iterate the status items list
@@ -1218,6 +1220,24 @@ def setup_status_labels(parent):
 					f'in LinuxCNC {parent.emc_version}.')
 				info = f'Please remove "{item}_lb" from your UI file.'
 				dialogs.error_msg_ok(parent, title, msg, info)
+
+	# machine status label
+	paused = parent.status.paused or parent.status.interp_state == emc.INTERP_PAUSED
+	parent.machine_state = [parent.status.task_state, parent.probing, paused, parent.status.task_mode]
+	#parent.machine_state = [parent.probing, paused, parent.status.task_mode]
+
+	#parent.machine_state = [parent.probing, parent.status.paused, parent.status.task_mode]
+	if 'machine_state_lb' in parent.child_names:
+		if parent.status.task_state == emc.STATE_ESTOP:
+			parent.machine_state_lb.setText('E-STOP')
+		elif parent.status.task_state == emc.STATE_ESTOP_RESET:
+			parent.machine_state_lb.setText('POWER OFF')
+		elif parent.probing: # probing
+			parent.machine_state_lb.setText('PROBING')
+		elif paused:
+			parent.machine_state_lb.setText('PAUSED')
+		else:
+			parent.machine_state_lb.setText(f'{TASK_MODES[parent.status.task_mode]}')
 
 	# status exponent labels
 	parent.status_exponent_labels = {}
@@ -3768,3 +3788,9 @@ def setup_tabs(parent):
 	# When a tab is changed.
 	for child in parent.findChildren(QTabWidget):
 		child.tabBarClicked.connect(parent.setFocus)
+
+def setup_statusbar(parent):
+	if 'statusbar' in parent.child_names:
+		parent.statusbar.messageChanged.connect(lambda msg: parent.statusbar.setStyleSheet('') if not msg else None)
+
+

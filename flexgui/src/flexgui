@@ -455,6 +455,7 @@ class flexgui(QMainWindow):
 		startup.setup_bcc(self) # bolt circle g code generator
 		startup.setup_help(self)
 		startup.setup_tabs(self)
+		startup.setup_statusbar(self)
 
 		# loading the post gui files can only happen once
 		startup.load_postgui(self)

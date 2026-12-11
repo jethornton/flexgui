@@ -224,9 +224,12 @@ status items.
 	lube_level_lb - returns integer
 	reflects iocontrol.0.lube_level
 
-	machine_units_lb - return string - "MM" or "INCH"
-	The machine's native units, reflects [TRAJ]LINEAR_UNITS INI value and is 
-	updated once on start-up.
+	machine_state_lb - displays the current state of the machine. States are
+	E-STOP, POWER OFF, MANUAL, AUTO, PAUSED, MDI and PROBING
+
+	machine_units_lb - displays either MM or INCH which reflect the machine's
+	native units, reflects [TRAJ]LINEAR_UNITS INI value and is updated once on
+	start-up.
 
 	All labels with an object name that starts with `machine_units_lb` will be
 	updated with this value for example `machine_units_lb_1`. The label can be
