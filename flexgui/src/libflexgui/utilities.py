@@ -991,5 +991,9 @@ def update_grid_size(parent, grid_size):
 			else:
 				action.setChecked(False)
 
+def on_status_message_changed(parent, msg):
+	if not msg:
+		parent.statusbar.setStyleSheet('')
+		parent.clear_status_btn.hide()
 
 

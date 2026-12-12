@@ -561,6 +561,18 @@ GUI you must tell Flex how many you have configured.
 
 .. _spindle_n:
 
+Statusbar
+---------
+
+Statusbar messages by default stay on until dismissed by pressing the X in the
+right corner. To add a display time for statusbar messages add the following to
+the [FLEXGUI] section and specify the number of seconds to display the message.
+
+.. code-block:: ini
+
+	[FLEXGUI]
+	STATUS_TIME = 30
+
 [SPINDLE_n]
 ===========
 

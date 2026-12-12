@@ -595,7 +595,6 @@ def update(parent):
 		secs = hal.get_value(value[2])
 		getattr(parent, key).setText(f'{hrs:02}:{mins:02}:{secs:02}')
 
-
 	# **** HANDLE ERRORS ****
 	error = parent.error.poll()
 	if error:
@@ -616,90 +615,35 @@ def update(parent):
 				parent.errors_pte.appendPlainText(text)
 				parent.errors_pte.setFocus()
 			if 'statusbar' in parent.child_names:
+				parent.clear_status_btn.show()
 				msg = f'{error_type}: {text}'.replace('\n', ' ').strip()
 				metrics = QFontMetrics(parent.statusbar.font())
 				elided_msg = metrics.elidedText(msg, Qt.TextElideMode.ElideRight, parent.statusbar.width() - 20)
-				parent.statusbar.setStyleSheet('background-color: yellow; color: black;')
-				parent.statusbar.showMessage(elided_msg, 10000)
+				parent.statusbar.setStyleSheet('background-color: #F6FE58; color: black;')
+				if parent.statusbar_time_out:
+					display_time = parent.statusbar_time_out * 1000
+					parent.statusbar.showMessage(elided_msg, display_time)
+				else: # no timer
+					parent.statusbar.showMessage(elided_msg)
 		elif error_type == 'Error':
 			if 'errors_pte' in parent.child_names:
 				parent.errors_pte.appendPlainText(error_type)
 				parent.errors_pte.appendPlainText(text)
 				parent.errors_pte.setFocus()
 			if 'statusbar' in parent.child_names:
+				parent.clear_status_btn.show()
 				msg = f'{error_type}: {text}'.replace('\n', ' ').strip()
 				metrics = QFontMetrics(parent.statusbar.font())
 				elided_msg = metrics.elidedText(msg, Qt.TextElideMode.ElideRight, parent.statusbar.width() - 20)
-				parent.statusbar.setStyleSheet('background-color: red; color: white;')
-				parent.statusbar.showMessage(elided_msg, 10000)
+				parent.statusbar.setStyleSheet('background-color: #b30000; color: white;')
+				if parent.statusbar_time_out:
+					display_time = parent.statusbar_time_out * 1000
+					parent.statusbar.showMessage(elided_msg, display_time)
+				else: # no timer
+					parent.statusbar.showMessage(elided_msg)
 			if parent.status.task_mode == emc.MODE_MDI:
 				utilities.update_mdi(parent)
 
-	'''
-
-	# **** HANDLE ERRORS ****
-	error = parent.error.poll()
-	if error:
-		kind, text = error
-		if kind in (emc.NML_ERROR, emc.OPERATOR_ERROR):
-			error_type = 'Error'
-		else:
-			error_type = 'Info'
-		if 'override_limits_cb' in parent.child_names:
-			if 'limit switch error' in text:
-				parent.override_limits_cb.setEnabled(True)
-		if error_type == 'Info':
-			if 'info_pte' in parent.child_names:
-				parent.info_pte.appendPlainText(error_type)
-				parent.info_pte.appendPlainText(text)
-			elif 'errors_pte' in parent.child_names:
-				parent.errors_pte.appendPlainText(error_type)
-				parent.errors_pte.appendPlainText(text)
-				parent.errors_pte.setFocus()
-			if 'statusbar' in parent.child_names:
-				parent.statusbar.setStyleSheet('background-color: yellow; color: black;')
-				parent.statusbar.showMessage('Info', 10000)
-		elif error_type == 'Error':
-			if 'errors_pte' in parent.child_names:
-				parent.errors_pte.appendPlainText(error_type)
-				parent.errors_pte.appendPlainText(text)
-				parent.errors_pte.setFocus()
-				if 'statusbar' in parent.child_names:
-					parent.statusbar.setStyleSheet('background-color: red; color: white;')
-					parent.statusbar.showMessage('Error', 10000)
-			if parent.status.task_mode == emc.MODE_MDI:
-				utilities.update_mdi(parent)
-
-
-	# **** HANDLE ERRORS ****
-	error = parent.error.poll()
-	if error:
-		kind, text = error
-		if kind in (emc.NML_ERROR, emc.OPERATOR_ERROR):
-			error_type = 'Error'
-		else:
-			error_type = 'Info'
-		if 'override_limits_cb' in parent.child_names:
-			if 'limit switch error' in text:
-				parent.override_limits_cb.setEnabled(True)
-		if error_type == 'Info':
-			if 'info_pte' in parent.child_names:
-				parent.info_pte.appendPlainText(error_type)
-				parent.info_pte.appendPlainText(text)
-			elif 'errors_pte' in parent.child_names:
-				parent.errors_pte.appendPlainText(error_type)
-				parent.errors_pte.appendPlainText(text)
-				parent.errors_pte.setFocus()
-		elif error_type == 'Error':
-			if 'errors_pte' in parent.child_names:
-				parent.errors_pte.appendPlainText(error_type)
-				parent.errors_pte.appendPlainText(text)
-				parent.errors_pte.setFocus()
-				if 'statusbar' in parent.child_names:
-					parent.statusbar.showMessage('Error', 10000)
-			if parent.status.task_mode ==  emc.MODE_MDI:
-				utilities.update_mdi(parent)
-	'''
 	if changed:
 		print('End of changes\n')
 		changed = False

@@ -573,6 +573,13 @@ def read(parent):
 	else:
 		parent.aio = 4
 
+	# Statusbar time out
+	status_time = parent.inifile.find('FLEXGUI', 'STATUS_TIME')
+	try:
+		parent.statusbar_time_out = int(status_time)
+	except (ValueError, TypeError):
+		parent.statusbar_time_out = False
+
 	# ***** [EMCIO] Section *****
 	# this ini file items will cause EMC to fail to load if missing
 	parent.tool_table = parent.inifile.find('EMCIO', 'TOOL_TABLE')

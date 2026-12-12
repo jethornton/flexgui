@@ -3791,6 +3791,25 @@ def setup_tabs(parent):
 
 def setup_statusbar(parent):
 	if 'statusbar' in parent.child_names:
-		parent.statusbar.messageChanged.connect(lambda msg: parent.statusbar.setStyleSheet('') if not msg else None)
+		parent.clear_status_btn = QPushButton('X')
+		parent.clear_status_btn.setFixedSize(20, 20)
+		parent.clear_status_btn.setStyleSheet('''
+			QPushButton {
+				min-width: 0px;
+				max-width: 20px;
+				min-height: 0px;
+				max-height: 20px;
+				padding: 0px;
+				margin: 0px;
+				font-weight: bold;
+				border: none;
+			}
+		''')
+
+		parent.clear_status_btn.setToolTip('Dismiss message')
+		parent.clear_status_btn.hide()
+		parent.clear_status_btn.clicked.connect(parent.statusbar.clearMessage)
+		parent.statusbar.addPermanentWidget(parent.clear_status_btn)
+		parent.statusbar.messageChanged.connect(partial(utilities.on_status_message_changed, parent))
 
 
