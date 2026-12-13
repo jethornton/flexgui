@@ -21,6 +21,7 @@ def load_file(parent, nc_code_file=None):
 					msg = ('The property "filename" was not found or it was blank.')
 					info = 'Loading aborted!'
 					dialogs.error_msg_ok(parent, title, msg, info)
+					return
 
 	if '~' in nc_code_file:
 		nc_code_file = os.path.expanduser(nc_code_file)
@@ -28,6 +29,7 @@ def load_file(parent, nc_code_file=None):
 		nc_code_file = os.path.join(parent.nc_code_dir, nc_code_file)
 
 	if os.path.isfile(nc_code_file):
+		parent.loaded_file = nc_code_file
 		parent.command.program_open(nc_code_file)
 		parent.command.wait_complete()
 
@@ -119,7 +121,7 @@ def action_open(parent): # actionOpen
 
 def action_edit(parent): # actionEdit
 	parent.status.poll
-	nc_code_file = parent.status.file
+	nc_code_file = parent.loaded_file
 
 	if parent.editor:
 		if shutil.which(parent.editor.lower()) is not None:
@@ -131,7 +133,7 @@ def action_edit(parent): # actionEdit
 
 def action_reload(parent): # actionReload
 	parent.status.poll()
-	nc_code_file = parent.status.file or False
+	nc_code_file = parent.loaded_file or False
 
 	if nc_code_file:
 		parent.command.program_open(nc_code_file)
@@ -163,7 +165,7 @@ def action_reload(parent): # actionReload
 
 
 def action_save(parent): # actionSave requires the QPlainTextEdit gcode_pte
-	nc_code_file = parent.status.file or False
+	nc_code_file = parent.loaded_file or False
 	text = parent.gcode_pte.toPlainText()
 	nc_code = text.splitlines()
 	if nc_code_file:
@@ -190,7 +192,6 @@ def action_save(parent): # actionSave requires the QPlainTextEdit gcode_pte
 			parent.reload_pb.state = True
 
 def action_save_as(parent): # actionSave_As requires the QPlainTextEdit gcode_pte
-	current_nc_code_file = parent.status.file
 	if os.path.isdir(os.path.expanduser('~/linuxcnc/nc_files')):
 		gcode_dir = os.path.expanduser('~/linuxcnc/nc_files')
 	else:

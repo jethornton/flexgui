@@ -131,6 +131,7 @@ def setup_vars(parent):
 	parent.motion_line = -1
 	parent.plot_units = False
 	parent.probing = False
+	parent.loaded_file = None # the G code file that is loaded by the user or ini
 
 	parent.number_le = []
 	parent.nccode_le = []
@@ -1536,7 +1537,7 @@ def setup_status_labels(parent):
 
 	# add file name if loaded from the ini
 	if 'file_lb' in parent.child_names:
-		gcode_file = parent.status.file or False
+		gcode_file = parent.loaded_file or False
 		if gcode_file:
 			parent.file_lb.setText(os.path.basename(gcode_file))
 			if 'start_line_lb' in parent.child_names:

@@ -563,7 +563,6 @@ def update_home_controls(parent):
 def update_controls(parent):
 	parent.status.poll()
 	all_homed = all(v == 1 for v in parent.status.homed[:parent.joints]) # all joints homed
-	file_loaded = len(parent.status.file) > 0 # currently loaded g code file
 	tool_loaded = parent.status.tool_in_spindle
 	interp_state = parent.status.interp_state
 	# INTERP_IDLE INTERP_READING INTERP_PAUSED INTERP_WAITING
@@ -875,9 +874,9 @@ def update_controls(parent):
 				for item in parent.tool_touchoff_controls:
 					getattr(parent, item).setEnabled(all_homed and tool_loaded > 0)
 				for item in parent.run_controls:
-					getattr(parent, item).setEnabled(all_homed and file_loaded)
+					getattr(parent, item).setEnabled(all_homed and bool(parent.loaded_file))
 				for item in parent.step_controls:
-					getattr(parent, item).setEnabled(all_homed and file_loaded)
+					getattr(parent, item).setEnabled(all_homed and bool(parent.loaded_file))
 
 		elif task_mode == emc.MODE_MDI: # mdi running
 			for item in parent.file_open_controls:

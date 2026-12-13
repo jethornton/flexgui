@@ -126,7 +126,7 @@ def update(parent):
 		if parent.status.state == emc.RCS_DONE:
 			if parent.status.task_mode == emc.MODE_MDI:
 				utilities.update_mdi(parent)
-			parent.command.mode(emc.MODE_MANUAL)
+				parent.command.mode(emc.MODE_MANUAL)
 
 		parent.state = parent.status.state
 
@@ -185,10 +185,10 @@ def update(parent):
 		parent.machine_state = current_state
 
 	# **** FILE CHANGE ****
-	if parent.file != parent.status.file:
+	if parent.file != parent.loaded_file:
 		utilities.update_controls(parent)
 
-		parent.file = parent.status.file
+		parent.file = parent.loaded_file
 
 	# **** HOMED CHANGE ****
 	if parent.homed != parent.status.homed:
@@ -599,7 +599,6 @@ def update(parent):
 	error = parent.error.poll()
 	if error:
 		kind, text = error
-		print(f'text "{text}"')
 		if kind in (emc.NML_ERROR, emc.OPERATOR_ERROR):
 			error_type = 'Error'
 		else:
@@ -654,8 +653,8 @@ def update(parent):
 					elided_msg = metrics.elidedText(msg, Qt.TextElideMode.ElideRight, max(0, available_width))
 					parent.statusbar.showMessage(f'{elided_msg}{suffix}')
 
-			if parent.status.task_mode == emc.MODE_MDI: # FIXME I think this is what adds the mdi to the gcode_pte
-				utilities.update_mdi(parent)
+			if parent.status.task_mode == emc.MODE_MDI:
+				parent.command.mode(emc.MODE_MANUAL)
 
 	if changed:
 		print('End of changes\n')
