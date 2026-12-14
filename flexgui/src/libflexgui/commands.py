@@ -259,6 +259,9 @@ def tool_touchoff(parent):
 def spindle_control(parent, spindle, action, value=None):
 	# spindle controls are disabled unless parent.status.task_state == emc.STATE_ON:
 	rpm = getattr(parent, f'spindle_rpm_{spindle}')
+	direction = parent.status.spindle[spindle]['direction']
+	#print(f'spindle {spindle} action {action} value=None {value}')
+	#print(f'rpm {rpm} direction {direction}')
 	min_rpm =  getattr(parent, f'spindle_{spindle}_min_fwd_rpm')
 	max_rpm =  getattr(parent, f'spindle_{spindle}_max_fwd_rpm')
 	increment = getattr(parent, f'spindle_{spindle}_rpm_increment')
@@ -329,12 +332,32 @@ def spindle_control(parent, spindle, action, value=None):
 			rpm_override = rpm * override
 
 			# make sure the rpm is within limits
+			if rpm_override > max_rpm:
+				rpm = int(max_rpm / override)
+				sender.blockSignals(True)
+				sender.setValue(rpm)
+				sender.blockSignals(False)
+				msg = (f'RPM {rpm_override:.0f} Exceeds Spindle {spindle} Limits '
+				f'{min_rpm}-{max_rpm}')
+				dialogs.status_warning(parent, msg)
+			elif rpm_override < min_rpm:
+				rpm = int(min_rpm / override)
+				sender.blockSignals(True)
+				sender.setValue(rpm)
+				sender.blockSignals(False)
+				msg = (f'RPM {rpm_override:.0f} Exceeds Spindle {spindle} Limits '
+				f'{min_rpm}-{max_rpm}')
+				dialogs.status_warning(parent, msg)
+
+			'''
+			# make sure the rpm is within limits
 			if min_rpm <= rpm_override <= max_rpm:
 				rpm = int(max_rpm / override)
 				sender.setValue(rpm)
 				msg = (f'RPM {rpm_override:.0f} Exceeds Spindle {spindle} Limits '
 				f'{min_rpm}-{max_rpm}')
 				dialogs.status_warning(parent, msg)
+			'''
 
 			setattr(parent, f'spindle_rpm_{spindle}', rpm)
 			if parent.status.spindle[spindle]['direction'] == 1:
