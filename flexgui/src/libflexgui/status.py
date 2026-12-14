@@ -269,8 +269,25 @@ def update(parent):
 				parent.touchoff_selected_tool_pb.setEnabled(True)
 			else:
 				parent.touchoff_selected_tool_pb.setEnabled(False)
-
+		for key, value in parent.current_tool.items():
+			tool = getattr(parent.status, f'{value}')
+			if tool == 0:
+				getattr(parent, key).setText('None')
+			else:
+				getattr(parent, key).setText(str(tool))
 		parent.tool_in_spindle = parent.status.tool_in_spindle
+
+	# **** TOOL CHANGE ****
+	if parent.current_tool_info != parent.status.tool_table[0]:
+		for key, value in parent.current_tool_intergers.items():
+			tr = parent.status.tool_table[0]
+			getattr(parent, key).setText(f'{getattr(tr, value)}')
+
+		for key, value in parent.current_tool_floats.items():
+			tr = parent.status.tool_table[0]
+			getattr(parent, key).setText(f'{getattr(tr, value[0]):.{value[1]}f}')
+
+		parent.current_tool_info = parent.status.tool_table[0]
 
 	# **** FLOOD CHANGE **** 
 	if parent.flood_state != parent.status.flood:
@@ -555,25 +572,6 @@ def update(parent):
 	for key, value in parent.status_aio.items():
 		getattr(parent, f'{key}').setText(f'{getattr(parent.status, f"{value[0]}")[value[1]]:.{value[2]}f}')
 
-	# current tool information is in tool table index 0
-	if parent.current_tool_info != parent.status.tool_table[0]:
-		for key, value in parent.current_tool.items():
-			tool = getattr(parent.status, f'{value}')
-			if tool == 0:
-				getattr(parent, key).setText('None')
-			else:
-				getattr(parent, key).setText(str(tool))
-
-		for key, value in parent.current_tool_intergers.items():
-			tr = parent.status.tool_table[0]
-			getattr(parent, key).setText(f'{getattr(tr, value)}')
-
-		for key, value in parent.current_tool_floats.items():
-			tr = parent.status.tool_table[0]
-			getattr(parent, key).setText(f'{getattr(tr, value[0]):.{value[1]}f}')
-
-		parent.current_tool_info = parent.status.tool_table[0]
-
 	# HAL Watch Pins
 	for key, value in parent.hal_watch_bit.items():
 		getattr(parent, key).setText(f'{hal.get_value(value)}')
@@ -643,13 +641,13 @@ def update(parent):
 				elided_msg = metrics.elidedText(msg, Qt.TextElideMode.ElideRight, parent.statusbar.width() - 20)
 				parent.statusbar.setStyleSheet('background-color: #b30000; color: white;')
 				if parent.statusbar_time_out:
-					available_width = parent.statusbar.width() - 20
+					available_width = parent.statusbar.width() - 40
 					elided_msg = metrics.elidedText(msg, Qt.TextElideMode.ElideRight, available_width)
 					display_time = parent.statusbar_time_out * 1000
 					parent.statusbar.showMessage(elided_msg, display_time)
 				else: # no statusbar time out
 					suffix = ' — Press X to Dismiss'
-					available_width = parent.statusbar.width() - 20 - metrics.horizontalAdvance(suffix)
+					available_width = parent.statusbar.width() - 40 - metrics.horizontalAdvance(suffix)
 					elided_msg = metrics.elidedText(msg, Qt.TextElideMode.ElideRight, max(0, available_width))
 					parent.statusbar.showMessage(f'{elided_msg}{suffix}')
 
