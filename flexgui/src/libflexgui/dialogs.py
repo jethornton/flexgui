@@ -35,9 +35,35 @@ def spinbox_numbers(parent, obj):
 
 		if result and utilities.is_number(dialog.retval()):
 			if isinstance(obj, QSpinBox): # return an int
-				obj.setValue(utilities.string_to_int(dialog.retval()))
+				min_val = obj.minimum()
+				max_val = obj.maximum()
+				value = utilities.string_to_int(dialog.retval())
+				if value < min_val:
+					msg = (f'The value "{value}: is lower than the Spinbox minimum limit '
+					f'"{min_val}". Value will be set to "{min_val}"!')
+					status_warning(parent, msg)
+					value = min_val
+				if value > max_val:
+					msg = (f'The value "{value}: is higher than the Spinbox maximum limit '
+					f'"{max_val}". Value will be set to "{max_val}"!')
+					status_warning(parent, msg)
+					value = max_val
+				obj.setValue(value)
 			elif isinstance(obj, QDoubleSpinBox): # return a float
-				obj.setValue(utilities.string_to_float(dialog.retval()))
+				min_val = obj.minimum()
+				max_val = obj.maximum()
+				value = utilities.string_to_float(dialog.retval())
+				if value < min_val:
+					msg = (f'The value "{value}: is lower than the Spinbox minimum limit '
+					f'"{min_val}". Value will be set to "{min_val}"!')
+					status_warning(parent, msg)
+					value = min_val
+				if value > max_val:
+					msg = (f'The value "{value}: is higher than the Spinbox maximum limit '
+					f'"{max_val}". Value will be set to "{max_val}"!')
+					status_warning(parent, msg)
+					value = max_val
+				obj.setValue(value)
 
 		if dialog.exit_pos is not None: # save last position
 			parent.settings.setValue(f'POPUP/{obj.objectName()}_pos', dialog.exit_pos)
@@ -303,7 +329,7 @@ def status_warning(parent, msg):
 	parent.statusbar.showMessage(f"⚠️ {msg}")
 
 	# Set a timer to clear the message and reset colors after 5000 milliseconds (5 seconds)
-	QTimer.singleShot(5000, lambda: reset_status_bar(parent))
+	QTimer.singleShot(10000, lambda: reset_status_bar(parent))
 
 def reset_status_bar(parent):
 	parent.statusbar.clearMessage()
