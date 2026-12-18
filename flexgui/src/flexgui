@@ -58,6 +58,7 @@ class KeyboardJog(QObject):
 		# Map jog keys to (axis_id, direction)
 		self.KEY_JOG_MAP = self.generate_jog_map(axes)
 		self._jog_keys = set() # keys that started a jog
+		QApplication.instance().applicationStateChanged.connect(self._app_state_changed)
 
 	def generate_jog_map(self, num_axes: int) -> dict:
 		joint_jog_mode = True if self.window.motion_mode == emc.TRAJ_MODE_FREE else False
@@ -127,6 +128,13 @@ class KeyboardJog(QObject):
 			self._handle_mouse_press(source)
 
 		return super().eventFilter(source, event)
+
+	def _app_state_changed(self, state):
+		# another application has the keyboard now and will get the key release
+		if state != Qt.ApplicationState.ApplicationActive:
+			while self._jog_keys:
+				joint, _ = self.KEY_JOG_MAP[self._jog_keys.pop()]
+				commands.keyboard_jogging(self.window, False, joint)
 
 	def _set_ui_jog_enabled(self, enabled):
 		"""Helper to safely toggle UI checkbox or window variable state."""
