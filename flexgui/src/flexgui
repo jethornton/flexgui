@@ -153,6 +153,10 @@ class KeyboardJog(QObject):
 			self._set_ui_jog_enabled(self._keyboard_jog_state)
 
 	def _handle_key_press(self, event):
+		# a held jog key only jogs, even if a control has taken focus since
+		if event.isAutoRepeat() and event.key() in self._jog_keys:
+			return True
+
 		if self.window.probing:
 			return False
 
