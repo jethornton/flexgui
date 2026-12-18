@@ -57,6 +57,7 @@ class KeyboardJog(QObject):
 
 		# Map jog keys to (axis_id, direction)
 		self.KEY_JOG_MAP = self.generate_jog_map(axes)
+		self._jog_keys = set() # keys that started a jog
 
 	def generate_jog_map(self, num_axes: int) -> dict:
 		joint_jog_mode = True if self.window.motion_mode == emc.TRAJ_MODE_FREE else False
@@ -167,6 +168,7 @@ class KeyboardJog(QObject):
 					if event.isAutoRepeat():
 						return True
 
+					self._jog_keys.add(event.key())
 					joint, direction = self.KEY_JOG_MAP[event.key()]
 
 					if self.shift_max_val and shift_pressed:
@@ -178,7 +180,11 @@ class KeyboardJog(QObject):
 		return False
 
 	def _handle_key_release(self, event):
-		if not (self.window.kb_jog_cb_enabled or self.window.kb_jog_ctrl_enabled):
+		# always stop a jog started by this key, even if keyboard jog was turned
+		# off while the key was held (e.g. KB_JOG_FOCUS and a line edit got focus)
+		if event.key() in self._jog_keys and not event.isAutoRepeat():
+			self._jog_keys.discard(event.key())
+		elif not (self.window.kb_jog_cb_enabled or self.window.kb_jog_ctrl_enabled):
 			return False
 
 		if self.window.status.task_state != emc.STATE_ON or event.isAutoRepeat():
