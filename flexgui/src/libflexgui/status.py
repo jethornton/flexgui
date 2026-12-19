@@ -320,9 +320,48 @@ def update(parent):
 	# **** SPINDLE CHANGE ****
 	# spindle status
 	if parent.status_spindle != parent.status.spindle:
+		# spindle testing
+		for key, value in parent.spindle_setting_labels.items():
+			getattr(parent, key).setText(f"{getattr(parent, f'spindle_speed_{value}')}")
+
+		# Mapped status labels (brake, enabled, direction, homed, override_enabled, orient_state)
+		for key, (spindle, status_key, lookup) in parent.spindle_int.items():
+			val = parent.status.spindle[spindle][status_key]
+			getattr(parent, key).setText(f'{lookup.get(val, val)}')
+
+		# Spindle actual speed labels
+		for key, (spindle, status_key) in parent.spindle_speed.items():
+			getattr(parent, key).setText(f'{abs(parent.status.spindle[spindle][status_key]):.0f}')
+
+		# Spindle actual speed LCDs
+		for key, (spindle, status_key) in parent.status_spindle_lcd.items():
+			getattr(parent, key).display(f'{abs(parent.status.spindle[spindle][status_key]):.0f}')
+
+		# Spindle override percentage labels
+		for key, (spindle, status_key) in parent.spindle_override.items():
+			getattr(parent, key).setText(f'{parent.status.spindle[spindle][status_key]:.0%}')
+
+		# Spindle commanded speed labels
+		for key, (spindle, status_key) in parent.spindle_cmd_speed.items():
+			override = parent.status.spindle[spindle]['override']
+			speed = parent.status.spindle[spindle][status_key]
+			getattr(parent, key).setText(f'{abs(speed * override):.0f}')
+
+		parent.status_spindle = parent.status.spindle
+
+	# FIXME duplicate code
+	'''
+	# **** SPINDLE CHANGE ****
+	# spindle status
+	if parent.status_spindle != parent.status.spindle:
+		#print('spindle status changed')
+
+		# spindle testing
+		for key, value in parent.spindle_setting_labels.items():
+			getattr(parent, key).setText(f"{getattr(parent, f'spindle_speed_{value}')}")
 
 		# Single Spindle
-		# Single Spindle Int
+		# Single Spindle Int FIXME like multiple spindle status items
 		for key, value in parent.single_spindle_int.items():
 			getattr(parent, key).setText(f'{value[1][parent.status.spindle[0][value[0]]]}')
 
@@ -375,6 +414,7 @@ def update(parent):
 			getattr(parent, key).setText(f'{speed * override:.0f}')
 
 		parent.status_spindle = parent.status.spindle
+	'''
 
 	# **** STATUS LABELS ****
 	# key is label and value is status item
@@ -601,6 +641,39 @@ def update(parent):
 			error_type = 'Error'
 		else:
 			error_type = 'Info'
+
+		if 'override_limits_cb' in parent.child_names:
+			if 'limit switch error' in text:
+				parent.override_limits_cb.setEnabled(True)
+
+		if error_type == 'Info':
+			if 'info_pte' in parent.child_names:
+				parent.info_pte.appendPlainText(error_type)
+				parent.info_pte.appendPlainText(text)
+			elif 'errors_pte' in parent.child_names:
+				parent.errors_pte.appendPlainText(error_type)
+				parent.errors_pte.appendPlainText(text)
+				parent.errors_pte.setFocus()
+		elif error_type == 'Error':
+			if 'errors_pte' in parent.child_names:
+				parent.errors_pte.appendPlainText(error_type)
+				parent.errors_pte.appendPlainText(text)
+				parent.errors_pte.setFocus()
+			if parent.status.task_mode == emc.MODE_MDI:
+				parent.command.mode(emc.MODE_MANUAL)
+
+		dialogs.status_warning(parent, f'{error_type}: {text}', level=error_type)
+
+
+	'''
+	# **** HANDLE ERRORS ****
+	error = parent.error.poll()
+	if error:
+		kind, text = error
+		if kind in (emc.NML_ERROR, emc.OPERATOR_ERROR):
+			error_type = 'Error'
+		else:
+			error_type = 'Info'
 		if 'override_limits_cb' in parent.child_names:
 			if 'limit switch error' in text:
 				parent.override_limits_cb.setEnabled(True)
@@ -653,7 +726,7 @@ def update(parent):
 
 			if parent.status.task_mode == emc.MODE_MDI:
 				parent.command.mode(emc.MODE_MANUAL)
-
+	'''
 	if changed:
 		print('End of changes\n')
 		changed = False

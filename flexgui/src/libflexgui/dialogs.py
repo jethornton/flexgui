@@ -3,7 +3,7 @@ import os, shutil, subprocess
 from PyQt6.QtWidgets import QDialog, QDialogButtonBox, QVBoxLayout, QLabel
 from PyQt6.QtWidgets import QMessageBox, QPlainTextEdit, QComboBox
 from PyQt6.QtWidgets import QSpinBox, QDoubleSpinBox
-from PyQt6.QtGui import QPixmap, QTextCursor
+from PyQt6.QtGui import QPixmap, QTextCursor, QFontMetrics
 from PyQt6.QtCore import Qt, QTimer
 
 import linuxcnc as emc
@@ -321,15 +321,75 @@ def select_editor(parent, nc_file):
 	else:
 		return None
 
-def status_warning(parent, msg):
-	parent.statusbar.setStyleSheet('''
-		QStatusBar {background-color: red; color: white;}''')
+def status_warning(parent, msg, level='Warning'):
+	if 'statusbar' not in parent.child_names:
+		return
 
-	# Show the alert message
-	parent.statusbar.showMessage(f"⚠️ {msg}")
+	if hasattr(parent, 'clear_status_btn'):
+		parent.clear_status_btn.show()
 
-	# Set a timer to clear the message and reset colors after 5000 milliseconds (5 seconds)
-	QTimer.singleShot(10000, lambda: reset_status_bar(parent))
+	clean_msg = str(msg).replace('\n', ' ').strip()
+
+	if level == 'Info':
+		parent.statusbar.setStyleSheet('background-color: #F6FE58; color: black;')
+		padding = 20
+	elif level == 'Error':
+		parent.statusbar.setStyleSheet('background-color: #b30000; color: white;')
+		padding = 40
+	else: # 'Warning'
+		parent.statusbar.setStyleSheet('background-color: #b30000; color: white;')
+		clean_msg = f'⚠️ {clean_msg}'
+		padding = 40
+
+	metrics = QFontMetrics(parent.statusbar.font())
+
+	if parent.statusbar_time_out:
+		available_width = max(0, parent.statusbar.width() - padding)
+		elided_msg = metrics.elidedText(clean_msg, Qt.TextElideMode.ElideRight, available_width)
+		display_time = int(parent.statusbar_time_out * 1000)
+		parent.statusbar.showMessage(elided_msg, display_time)
+	else: # no statusbar time out -> stays up until X is pressed
+		suffix = ' — Press X to Dismiss'
+		available_width = max(0, parent.statusbar.width() - padding - metrics.horizontalAdvance(suffix))
+		elided_msg = metrics.elidedText(clean_msg, Qt.TextElideMode.ElideRight, available_width)
+		parent.statusbar.showMessage(f'{elided_msg}{suffix}')
+
+
+def status_warning_old(parent, msg, level='Warning'):
+	if 'statusbar' not in parent.child_names:
+		return
+
+	if 'clear_status_btn' in parent.child_names:
+		parent.clear_status_btn.show()
+
+	# Normalize newlines and whitespace
+	clean_msg = str(msg).replace('\n', ' ').strip()
+
+	# Set colors and padding offset based on message severity
+	if level == 'Info':
+		parent.statusbar.setStyleSheet('background-color: #F6FE58; color: black;')
+		padding = 20
+	elif level == 'Error':
+		parent.statusbar.setStyleSheet('background-color: #b30000; color: white;')
+		padding = 40
+	else: # 'Warning' (default when called from spindle_control, etc.)
+		parent.statusbar.setStyleSheet('background-color: #b30000; color: white;')
+		clean_msg = f'⚠️ {clean_msg}'
+		padding = 40
+
+	metrics = QFontMetrics(parent.statusbar.font())
+
+	if getattr(parent, 'statusbar_time_out', 0):
+		available_width = max(0, parent.statusbar.width() - padding)
+		elided_msg = metrics.elidedText(clean_msg, Qt.TextElideMode.ElideRight, available_width)
+		display_time = int(parent.statusbar_time_out * 1000)
+		parent.statusbar.showMessage(elided_msg, display_time)
+		QTimer.singleShot(display_time, lambda: reset_status_bar(parent))
+	else: # no statusbar time out
+		suffix = ' — Press X to Dismiss'
+		available_width = max(0, parent.statusbar.width() - padding - metrics.horizontalAdvance(suffix))
+		elided_msg = metrics.elidedText(clean_msg, Qt.TextElideMode.ElideRight, available_width)
+		parent.statusbar.showMessage(f'{elided_msg}{suffix}')
 
 def reset_status_bar(parent):
 	parent.statusbar.clearMessage()

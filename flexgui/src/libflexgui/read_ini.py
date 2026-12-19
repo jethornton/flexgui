@@ -2,7 +2,7 @@ import os, sys
 
 from PyQt6.QtCore import QSettings
 from PyQt6.QtGui import QColor
-from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QWidget, QLabel
 
 from libflexgui import dialogs
 from libflexgui import utilities
@@ -598,6 +598,83 @@ def read(parent):
 
 	# ***** [SPINDLE_n] Sections *****
 	parent.status.poll()
+	#### SPINDLE LIST #####
+	parent.spindle_list = []
+	for i in range(parent.spindles):
+		section = f'SPINDLE_{i}'
+
+		# Generic min/max act as fallbacks if specific fwd/rev keys aren't set
+		min_rpm = parent.inifile.find(section, 'MIN_RPM') or 0
+		max_rpm = parent.inifile.find(section, 'MAX_RPM') or 1000
+
+		min_fwd = abs(int(float(parent.inifile.find(section, 'MIN_FWD_RPM') or min_rpm)))
+		max_fwd = abs(int(float(parent.inifile.find(section, 'MAX_FWD_RPM') or max_rpm)))
+		min_rev = abs(int(float(parent.inifile.find(section, 'MIN_REV_RPM') or min_rpm)))
+		max_rev = abs(int(float(parent.inifile.find(section, 'MAX_REV_RPM') or max_rpm)))
+		# FIXME if default rpm is not found or less than min fwd/rev use that
+		default_rpm = abs(int(float(parent.inifile.find(section, 'DEFAULT_RPM') or 0)))
+		increment_rpm = abs(int(float(parent.inifile.find(section, 'INCREMENT_RPM') or 100)))
+		min_override = abs(int(float(parent.inifile.find(section, 'MIN_OVERRIDE') or 0)))
+		max_override = abs(int(float(parent.inifile.find(section, 'MAX_OVERRIDE') or 100)))
+		default_override = abs(int(float(parent.inifile.find(section, 'DEFAULT_OVERRIDE') or 100)))
+
+		# min_input and max_input are the min max settings for spindle speed spinboxes or sliders
+		minimum_rpm = min(min_fwd, min_rev)
+		maximum_rpm = max(max_fwd, max_rev)
+		data = {
+			'min_input': min_fwd if max_rev == 0 else minimum_rpm,
+			'max_input': maximum_rpm,
+			'min_fwd': min_fwd,
+			'max_fwd': max_fwd,
+			'min_rev': min_rev,
+			'max_rev': max_rev,
+			'default_rpm': default_rpm,
+			'increment_rpm': increment_rpm,
+			'min_override': min_override,
+			'max_override': max_override,
+			'default_override': default_override,
+			'current_rpm': default_rpm if default_rpm > minimum_rpm else minimum_rpm
+		}
+		parent.spindle_list.append(data)
+
+	'''
+
+	#### SPINDLE LIST #####
+	parent.spindle = []
+	for i in range(parent.spindles):
+		section = f'SPINDLE_{i}'
+
+		# Generic min/max act as fallbacks if specific fwd/rev keys aren't set
+		min_rpm = parent.inifile.find(section, 'MIN_RPM') or 0
+		max_rpm = parent.inifile.find(section, 'MAX_RPM') or 1000
+
+		min_fwd = abs(int(float(parent.inifile.find(section, 'MIN_FWD_RPM') or min_rpm)))
+		max_fwd = abs(int(float(parent.inifile.find(section, 'MAX_FWD_RPM') or max_rpm)))
+		min_rev = abs(int(float(parent.inifile.find(section, 'MIN_REV_RPM') or min_rpm)))
+		max_rev = abs(int(float(parent.inifile.find(section, 'MAX_REV_RPM') or max_rpm)))
+
+		increment = abs(int(float(parent.inifile.find(section, 'INCREMENT') or 100)))
+		min_override = abs(int(float(parent.inifile.find(section, 'MIN_OVERRIDE') or 0)))
+		max_override = abs(int(float(parent.inifile.find(section, 'MAX_OVERRIDE') or 100)))
+		default_rpm = abs(int(float(parent.inifile.find(section, 'DEFAULT_RPM') or 0)))
+
+		# min_input and max_input are the min max settings for spindle speed spinboxes or sliders
+		data = {
+			'min_input': min(min_fwd, min_rev),
+			'max_input': max(max_fwd, max_rev),
+			'min_fwd': min_fwd,
+			'max_fwd': max_fwd,
+			'min_rev': min_rev,
+			'max_rev': max_rev,
+			'increment': increment,
+			'min_override': min_override,
+			'max_override': max_override,
+			'default_rpm': default_rpm,
+		}
+		parent.spindle.append(data)
+
+	print(f'parent.spindle {parent.spindle}')
+
 	# set defaults if status.spindles comes back 0
 	#parent.spindle_0_min_fwd_rpm = 0
 	#parent.spindle_0_max_fwd_rpm = 1000
@@ -605,6 +682,84 @@ def read(parent):
 	#parent.spindle_0_min_override = 0
 	#parent.spindle_0_max_override = 100
 	for i in range(parent.spindles):
+		#### SPINDLE LIST #####
+		spindle = []
+		section = f'SPINDLE_{i}'
+
+		# Generic min/max act as fallbacks if specific fwd/rev keys aren't set
+		min_rpm = parent.inifile.find(section, 'MIN_RPM') or 0
+		max_rpm = parent.inifile.find(section, 'MAX_RPM') or 1000
+
+		min_fwd = parent.inifile.find(section, 'MIN_FWD_RPM') or min_rpm
+		max_fwd = parent.inifile.find(section, 'MAX_FWD_RPM') or max_rpm
+		min_rev = parent.inifile.find(section, 'MIN_REV_RPM') or min_rpm
+		max_rev = parent.inifile.find(section, 'MAX_REV_RPM') or max_rpm
+
+		increment = parent.inifile.find(section, 'INCREMENT') or 100
+		min_override = parent.inifile.find(section, 'MIN_OVERRIDE') or 0
+		max_override = parent.inifile.find(section, 'MAX_OVERRIDE') or 100
+		default_rpm = parent.inifile.find(section, 'DEFAULT_RPM') or 0
+
+		# min_input and max_input are the min max settings for spindle speed spinboxes or sliders
+		spindle_data = {
+			'min_input': 'the lesser of min_fwd and min_rev'
+			'max_input': 'the greater of max_fwd and max_rev'
+			'min_fwd': abs(int(float(min_fwd))),
+			'max_fwd': abs(int(float(max_fwd))),
+			'min_rev': abs(int(float(min_rev))),
+			'max_rev': abs(int(float(max_rev))),
+			'increment': abs(int(float(increment))),
+			'min_override': abs(int(float(min_override))),
+			'max_override': abs(int(float(max_override))),
+			'default_rpm': abs(int(float(default_rpm))),
+		}
+		spindle.append(spindle_data)
+
+	print(f"spindle[0]['increment'] {spindle[0]['increment']} {type(spindle[0]['increment'])}")
+
+
+		#### MIN_RPM #####
+		min_rpm = parent.inifile.find(f'SPINDLE_{i}', 'MIN_RPM')
+		min_fwd_rpm = parent.inifile.find(f'SPINDLE_{i}', 'MIN_FWD_RPM')
+		min_rev_rpm = parent.inifile.find(f'SPINDLE_{i}', 'MIN_REV_RPM')
+
+		def parse_rpm(key, val, default=0):
+			if val is None:
+				return default
+			if not utilities.is_int(val):
+				title = 'Configuration Error'
+				msg = (f'The INI entry SPINDLE_{i} {key} "{val}" did not '
+					'evaluate to an integer value.')
+				info = f'The "{key}" will be set to {default}.'
+				dialogs.error_msg_ok(parent, title, msg, info)
+				return default
+			val_int = utilities.to_int(val, default)
+			if val_int >= 0:
+				return val_int
+			title = 'Configuration Error'
+			msg = (f'The INI entry SPINDLE_{i} {key} "{val_int}" is not greater '
+				'than or equal to 0.')
+			info = f'The "{key}" will be set to {default}.'
+			dialogs.error_msg_ok(parent, title, msg, info)
+			return default
+
+		# Check for conflicts between MIN_RPM and directional MIN_*_RPM
+		if min_rpm is not None and (min_fwd_rpm is not None or min_rev_rpm is not None):
+			title = 'Configuration Error'
+			msg = (f'Conflicting INI entries found in [SPINDLE_{i}]: '
+				'MIN_RPM cannot be used with MIN_FWD_RPM or MIN_REV_RPM.')
+			info = 'MIN_FWD_RPM and MIN_REV_RPM will take precedence.'
+			dialogs.error_msg_ok(parent, title, msg, info)
+
+		# Determine FWD and REV values based on precedence and fallbacks
+		if min_fwd_rpm is not None or min_rev_rpm is not None:
+			fwd_val = parse_rpm('MIN_FWD_RPM', min_fwd_rpm, default=0)
+			# Fallback to fwd_val if MIN_REV_RPM is omitted
+			rev_val = parse_rpm('MIN_REV_RPM', min_rev_rpm, default=fwd_val)
+		else:
+			fwd_val = parse_rpm('MIN_RPM', min_rpm, default=0)
+			rev_val = fwd_val
+
 
 		#### MIN_RPM ####
 		min_rpm = parent.inifile.find(f'SPINDLE_{i}', 'MIN_RPM')
@@ -628,6 +783,77 @@ def read(parent):
 				info = 'The "MIN_RPM" will be set to 0.'
 				dialogs.error_msg_ok(parent, title, msg, info)
 				setattr(parent, f'spindle_{i}_min_fwd_rpm', 0)
+
+		#### MAX_RPM ####
+		max_rpm = parent.inifile.find(f'SPINDLE_{i}', 'MAX_RPM')
+		max_fwd_rpm = parent.inifile.find(f'SPINDLE_{i}', 'MAX_FWD_RPM')
+		max_rev_rpm = parent.inifile.find(f'SPINDLE_{i}', 'MAX_REV_RPM')
+
+		def parse_max_rpm(key, val, default=1000):
+			if val is None:
+				return default
+			if not utilities.is_int(val):
+				title = 'Configuration Error'
+				msg = (f'The INI entry SPINDLE_{i} {key} "{val}" did not '
+					'evaluate to an integer value.')
+				info = f'The "{key}" will be set to {default}.'
+				dialogs.error_msg_ok(parent, title, msg, info)
+				return default
+			val_int = utilities.to_int(val, default)
+			if val_int > 0:
+				return val_int
+			title = 'Configuration Error'
+			msg = (f'The INI entry SPINDLE_{i} {key} "{val_int}" is not greater '
+				'than 0')
+			info = f'The "{key}" will be set to {default}.'
+			dialogs.error_msg_ok(parent, title, msg, info)
+			return default
+
+		# Check for conflicts between MAX_RPM and directional MAX_*_RPM
+		if max_rpm is not None and (max_fwd_rpm is not None or max_rev_rpm is not None):
+			title = 'Configuration Error'
+			msg = (f'Conflicting INI entries found in [SPINDLE_{i}]: '
+				'MAX_RPM cannot be used with MAX_FWD_RPM or MAX_REV_RPM.')
+			info = 'MAX_FWD_RPM and MAX_REV_RPM will take precedence.'
+			dialogs.error_msg_ok(parent, title, msg, info)
+
+		# Determine FWD and REV max values based on precedence and fallbacks
+		if max_fwd_rpm is not None or max_rev_rpm is not None:
+			max_fwd_val = parse_max_rpm('MAX_FWD_RPM', max_fwd_rpm, default=1000)
+			max_rev_val = parse_max_rpm('MAX_REV_RPM', max_rev_rpm, default=max_fwd_val)
+		else:
+			max_fwd_val = parse_max_rpm('MAX_RPM', max_rpm, default=1000)
+			max_rev_val = max_fwd_val
+
+		# Cross-check FWD MIN vs MAX
+		min_fwd_val = getattr(parent, f'spindle_{i}_min_fwd_rpm')
+		if min_fwd_val > max_fwd_val:
+			title = 'Configuration Error'
+			msg = (f'The INI entry SPINDLE_{i} MIN_FWD_RPM "{min_fwd_val}" is greater '
+				f'than MAX_FWD_RPM "{max_fwd_val}"')
+			info = f'The "MIN_FWD_RPM" will be set to "{max_fwd_val}".'
+			dialogs.error_msg_ok(parent, title, msg, info)
+			min_fwd_val = max_fwd_val
+			setattr(parent, f'spindle_{i}_min_fwd_rpm', min_fwd_val)
+
+		# Cross-check REV MIN vs MAX
+		min_rev_val = getattr(parent, f'spindle_{i}_min_rev_rpm')
+		if min_rev_val > max_rev_val:
+			title = 'Configuration Error'
+			msg = (f'The INI entry SPINDLE_{i} MIN_REV_RPM "{min_rev_val}" is greater '
+				f'than MAX_REV_RPM "{max_rev_val}"')
+			info = f'The "MIN_REV_RPM" will be set to "{max_rev_val}".'
+			dialogs.error_msg_ok(parent, title, msg, info)
+			min_rev_val = max_rev_val
+			setattr(parent, f'spindle_{i}_min_rev_rpm', min_rev_val)
+
+		setattr(parent, f'spindle_{i}_max_fwd_rpm', max_fwd_val)
+		if parent.findChild(QLabel, f'spindle_{i}_max_fwd_rpm_lb'):
+			getattr(parent, f'spindle_{i}_max_fwd_rpm_lb').setText(str(max_fwd_val))
+		#print(f"getattr(parent, f'spindle_{i}_min_fwd_rpm') {getattr(parent, f'spindle_{i}_min_fwd_rpm')}")
+		setattr(parent, f'spindle_{i}_max_rev_rpm', max_rev_val)
+		if parent.findChild(QLabel, f'spindle_{i}_max_rev_rpm_lb'):
+			getattr(parent, f'spindle_{i}_max_rev_rpm_lb').setText(str(max_rev_val))
 
 		#### MAX_RPM ####
 		max_rpm = parent.inifile.find(f'SPINDLE_{i}', 'MAX_RPM')
@@ -729,6 +955,7 @@ def read(parent):
 		else:
 			max_override = 100
 		setattr(parent, f'spindle_{i}_max_override', max_override)
+	'''
 
 	# ***** [TRAJ] Section *****
 	# LINEAR_UNITS = the machine units for linear axes. Possible choices are mm or inch.

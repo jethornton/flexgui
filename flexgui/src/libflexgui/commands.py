@@ -1,3 +1,4 @@
+import math
 
 import linuxcnc as emc
 
@@ -257,198 +258,150 @@ def tool_touchoff(parent):
 		parent.command.wait_complete()
 
 def spindle_control(parent, spindle, action, value=None):
-	# spindle controls are disabled unless parent.status.task_state == emc.STATE_ON:
-	rpm = getattr(parent, f'spindle_rpm_{spindle}')
+	# SPINDLE_DIRECTION = {-1: 'REV', 0: 'OFF', 1: 'FWD'}
+	parent.status.poll()
+
+	# get limits for this spindle
+	min_fwd_rpm = parent.spindle_list[spindle]['min_fwd']
+	max_fwd_rpm = parent.spindle_list[spindle]['max_fwd']
+	min_rev_rpm = parent.spindle_list[spindle]['min_rev']
+	max_rev_rpm = parent.spindle_list[spindle]['max_rev']
+	current_rpm = parent.spindle_list[spindle]['current_rpm']
+	increment_rpm = parent.spindle_list[spindle]['increment_rpm']
 	direction = parent.status.spindle[spindle]['direction']
-	#print(f'spindle {spindle} action {action} value=None {value}')
-	#print(f'rpm {rpm} direction {direction}')
-	min_rpm =  getattr(parent, f'spindle_{spindle}_min_fwd_rpm')
-	max_rpm =  getattr(parent, f'spindle_{spindle}_max_fwd_rpm')
-	increment = getattr(parent, f'spindle_{spindle}_rpm_increment')
-	override = parent.status.spindle[spindle]['override']
+
+	# Get override percentage (whole number like 50 or 120) from override slider if present
+	override_targets = [f"spindle_override_{spindle}_sl"]
+	if spindle == 0:
+		override_targets.append("spindle_override_sl")
+	override_name = next((name for name in override_targets if name in parent.child_names), None)
+
+	if override_name:
+		override_pct = getattr(parent, override_name).value()
+	else:
+		# Fallback to LinuxCNC status float (e.g. 1.0 -> 100)
+		override_pct = parent.status.spindle[spindle]['override'] * 100
+
+	def apply_rpm(target_rpm, target_dir=direction):
+		if target_dir == -1:
+			min_rpm = min_rev_rpm
+			max_rpm = max_rev_rpm
+		else:
+			min_rpm = min_fwd_rpm
+			max_rpm = max_fwd_rpm
+
+		override_scale = (override_pct / 100.0) if override_pct > 0 else 1.0
+		override_rpm = int(target_rpm * override_scale)
+
+		# Check if effective RPM with override exceeds spindle limits
+		if override_rpm < min_rpm:
+			clamped_rpm = math.ceil(min_rpm / override_scale)
+			msg = (f'Override RPM {override_rpm:.0f} Exceeds Spindle {spindle} Limits '
+				f'{min_rpm}-{max_rpm}')
+			dialogs.status_warning(parent, msg)
+		elif override_rpm > max_rpm:
+			clamped_rpm = math.floor(max_rpm / override_scale)
+			msg = (f'Override RPM {override_rpm:.0f} Exceeds Spindle {spindle} Limits '
+				f'{min_rpm}-{max_rpm}')
+			dialogs.status_warning(parent, msg)
+		else:
+			clamped_rpm = target_rpm
+
+		# Also ensure base RPM itself stays within min/max limits
+		clamped_rpm = max(min_rpm, min(max_rpm, clamped_rpm))
+		parent.spindle_list[spindle]['current_rpm'] = clamped_rpm
+
+		# Send commanded RPM to LinuxCNC (EMC applies its own spindleoverride scale internally)
+		if target_dir == 1: # fwd
+			parent.command.spindle(emc.SPINDLE_FORWARD, float(clamped_rpm), spindle)
+		elif target_dir == -1: # rev
+			parent.command.spindle(emc.SPINDLE_REVERSE, float(clamped_rpm), spindle)
+
+		# Update speed spinboxes and sliders with commanded RPM
+		targets = [f"spindle_speed_{spindle}_sb", f"spindle_speed_{spindle}_sl"]
+		if spindle == 0:
+			targets.extend(["spindle_speed_sb", "spindle_speed_sl"])
+
+		sender = parent.sender()
+		for name in targets:
+			if name in parent.child_names:
+				widget = getattr(parent, name)
+				# Update if it's another widget, OR if sender itself had to be clamped
+				if widget is not sender or clamped_rpm != target_rpm:
+					widget.blockSignals(True)
+					widget.setValue(int(clamped_rpm))
+					widget.blockSignals(False)
 
 	match action:
 		case 'fwd':
-			rpm_override = rpm * override
-			if min_rpm <= rpm_override <= max_rpm:
-				parent.command.spindle(emc.SPINDLE_FORWARD, float(rpm), spindle)
-			else:
-				msg = (f'RPM {rpm_override:.0f} Exceeds Spindle {spindle} Limits '
-				f'{min_rpm}-{max_rpm}. Spindle will not start!')
-				dialogs.status_warning(parent, msg)
-
+			apply_rpm(current_rpm, target_dir=1)
 		case 'rev':
-			rpm_override = rpm * override
-			if min_rpm <= rpm_override <= max_rpm:
-				parent.command.spindle(emc.SPINDLE_REVERSE, float(rpm), spindle)
-			else:
-				msg = (f'RPM {rpm_override:.0f} Exceeds Spindle {spindle} Limits '
-				f'{min_rpm}-{max_rpm}. Spindle will not start!')
-				dialogs.status_warning(parent, msg)
-
+			apply_rpm(current_rpm, target_dir=-1)
 		case 'stop':
 			parent.command.spindle(emc.SPINDLE_OFF, spindle)
-
-		case 'plus':
-			rpm = rpm + increment
-			rpm_override = rpm * override
-
-			if min_rpm <= rpm_override <= max_rpm:
-				if rpm * override > max_rpm:
-					rpm = int(max_rpm / override)
-			else:
-				msg = (f'RPM {rpm_override:.0f} Exceeds Spindle {spindle} Limits '
-				f'{min_rpm}-{max_rpm}')
-				dialogs.status_warning(parent, msg)
-			setattr(parent, f'spindle_rpm_{spindle}', rpm)
-
-			if parent.status.spindle[spindle]['direction'] == 1:
-				parent.command.spindle(emc.SPINDLE_FORWARD, float(rpm), spindle)
-			elif parent.status.spindle[spindle]['direction'] == -1:
-				parent.command.spindle(emc.SPINDLE_REVERSE, float(rpm), spindle)
-
-		case 'minus':
-			rpm = rpm - increment
-			rpm_override = rpm * override
-
-			if min_rpm <= rpm_override <= max_rpm:
-				setattr(parent, f'spindle_rpm_{spindle}', rpm)
-			else:
-				if rpm * override <= min_rpm:
-					rpm = int(min_rpm / override)
-				msg = (f'RPM {rpm_override:.0f} Exceeds Spindle {spindle} Limits '
-				f'{min_rpm}-{max_rpm}')
-				dialogs.status_warning(parent, msg)
-
-			if parent.status.spindle[spindle]['direction'] == 1:
-				parent.command.spindle(emc.SPINDLE_FORWARD, float(rpm), spindle)
-			elif parent.status.spindle[spindle]['direction'] == -1:
-				parent.command.spindle(emc.SPINDLE_REVERSE, float(rpm), spindle)
-
+		case 'plus': #### Increase Speed by Increment
+			apply_rpm(current_rpm + increment_rpm)
+		case 'minus': #### Decrease Speed by Increment
+			apply_rpm(current_rpm - increment_rpm)
 		case 'speed': # called by spindle spinboxes and slider
-			sender = parent.sender()
-			rpm = sender.value()
-			object_type = sender.objectName().split('_')[-1]
-			rpm_override = rpm * override
+			apply_rpm(value)
+		case 'preset': # preset buttons pass a rpm value
+			apply_rpm(value)
 
-			# make sure the rpm is within limits
-			if rpm_override > max_rpm:
-				rpm = int(max_rpm / override)
-				sender.blockSignals(True)
-				sender.setValue(rpm)
-				sender.blockSignals(False)
-				msg = (f'RPM {rpm_override:.0f} Exceeds Spindle {spindle} Limits '
-				f'{min_rpm}-{max_rpm}')
-				dialogs.status_warning(parent, msg)
-			elif rpm_override < min_rpm:
-				rpm = int(min_rpm / override)
-				sender.blockSignals(True)
-				sender.setValue(rpm)
-				sender.blockSignals(False)
-				msg = (f'RPM {rpm_override:.0f} Exceeds Spindle {spindle} Limits '
-				f'{min_rpm}-{max_rpm}')
-				dialogs.status_warning(parent, msg)
-
-			'''
-			# make sure the rpm is within limits
-			if min_rpm <= rpm_override <= max_rpm:
-				rpm = int(max_rpm / override)
-				sender.setValue(rpm)
-				msg = (f'RPM {rpm_override:.0f} Exceeds Spindle {spindle} Limits '
-				f'{min_rpm}-{max_rpm}')
-				dialogs.status_warning(parent, msg)
-			'''
-
-			setattr(parent, f'spindle_rpm_{spindle}', rpm)
-			if parent.status.spindle[spindle]['direction'] == 1:
-				parent.command.spindle(emc.SPINDLE_FORWARD, float(rpm), spindle)
-			elif parent.status.spindle[spindle]['direction'] == -1:
-				parent.command.spindle(emc.SPINDLE_REVERSE, float(rpm), spindle)
-
-		case 'preset':
-			rpm = value
-			rpm_override = int(rpm * override)
-
-			# make sure override does not violate limits
-			if rpm_override < min_rpm or rpm_override > max_rpm:
-				rpm = max(min_rpm, min(rpm, max_rpm))
-				msg = (f'RPM {rpm_override:.0f} Exceeds Spindle {spindle} Limits '
-				f'{min_rpm}-{max_rpm}')
-				dialogs.status_warning(parent, msg)
-			else:
-				rpm = rpm_override
-
-			setattr(parent, f'spindle_rpm_{spindle}', rpm)
-			if parent.status.spindle[spindle]['direction'] == 1:
-				parent.command.spindle(emc.SPINDLE_FORWARD, float(rpm), spindle)
-			elif parent.status.spindle[spindle]['direction'] == -1:
-				parent.command.spindle(emc.SPINDLE_REVERSE, float(rpm), spindle)
-
-		case 'set_s_word': # use MDI to set the S word
-			run_mdi(parent, f'S{rpm} ${spindle}')
-
-	# if spindle speed slider or spinbox value is not == to rpm change it.
-	if ('spindle_speed_sb' in parent.child_names
-	and parent.spindle_speed_sb.isEnabled()):
-		if parent.spindle_speed_sb.value() != rpm:
-			parent.spindle_speed_sb.blockSignals(True)
-			parent.spindle_speed_sb.setValue(rpm)
-			parent.spindle_speed_sb.blockSignals(False)
-
-	if ('spindle_speed_sl' in parent.child_names
-	and parent.spindle_speed_sl.isEnabled()):
-		if parent.spindle_speed_sl.value() != rpm:
-			parent.spindle_speed_sl.blockSignals(True)
-			parent.spindle_speed_sl.setValue(rpm)
-			parent.spindle_speed_sl.blockSignals(False)
-
-	if f'spindle_speed_{spindle}_sb' in parent.child_names:
-		if getattr(parent, f'spindle_speed_{spindle}_sb').value() != rpm:
-			getattr(parent, f'spindle_speed_{spindle}_sb').blockSignals(True)
-			getattr(parent, f'spindle_speed_{spindle}_sb').setValue(rpm)
-			getattr(parent, f'spindle_speed_{spindle}_sb').blockSignals(False)
-
-	if f'spindle_speed_{spindle}_sl' in parent.child_names:
-		if getattr(parent, f'spindle_speed_{spindle}_sl').value() != rpm:
-			getattr(parent, f'spindle_speed_{spindle}_sl').blockSignals(True)
-			getattr(parent, f'spindle_speed_{spindle}_sl').setValue(rpm)
-			getattr(parent, f'spindle_speed_{spindle}_sl').blockSignals(False)
-
-def spindle_override(parent, spindle=0, value=0):
-	sender = parent.sender()
+def spindle_override(parent, spindle, value=0):
 	parent.status.poll()
 	rpm = parent.status.spindle[spindle]['speed']
-	override = value / 100
-	min_rpm =  getattr(parent, f'spindle_{spindle}_min_fwd_rpm')
-	max_rpm =  getattr(parent, f'spindle_{spindle}_max_fwd_rpm')
-	override_rpm = int(rpm * override)
-	if min_rpm <= override_rpm <= max_rpm or rpm == 0:
+	direction = parent.status.spindle[spindle]['direction']
+
+	# Find all override sliders for this spindle
+	targets = [f'spindle_override_{spindle}_sl']
+	if spindle == 0:
+		targets.append('spindle_override_sl')
+	sliders = [getattr(parent, name) for name in targets if name in parent.child_names]
+
+	def sync_sliders(pct):
+		sender = parent.sender()
+		for sl in sliders:
+			# Update other sliders, or the sender itself if we had to clamp it
+			if sl is not sender or sl.value() != pct:
+				sl.blockSignals(True)
+				sl.setValue(pct)
+				sl.blockSignals(False)
+
+	# If spindle is stopped, allow setting override freely
+	if rpm == 0 or direction == 0:
 		parent.command.spindleoverride(float(value / 100), spindle)
+		sync_sliders(value)
+		return
+
+	if direction == 1:
+		min_rpm = parent.spindle_list[spindle]['min_fwd']
+		max_rpm = parent.spindle_list[spindle]['max_fwd']
+	else:
+		min_rpm = parent.spindle_list[spindle]['min_rev']
+		max_rpm = parent.spindle_list[spindle]['max_rev']
+
+	abs_rpm = abs(rpm)
+	override_rpm = int(abs_rpm * (value / 100))
+
+	if min_rpm <= override_rpm <= max_rpm:
+		clamped_pct = value
 	else:
 		if override_rpm < min_rpm:
-			min_override = int((min_rpm / rpm) * 100)
-			if min_override >= sender.minimum():
-				sender.setValue(min_override)
-		elif override_rpm > max_rpm:
-			max_override = int((max_rpm / rpm) * 100)
-			if max_override <= sender.maximum():
-				sender.setValue(max_override)
+			clamped_pct = math.ceil((min_rpm / abs_rpm) * 100)
+		else:
+			clamped_pct = math.floor((max_rpm / abs_rpm) * 100)
+
+		# Respect slider bounds if a slider exists
+		if sliders:
+			clamped_pct = max(sliders[0].minimum(), min(sliders[0].maximum(), clamped_pct))
+
 		msg = (f'Override RPM {override_rpm:.0f} Exceeds Spindle {spindle} Limits '
 		f'{min_rpm}-{max_rpm}')
 		dialogs.status_warning(parent, msg)
 
-def spindle_override_preset(parent, spindle, value):
-	# spindleoverride(float [, int])
-	# Set spindle override factor. Defaults to spindle 0.
-
-	parent.command.spindleoverride(float(value / 100), spindle)
-	parent.command.wait_complete()
-
-	if 'spindle_override_sl' in parent.child_names:
-		parent.spindle_override_sl.setValue(value)
-
-	if f'spindle_override_{spindle}_sl' in parent.child_names:
-		getattr(parent, f'spindle_override_{spindle}_sl').setValue(value)
+	parent.command.spindleoverride(float(clamped_pct / 100), spindle)
+	sync_sliders(clamped_pct)
 
 def flood_toggle(parent):
 	parent.status.poll()

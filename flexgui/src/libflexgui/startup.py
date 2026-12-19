@@ -132,6 +132,8 @@ def setup_vars(parent):
 	parent.plot_units = False
 	parent.probing = False
 	parent.loaded_file = None # the G code file that is loaded by the user or ini
+	parent.current_tool_info = () # tool table
+	parent.tool_in_spindle = None
 
 	parent.number_le = []
 	parent.nccode_le = []
@@ -1533,8 +1535,6 @@ def setup_status_labels(parent):
 			prec = prec if prec is not None else parent.default_precision
 			parent.current_tool_floats[f'tool_{item}_lb'] = [item, prec]
 
-	parent.current_tool_info = ()
-
 	# add file name if loaded from the ini
 	if 'file_lb' in parent.child_names:
 		gcode_file = parent.loaded_file or False
@@ -1848,8 +1848,581 @@ def conv_units(value, suffix, units):
 			return float(value) / 1000
 
 def setup_spindle(parent):
+	# create the spindle tuple
+	parent.status_spindle = ()
+
+	# create dictionaries
+	parent.spindle_int = {}
+	#parent.spindle_bool = {}
+	#parent.spindle_dir = {}
+	parent.spindle_speed = {}
+	parent.status_spindle_lcd = {}
+	parent.spindle_override = {}
+	parent.spindle_cmd_speed = {}
+	#parent.single_spindle_int = {}
+	#parent.single_spindle_float = {}
+	#parent.single_spindle_cmd_speed = {}
+	#parent.single_spindle_percent = {}
+	parent.spindle_setting_labels = {}
+
+	#### Check for Spindle Items more than Spindles ####
+	if parent.status.spindles < 8:
+		multi_spindle_items = ['spindle_fwd_s_pb', 'spindle_rev_s_pb',
+			'spindle_stop_s_pb', 'spindle_plus_s_pb', 'spindle_minus_s_pb',
+			'spindle_speed_s_sb', 'spindle_speed_s_sl', 'spindle_brake_s_lb',
+			'spindle_direction_s_lb', 'spindle_enabled_s_lb', 'spindle_override_s_sl',
+			'spindle_override_enabled_s_lb', 'spindle_speed_s_lb',
+			'spindle_speed_s_lcd', 'spindle_cmd_speed_s_lb', 'spindle_override_s_lb',
+			'spindle_orient_state_s_lb']
+		for i in range(parent.status.spindles, 8): # only check above number of spindles
+			for item in multi_spindle_items:
+				item = item.replace('_s_', f'_{i}_')
+				if item in parent.child_names:
+					getattr(parent, item).setEnabled(False)
+					getattr(parent, item).setText('Error')
+					title = 'Configuration Error'
+					msg = (f'The spindle item named "{item}" is more than the number '
+					f'spindles "{parent.status.spindles}" found.')
+					info = 'The item will be disabled.'
+					dialogs.error_msg_ok(parent, title, msg, info)
+
+	#### Spindle Controls ####
+	spindle_buttons = ['spindle_fwd_s_pb', 'spindle_rev_s_pb',
+		'spindle_stop_s_pb', 'spindle_plus_s_pb', 'spindle_minus_s_pb']
+	for i in range(parent.status.spindles):
+		targets = [item.replace('_s_', f'_{i}_') for item in spindle_buttons]
+		if i == 0:
+			targets.extend([item.replace('_s_', '_') for item in spindle_buttons])
+
+		for item in targets:
+			if item in parent.child_names: # connect them to commands.spindle_control
+				action = item.split('_')[1]
+				getattr(parent, item).clicked.connect(partial(
+					commands.spindle_control, parent, i, action))
+				parent.spindle_controls.append(item)
+
+	# FIXME duplicate code
+	'''
+	#### Single Spindle Controls ####
+	single_spindle_buttons = ['spindle_fwd_pb', 'spindle_rev_pb',
+		'spindle_stop_pb', 'spindle_plus_pb', 'spindle_minus_pb']
+	for item in single_spindle_buttons:
+		if item in parent.child_names: # connect them to commands.spindle
+			action = item.split('_')[1]
+			getattr(parent, item).clicked.connect(partial(commands.spindle_control, parent, 0, action))
+			parent.spindle_controls.append(item)
+	'''
+
+	#### Spindle Speed Inputs ####
+	spindle_speed_widgets = ['spindle_speed_s_sb', 'spindle_speed_s_sl']
+	for i in range(parent.spindles):
+		targets = [item.replace('_s_', f'_{i}_') for item in spindle_speed_widgets]
+		if i == 0:
+			targets.extend([item.replace('_s_', '_') for item in spindle_speed_widgets])
+
+		min_rpm = parent.spindle_list[i]['min_input']
+		max_rpm = parent.spindle_list[i]['max_input']
+		default_rpm = parent.spindle_list[i]['default_rpm']
+		increment_rpm = parent.spindle_list[i]['increment_rpm']
+
+		for item in targets:
+			if item in parent.child_names: # connect them to commands.spindle_control
+				action = item.split('_')[1]
+				widget = getattr(parent, item)
+				widget.blockSignals(True)
+				widget.setRange(min_rpm, max_rpm)
+				widget.setValue(default_rpm)
+				if item.endswith('_sl'):
+					widget.setPageStep(increment_rpm)
+				elif item.endswith('_sb'):
+					widget.setSingleStep(increment_rpm)
+				widget.blockSignals(False)
+
+				widget.valueChanged.connect(partial(
+					commands.spindle_control, parent, i, action))
+
+
+	# FIXME duplicate code
+	'''
+	#### Single Spindle Speed Controls ####
+	single_spindle_numbers = ['spindle_speed_sb', 'spindle_speed_sl']
+	for item in single_spindle_numbers:
+		if item in parent.child_names:
+			action = item.split('_')[1]
+			min_rpm = parent.spindle_list[0]['min_input']
+			max_rpm = parent.spindle_list[0]['max_input']
+			default_rpm = parent.spindle_list[0]['default_rpm']
+			increment_rpm = parent.spindle_list[0]['increment_rpm']
+			getattr(parent, item).blockSignals(True)
+			getattr(parent, item).setRange(min_rpm, max_rpm)
+			getattr(parent, item).setValue(default_rpm)
+			if item == 'spindle_speed_sl':
+				getattr(parent, item).setPageStep(increment_rpm)
+			elif item == 'spindle_speed_sb':
+				getattr(parent, item).setSingleStep(increment_rpm)
+			getattr(parent, item).blockSignals(False)
+			getattr(parent, item).valueChanged.connect(partial(
+				commands.spindle_control, parent, 0, action))
+	'''
+
+	# FIXME duplicate code
+	'''
+	if all(item in parent.child_names for item in single_spindle_numbers):
+		parent.spindle_speed_sb.valueChanged.connect(
+			partial(utilities.sync_widgets, parent.spindle_speed_sl))
+		parent.spindle_speed_sl.valueChanged.connect(
+			partial(utilities.sync_widgets, parent.spindle_speed_sb))
+		'''
+
+	#### Spindle Speed Presets ####
+	for item in parent.child_names:
+		if item.startswith('spindle_set_'):
+			parts = item.split('_')
+			# Single spindle: spindle_set_<rpm> (3 parts) -> spindle 0
+			if len(parts) == 3 and utilities.is_int(parts[2]):
+				spindle_num = 0
+				rpm = int(parts[2])
+			# Multiple spindle: spindle_set_<spindle>_<rpm> (4 parts)
+			elif len(parts) == 4 and utilities.is_int(parts[2]) and utilities.is_int(parts[3]):
+				spindle_num = int(parts[2])
+				rpm = int(parts[3])
+			else:
+				continue
+
+			if spindle_num < parent.spindles:
+				min_fwd_rpm = parent.spindle_list[spindle_num]['min_fwd']
+				max_fwd_rpm = parent.spindle_list[spindle_num]['max_fwd']
+				min_rev_rpm = parent.spindle_list[spindle_num]['min_rev']
+				max_rev_rpm = parent.spindle_list[spindle_num]['max_rev']
+				min_rpm = min(min_fwd_rpm, min_rev_rpm)
+				max_rpm = max(max_fwd_rpm, max_rev_rpm)
+
+				button = getattr(parent, item)
+				if min_rpm <= rpm <= max_rpm:
+					button.clicked.connect(partial(
+						commands.spindle_control, parent, spindle_num, 'preset', rpm))
+					parent.spindle_controls.append(item)
+				else:
+					title = 'Configuration Error'
+					msg = (f'The RPM "{rpm}" of "{button.objectName()}" exceeds either '
+					f'the spindle "{spindle_num}" Minimum Limit "{min_rpm}" RPM or the Maximum '
+					f'Limit "{max_rpm}" RPM.')
+					info = f'The Button "{button.objectName()}" will be disabled.'
+					dialogs.error_msg_ok(parent, title, msg, info)
+					button.setEnabled(False)
+					button.setText('Error!')
+
+
+	# FIXME duplicate code
+	'''
+	#### Single Spindle Speed Presets ####
+	for item in parent.child_names:
+		if item.startswith(f'spindle_set_') and len(parts := item.split('_')) == 3:
+			min_fwd_rpm = parent.spindle_list[0]['min_fwd']
+			max_fwd_rpm  = parent.spindle_list[0]['max_fwd']
+			min_rev_rpm = parent.spindle_list[0]['min_rev']
+			max_rev_rpm  = parent.spindle_list[0]['max_rev']
+			min_rpm = max(min_fwd_rpm, min_rev_rpm)
+			max_rpm = max(max_fwd_rpm, max_rev_rpm)
+			button = getattr(parent, item)
+			value = item.split('_')[-1]
+			if utilities.is_int(value):
+				rpm = int(value)
+				if min_rpm <= rpm <= max_rpm:
+					button.clicked.connect(partial(commands.spindle_control, parent, 0, 'preset', rpm))
+					parent.spindle_controls.append(item) # FIXME not sure if this is needed
+				else:
+					title = 'Configuration Error'
+					msg = (f'The RPM "{rpm}" of "{button.objectName()}" exceeds either '
+					f'the spindle "{i}" Minimum Limit "{min_rpm}" RPM or the Maximum '
+					f'Limit "{max_rpm}" RPM.')
+					info = f'The Button "{button.objectName()}" will be disabled.'
+					dialogs.error_msg_ok(parent, title, msg, info)
+					button.setEnabled(False)
+					button.setText('Error!')
+	'''
+
+	#### Spindle Override Sliders ####
+	for spindle in range(parent.spindles):
+		targets = [f'spindle_override_{spindle}_sl']
+		if spindle == 0:
+			targets.append('spindle_override_sl')
+
+		min_override = parent.spindle_list[spindle]['min_override']
+		max_override = parent.spindle_list[spindle]['max_override']
+		default_override = parent.spindle_list[spindle]['default_override']
+
+		for item in targets:
+			if item in parent.child_names:
+				slider = getattr(parent, item)
+				slider.blockSignals(True)
+				slider.setRange(min_override, max_override)
+				slider.setValue(default_override)
+				slider.blockSignals(False)
+				slider.valueChanged.connect(partial(
+					commands.spindle_override, parent, spindle))
+
+	# FIXME duplicate code
+	'''
+	#### Single Spindle Override Slider ####
+	if 'spindle_override_sl' in parent.child_names:
+		parent.spindle_override_sl.valueChanged.connect(partial(
+			commands.spindle_override, parent, 0))
+		parent.spindle_override_sl.blockSignals(True)
+		parent.spindle_override_sl.setMinimum(parent.spindle_list[0]['min_override'])
+		parent.spindle_override_sl.setMaximum(parent.spindle_list[0]['max_override'])
+		parent.spindle_override_sl.setValue(parent.spindle_list[0]['default_override'])
+		parent.spindle_override_sl.blockSignals(False)
+	'''
+
+	# FIXME duplicate code
+	'''
+	if all(item in parent.child_names for item in
+		['spindle_override_sl', 'spindle_override_0_sl']):
+		parent.spindle_override_sl.valueChanged.connect(
+			partial(utilities.sync_widgets, parent.spindle_override_0_sl))
+		parent.spindle_override_0_sl.valueChanged.connect(
+			partial(utilities.sync_widgets, parent.spindle_override_sl))
+		'''
+
+	#### Spindle Override Preset Buttons ####
+	for item in parent.child_names:
+		if item.startswith('spindle_percent_'):
+			parts = item.split('_')
+			if len(parts) == 3:
+				spindle = 0
+				value = parts[2]
+			elif len(parts) == 4 and utilities.is_int(parts[2]):
+				spindle = int(parts[2])
+				value = parts[3]
+			else:
+				continue
+
+			if spindle < parent.spindles:
+				button = getattr(parent, item)
+				msg = None
+				if utilities.is_int(value):
+					override_value = int(value)
+					min_override = parent.spindle_list[spindle]['min_override']
+					max_override = parent.spindle_list[spindle]['max_override']
+					if min_override <= override_value <= max_override:
+						button.clicked.connect(partial(
+							commands.spindle_override, parent, spindle, override_value))
+					else:
+						msg = (f'The button named "{item}" with the button text of '
+						f'"{button.text()}". The "{value}" is not in range '
+						f'"{min_override}-{max_override}".')
+				else:
+					msg = (f'The button named "{item}" with the button text of '
+					f'"{button.text()}" "{value}" did not evaluate to an integer.')
+				if msg is not None:
+					title = 'Configuration Error'
+					info = 'The button will be disabled.'
+					dialogs.error_msg_ok(parent, title, msg, info)
+					button.setEnabled(False)
+					button.setText('Error!')
+
+
+	# FIXME duplicate code
+	'''
+	#### Single Spindle Override Preset Buttons #### spindle_percent_nnn
+	for item in parent.child_names:
+		if item.startswith('spindle_percent_') and len(parts := item.split('_')) == 3:
+			button = getattr(parent, item)
+			value = parts[-1]
+			msg = None
+			if utilities.is_int(value):
+				override_value = int(value)
+				min_override = parent.spindle_list[0]['min_override']
+				max_override = parent.spindle_list[0]['max_override']
+				if min_override <= override_value <= max_override:
+					button.clicked.connect(partial(
+						commands.spindle_override, parent, 0, override_value))
+				else:
+					msg = (f'The button named "{item}" with the button text of '
+					f'"{button.text()}". The "{value}" is not in range '
+					f'"{min_override}-{max_override}".')
+			else:
+				msg = (f'The button named "{item}" with the button text of '
+				f'"{button.text()}" "{value}" did not evaluate to an integer.')
+			if msg is not None:
+				title = 'Configuration Error'
+				info = 'The button will be disabled.'
+				dialogs.error_msg_ok(parent, title, msg, info)
+				button.setEnabled(False)
+				button.setText('Error!')
+	'''
+
+	#### Spindle Status Labels ####
+	spindle_status_map = {
+		'spindle_brake': ['brake', {0: 'Off', 1: 'On'}],
+		'spindle_enabled': ['enabled', {0: 'False', 1: 'True'}],
+		'spindle_direction': ['direction', {-1: 'Rev', 0: 'Off', 1: 'Fwd'}],
+		'spindle_homed': ['homed', {False: 'No', True: 'Homed'}],
+		'spindle_override_enabled': ['override_enabled', {False: 'Off', True: 'On'}],
+		'spindle_orient_state': ['orient_state', {0: 'Off', 1: 'Done', 2: 'Moving', 3: 'Error'}],
+	}
+
+	for i in range(parent.spindles):
+		# Mapped status labels
+		for base_name, (key, lookup) in spindle_status_map.items():
+			targets = [f'{base_name}_{i}_lb']
+			if i == 0:
+				targets.append(f'{base_name}_lb')
+			for item in targets:
+				if item in parent.child_names:
+					parent.spindle_int[item] = [i, key, lookup]
+
+		# Numeric labels & LCDs
+		numeric_widgets = [
+			(f'spindle_speed_{i}_lb', 'spindle_speed_lb', parent.spindle_speed, 'speed'),
+			(f'spindle_speed_{i}_lcd', 'spindle_speed_lcd', parent.status_spindle_lcd, 'speed'),
+			(f'spindle_override_{i}_lb', 'spindle_override_lb', parent.spindle_override, 'override'),
+			(f'spindle_cmd_speed_{i}_lb', 'spindle_cmd_speed_lb', parent.spindle_cmd_speed, 'speed'),
+		]
+
+		for multi_name, single_name, target_dict, status_key in numeric_widgets:
+			targets = [multi_name]
+			if i == 0:
+				targets.append(single_name)
+			for item in targets:
+				if item in parent.child_names:
+					target_dict[item] = [i, status_key]
+
+
+	# FIXME duplicate code
+	'''
+	#### Single Spindle Status Labels ####
+	single_spindle_status = {'spindle_brake_lb': ['brake', {0: 'Off', 1: 'On'}],
+		'spindle_enabled_lb': ['enabled', {0: 'False', 1: 'True'}],
+		'spindle_direction_lb': ['direction', {-1: 'Rev', 0: 'Off', 1: 'Fwd'}],
+		'spindle_homed_lb': ['homed', {False: 'No', True: 'Homed'}],
+		'spindle_override_enabled_lb': ['override_enabled', {False: 'Off', True: 'On'}],
+		'spindle_orient_state_lb': ['orient_state', {0: 'Off', 1: 'Done', 2: 'Moving', 3: 'Error'}]}
+	for key, value in single_spindle_status.items():
+		if key in parent.child_names:
+			parent.single_spindle_int[key] = value
+
+	if 'spindle_speed_lb' in parent.child_names:
+		parent.single_spindle_float['spindle_speed_lb'] = 'speed'
+
+	if 'spindle_override_lb' in parent.child_names:
+		parent.single_spindle_percent['spindle_override_lb'] = 'override'
+
+	if 'spindle_cmd_speed_lb' in parent.child_names:
+		parent.single_spindle_cmd_speed['spindle_cmd_speed_lb'] = 'speed'
+	'''
+
+	#### Spindle Settings Labels ####
+	spindle_settings = ['spindle_s_min_fwd_rpm_lb',
+		'spindle_s_max_fwd_rpm_lb', 'spindle_s_min_rev_rpm_lb',
+		'spindle_s_max_rev_rpm_lb', 'spindle_s_increment_rpm_lb',
+		'spindle_s_default_rpm_lb', 'spindle_s_min_override_lb',
+		'spindle_s_max_override_lb', 'spindle_s_default_override_lb']
+
+	for i in range(parent.spindles):
+		for base_item in spindle_settings:
+			setting = "_".join(base_item.split('_')[2:4])
+			val_str = str(parent.spindle_list[i][setting])
+
+			targets = [base_item.replace('_s_', f'_{i}_')]
+			if i == 0:
+				targets.append(base_item.replace('_s_', '_'))
+
+			for item in targets:
+				if item in parent.child_names:
+					getattr(parent, item).setText(val_str)
+
+
+	# FIXME duplicate code
+	'''
+	#### Single Spindle Settings Labels ####
+	single_spindle_settings = ['spindle_min_fwd_rpm_lb', 'spindle_max_fwd_rpm_lb',
+		'spindle_min_rev_rpm_lb', 'spindle_max_rev_rpm_lb', 'spindle_increment_rpm_lb',
+		'spindle_default_rpm_lb', 'spindle_min_override_lb',
+		'spindle_max_override_lb', 'spindle_default_override_lb']
+	for item in single_spindle_settings:
+		if item in parent.child_names:
+			setting = "_".join(item.split('_')[1:3])
+			getattr(parent, item).setText(str(parent.spindle_list[0][setting]))
+	'''
+
+	# FIXME duplicate code
+	'''
+	#### Multiple Spindle Controls ####
+	multiple_spindle_buttons = ['spindle_fwd_s_pb', 'spindle_rev_s_pb',
+		'spindle_stop_s_pb', 'spindle_plus_s_pb', 'spindle_minus_s_pb']
+	for i in range(parent.status.spindles):
+		for item in multiple_spindle_buttons:
+			item = item.replace('_s_', f'_{i}_')
+			if item in parent.child_names: # connect them to commands.spindle
+				action = item.split('_')[1]
+				getattr(parent, item).clicked.connect(partial(
+					commands.spindle_control, parent, i, action))
+				parent.spindle_controls.append(item)
+	'''
+	# FIXME duplicate code
+	'''
+	#### Multiple Spindle Speed Inputs ####
+	multiple_spindle_numbers = ['spindle_speed_s_sb', 'spindle_speed_s_sl']
+	for i in range(parent.spindles):
+		for item in multiple_spindle_numbers:
+			item = item.replace('_s_', f'_{i}_')
+			if item in parent.child_names: # connect them to commands.spindle
+				action = item.split('_')[1]
+				min_rpm = parent.spindle_list[i]['min_input']
+				max_rpm = parent.spindle_list[i]['max_input']
+				default_rpm = parent.spindle_list[i]['default_rpm']
+				increment_rpm = parent.spindle_list[i]['increment_rpm']
+				getattr(parent, item).blockSignals(True)
+				getattr(parent, item).setRange(min_rpm, max_rpm)
+				getattr(parent, item).setValue(default_rpm)
+				if item == f'spindle_speed_{i}_sl':
+					getattr(parent, item).setPageStep(increment_rpm)
+				elif item == f'spindle_speed_{i}_sb':
+					getattr(parent, item).setSingleStep(increment_rpm)
+				getattr(parent, item).blockSignals(False)
+
+				getattr(parent, item).valueChanged.connect(partial(
+					commands.spindle_control, parent, i, action))
+	'''
+	# FIXME duplicate code
+	'''
+	#### Multiple Spindle Speed Presets ####
+	for i in range(parent.spindles):
+		for item in parent.child_names:
+			if item.startswith(f'spindle_set_{i}_') and len(parts := item.split('_')) == 4:
+				min_fwd_rpm = parent.spindle_list[0]['min_fwd']
+				max_fwd_rpm  = parent.spindle_list[0]['max_fwd']
+				min_rev_rpm = parent.spindle_list[0]['min_rev']
+				max_rev_rpm  = parent.spindle_list[0]['max_rev']
+				min_rpm = max(min_fwd_rpm, min_rev_rpm)
+				max_rpm = max(max_fwd_rpm, max_rev_rpm)
+				button = getattr(parent, item)
+				value = item.split('_')[-1]
+				if utilities.is_int(value):
+					rpm = int(value)
+					if min_rpm <= rpm <= max_rpm:
+						button.clicked.connect(partial(commands.spindle_control, parent, i, 'preset', rpm))
+						parent.spindle_controls.append(item) # FIXME not sure if this is needed
+					else:
+						title = 'Configuration Error'
+						msg = (f'The RPM "{rpm}" of "{button.objectName()}" exceeds either '
+						f'the spindle "{i}" Minimum Limit "{min_rpm}" RPM or the Maximum '
+						f'Limit "{max_rpm}" RPM.')
+						info = f'The Button "{button.objectName()}" will be disabled.'
+						dialogs.error_msg_ok(parent, title, msg, info)
+						button.setEnabled(False)
+						button.setText('Error!')
+	'''
+
+	# FIXME duplicate code
+	'''
+	#### Multiple Spindle Override Sliders ####
+	for spindle in range(parent.spindles):
+		if f'spindle_override_{spindle}_sl' in parent.child_names:
+			min_override = parent.spindle_list[0]['min_override']
+			max_override = parent.spindle_list[0]['max_override']
+			default_override = parent.spindle_list[0]['default_override']
+			getattr(parent, f'spindle_override_{spindle}_sl').blockSignals(True)
+			getattr(parent, f'spindle_override_{spindle}_sl').setMinimum(min_override)
+			getattr(parent, f'spindle_override_{spindle}_sl').setMaximum(max_override)
+			getattr(parent, f'spindle_override_{spindle}_sl').setValue(default_override)
+			getattr(parent, f'spindle_override_{spindle}_sl').blockSignals(False)
+
+			getattr(parent, f'spindle_override_{spindle}_sl').valueChanged.connect(
+			partial(commands.spindle_override, parent, spindle))
+	'''
+
+	# FIXME duplicate code
+	'''
+	#### Multiple Spindle Override Preset Buttons ####
+	for spindle in range(parent.spindles):
+		for item in parent.child_names:
+			if item.startswith(f'spindle_percent_{spindle}') and len(parts := item.split('_')) == 4:
+				button = getattr(parent, item)
+				value = parts[-1]
+				if utilities.is_int(value):
+					override_value = int(value)
+					min_override = parent.spindle_list[spindle]['min_override']
+					max_override = parent.spindle_list[spindle]['max_override']
+					if min_override <= override_value <= max_override:
+						button.clicked.connect(partial(
+							commands.spindle_override, parent, spindle, int(value)))
+					else:
+						msg = (f'The button named "{item}" with the button text of '
+						f'"{button.text()}". The "{value}" is not in range '
+						f'"{min_override}-{max_override}".')
+				else:
+					msg = (f'The spindle override preset button named "{item}" with the '
+					f'button text of "{button.text()}" "{value}" did not evaluate to an '
+					'integer.')
+				if msg is not None:
+					title = 'Configuration Error'
+					info = 'The button will be disabled.'
+					dialogs.error_msg_ok(parent, title, msg, info)
+					button.setText('Error!')
+					button.setEnabled(False)
+	'''
+
+	# FIXME duplicate code
+	'''
+	#### Multiple Spindle Status Labels #### FIXME add homed hmm might be better to copy single spindle status code
+	spindle_int ={'spindle_brake': 'brake','spindle_enabled': 'enabled',
+		'spindle_homed': 'homed','spindle_orient_state': 'orient_state'}
+
+	for key, value in spindle_int.items():
+		for i in range(parent.spindles):
+			if f'{key}_{i}_lb' in parent.child_names:
+				parent.spindle_int[f'{key}_{i}_lb'] = [i, value]
+
+	for i in range(parent.spindles):
+		if f'spindle_override_enabled_{i}_lb' in parent.child_names:
+			parent.spindle_bool[f'spindle_override_enabled_{i}_lb'] = [i, 'override_enabled']
+
+	for i in range(parent.spindles):
+		if f'spindle_direction_{i}_lb' in parent.child_names:
+			parent.spindle_dir[f'spindle_direction_{i}_lb'] = [i, 'direction']
+
+	for i in range(parent.spindles):
+		if f'spindle_speed_{i}_lb' in parent.child_names:
+			parent.spindle_speed[f'spindle_speed_{i}_lb'] = [i, 'speed']
+
+	for i in range(parent.spindles):
+		if f'spindle_speed_{i}_lcd' in parent.child_names:
+			parent.status_spindle_lcd[f'spindle_speed_{i}_lcd'] = [i, 'speed']
+
+	for i in range(parent.spindles):
+		if f'spindle_cmd_speed_{i}_lb' in parent.child_names:
+			parent.spindle_cmd_speed[f'spindle_cmd_speed_{i}_lb'] = [i, 'override']
+
+	for i in range(parent.spindles): # spindle_override_0_lb
+		if f'spindle_override_{i}_lb' in parent.child_names:
+			parent.spindle_override[f'spindle_override_{i}_lb'] = [i, 'override']
+	'''
+
+	# FIXME duplicate code
+	'''
+	#### Multiple Spindle Settings Labels ####
+	single_spindle_settings = ['spindle_s_min_fwd_rpm_lb',
+		'spindle_s_max_fwd_rpm_lb', 'spindle_s_min_rev_rpm_lb',
+		'spindle_s_max_rev_rpm_lb', 'spindle_s_increment_rpm_lb',
+		'spindle_s_default_rpm_lb', 'spindle_s_min_override_lb',
+		'spindle_s_max_override_lb', 'spindle_s_default_override_lb']
+	for i in range(parent.spindles):
+		for item in single_spindle_settings:
+			item = item.replace('_s_', f'_{i}_')
+			if item in parent.child_names:
+				setting = "_".join(item.split('_')[2:4])
+				getattr(parent, item).setText(str(parent.spindle_list[0][setting]))
+	'''
+
+def setup_spindle_old(parent): # FIXME remove this after testing the above
 	#### emc reports at least 1 spindle no matter what
 	# spindles are numbered 0-7 but parent.status.spindles reports 1-8
+	print(f'parent.status.spindles {parent.status.spindles}')
+	for i in range(parent.status.spindles):
+		setattr(parent, f'spindle_speed_{i}', 0) 
 
 	##### Single Spindle Controls #####
 	# test if single and multiple controls exist
@@ -1867,7 +2440,7 @@ def setup_spindle(parent):
 			max_rpm = parent.spindle_0_max_fwd_rpm
 			parent.spindle_speed_sl.blockSignals(True)
 			parent.spindle_speed_sl.setRange(min_rpm, max_rpm)
-			parent.spindle_speed_sl.setValue(parent.spindle_rpm_0)
+			#parent.spindle_speed_sl.setValue(parent.spindle_rpm_0) FIXME
 			parent.spindle_speed_sl.blockSignals(False)
 			parent.spindle_speed_sl.valueChanged.connect(partial(
 			commands.spindle_control, parent, 0, 'speed'))
@@ -1932,22 +2505,6 @@ def setup_spindle(parent):
 			parent.spindle_minus_pb.clicked.connect(partial(commands.spindle_control, parent, 0, 'minus'))
 			parent.spindle_controls.append('spindle_minus_pb')
 
-	if 'spindle_override_sl' in parent.child_names:
-		if 'spindle_override_0_sl' in parent.child_names:
-			parent.spindle_override_sl.setEnabled(False)
-			title = 'Configuration Error'
-			msg = ('The old style "spindle_override_sl" was foundand the new style '
-			'"spindle_override_0_sl" was found.')
-			info = 'The old style will be disabled.'
-			dialogs.error_msg_ok(parent, title, msg, info)
-		else: # only the old style is present
-			parent.spindle_override_sl.valueChanged.connect(partial(
-				commands.spindle_override, parent, 0))
-			parent.spindle_override_sl.blockSignals(True)
-			parent.spindle_override_sl.setMinimum(parent.spindle_0_min_override)
-			parent.spindle_override_sl.setMaximum(parent.spindle_0_max_override)
-			parent.spindle_override_sl.setValue(100)
-			parent.spindle_override_sl.blockSignals(False)
 
 	if 'spindle_speed_sb' in parent.child_names:
 		if 'spindle_speed_0_sb' in parent.child_names:
@@ -1963,60 +2520,10 @@ def setup_spindle(parent):
 			parent.spindle_speed_sb.setSingleStep(parent.spindle_0_rpm_increment)
 			parent.spindle_speed_sb.setMinimum(parent.spindle_0_min_fwd_rpm)
 			parent.spindle_speed_sb.setMaximum(parent.spindle_0_max_fwd_rpm)
-			parent.spindle_speed_sb.setValue(parent.spindle_rpm_0)
+			#parent.spindle_speed_sb.setValue(parent.spindle_rpm_0) FIXME
 			parent.spindle_speed_sb.blockSignals(False)
 
-	# override preset buttons for single spindle spindle_percent_100
-	for item in parent.child_names:
-		if item.startswith('spindle_percent_') and len(item.split('_')) == 3:
-			button = getattr(parent, item)
-			value = item.split('_')[-1]
-			if utilities.is_int(value):
-				button.clicked.connect(partial(commands.spindle_override_preset, parent, 0, int(value)))
-			else:
-				title = 'Configuration Error'
-				msg = (f'The button named "{item}" with the button text of '
-				f'{button.text()}" "{value}" did not evaluate to an integer.')
-				info = 'The button will be disabled.'
-				dialogs.error_msg_ok(parent, title, msg, info)
-				button.setText('Error!')
-				getattr(parent, item).setEnabled(False)
 
-	# Single Spindle Status Labels
-
-	parent.single_spindle_int = {}
-	spindle_status_labels = {'spindle_brake_lb': ['brake', {0: 'Off', 1: 'On'}],
-		'spindle_enabled_lb': ['enabled', {0: 'False', 1: 'True'}],
-		'spindle_direction_lb': ['direction', {-1: 'Rev', 0: 'Off', 1: 'Fwd'}],
-		'spindle_override_enabled_lb': ['override_enabled', {False: 'Off', True: 'On'}],
-		'spindle_orient_state_lb': ['orient_state', {0: 'Off', 1: 'Done', 2: 'Moving', 3: 'Error'}],}
-	for key, value in spindle_status_labels.items():
-		if key in parent.child_names:
-			parent.single_spindle_int[key] = value
-
-	parent.single_spindle_float = {}
-	if 'spindle_speed_lb' in parent.child_names:
-		parent.single_spindle_float['spindle_speed_lb'] = 'speed'
-
-	parent.single_spindle_percent = {}
-	if 'spindle_override_lb' in parent.child_names:
-		parent.single_spindle_percent['spindle_override_lb'] = 'override'
-
-	parent.single_spindle_cmd_speed = {}
-	if 'spindle_cmd_speed_lb' in parent.child_names:
-		parent.single_spindle_cmd_speed['spindle_cmd_speed_lb'] = 'speed'
-
-	# create spindle tuple
-	parent.status_spindle = ()
-
-	# create dictionaries
-	parent.spindle_int = {}
-	parent.spindle_bool = {}
-	parent.spindle_dir = {}
-	parent.spindle_speed = {}
-	parent.status_spindle_lcd = {}
-	parent.spindle_override = {}
-	parent.spindle_cmd_speed = {}
 
 	##### Check for old object names
 	if 'spindle_actual_speed_lb' in parent.child_names:
@@ -2031,105 +2538,7 @@ def setup_spindle(parent):
 
 	##### Start of Multiple Spindle #####
 
-	parent.status.poll()
-	max_spindle = parent.spindles - 1
 
-	spindle_int = {
-	'spindle_brake': 'brake',
-	'spindle_enabled': 'enabled',
-	'spindle_orient_state': 'orient_state',
-	}
-
-	for key, value in spindle_int.items():
-		for i in range(8):
-			if f'{key}_{i}_lb' in parent.child_names:
-				if i <= max_spindle:
-					parent.spindle_int[f'{key}_{i}_lb'] = [i, value]
-				else:
-					title = 'Configuration Error'
-					msg = (f'The spindle status label "{key}_{i}_lb" is more than the '
-					f'number of spindles')
-					info = 'The label will be disabled!'
-					dialogs.error_msg_ok(parent, title, msg, info)
-					getattr(parent, f'{key}_{i}_lb').setText('Error!')
-					getattr(parent, f'{key}_{i}_lb').setEnabled(False)
-
-	for i in range(8):
-		if f'spindle_override_enabled_{i}_lb' in parent.child_names:
-			if i <= max_spindle:
-				parent.spindle_bool[f'spindle_override_enabled_{i}_lb'] = [i, 'override_enabled']
-			else:
-				title = 'Configuration Error'
-				msg = (f'The spindle status label "spindle_override_enabled_{i}_lb" is '
-				'more than the number of spindles')
-				info = 'The label will be disabled!'
-				dialogs.error_msg_ok(parent, title, msg, info)
-				getattr(parent, f'spindle_override_enabled_{i}_lb').setText('Error!')
-				getattr(parent, f'spindle_override_enabled_{i}_lb').setEnabled(False)
-
-	for i in range(8):
-		if f'spindle_direction_{i}_lb' in parent.child_names:
-			if i <= max_spindle:
-				parent.spindle_dir[f'spindle_direction_{i}_lb'] = [i, 'direction']
-			else:
-				title = 'Configuration Error'
-				msg = (f'The spindle status label "spindle_direction_{i}_lb" is '
-				'more than the number of spindles')
-				info = 'The label will be disabled!'
-				dialogs.error_msg_ok(parent, title, msg, info)
-				getattr(parent, f'spindle_direction_{i}_lb').setText('Error!')
-				getattr(parent, f'spindle_direction_{i}_lb').setEnabled(False)
-
-	for i in range(8):
-		if f'spindle_speed_{i}_lb' in parent.child_names:
-			if i <= max_spindle:
-				parent.spindle_speed[f'spindle_speed_{i}_lb'] = [i, 'speed']
-			else:
-				title = 'Configuration Error'
-				msg = (f'The spindle status label "spindle_speed_{i}_lb" is '
-				'more than the number of spindles')
-				info = 'The label will be disabled!'
-				dialogs.error_msg_ok(parent, title, msg, info)
-				getattr(parent, f'spindle_speed_{i}_lb').setText('Error!')
-				getattr(parent, f'spindle_speed_{i}_lb').setEnabled(False)
-
-	for i in range(8):
-		if f'spindle_speed_{i}_lcd' in parent.child_names:
-			if i <= max_spindle:
-				parent.status_spindle_lcd[f'spindle_speed_{i}_lcd'] = [i, 'speed']
-			else:
-				title = 'Configuration Error'
-				msg = (f'The spindle status label "spindle_speed_{i}_lcd" is '
-				'more than the number of spindles')
-				info = 'The label will be disabled!'
-				dialogs.error_msg_ok(parent, title, msg, info)
-				getattr(parent, f'spindle_speed_{i}_lcd').setEnabled(False)
-
-	for i in range(8): # spindle_override_0_lb
-		if f'spindle_override_{i}_lb' in parent.child_names:
-			if i <= max_spindle:
-				parent.spindle_override[f'spindle_override_{i}_lb'] = [i, 'override']
-			else:
-				title = 'Configuration Error'
-				msg = (f'The spindle status label "spindle_override_{i}_lb" is '
-				'more than the number of spindles')
-				info = 'The label will be disabled!'
-				dialogs.error_msg_ok(parent, title, msg, info)
-				getattr(parent, f'spindle_override_{i}_lb').setText('Error!')
-				getattr(parent, f'spindle_override_{i}_lb').setEnabled(False)
-
-	for i in range(8):
-		if f'spindle_cmd_speed_{i}_lb' in parent.child_names:
-			if i <= max_spindle:
-				parent.spindle_cmd_speed[f'spindle_cmd_speed_{i}_lb'] = [i, 'override']
-			else:
-				title = 'Configuration Error'
-				msg = (f'The spindle status label "spindle_cmd_speed_{i}_lb" is '
-				'more than the number of spindles')
-				info = 'The label will be disabled!'
-				dialogs.error_msg_ok(parent, title, msg, info)
-				getattr(parent, f'spindle_cmd_speed_{i}_lb').setText('Error!')
-				getattr(parent, f'spindle_cmd_speed_{i}_lb').setEnabled(False)
 
 	# check for number of spindles matches the number of controls
 	multi_spindle_controls = ['spindle_fwd', 'spindle_rev', 'spindle_stop',
@@ -2170,29 +2579,6 @@ def setup_spindle(parent):
 				getattr(parent, f'set_speed_{i}_pb').setText('Error!')
 				getattr(parent, f'set_speed_{i}_pb').setEnabled(False)
 
-	for i in range(8):
-		if f'spindle_override_{i}_sl' in parent.child_names:
-			if i <= max_spindle:
-				min_override = getattr(parent, f'spindle_{i}_min_override')
-				max_override = getattr(parent, f'spindle_{i}_max_override')
-				getattr(parent, f'spindle_override_{i}_sl').blockSignals(True)
-				getattr(parent, f'spindle_override_{i}_sl').setMinimum(min_override)
-				getattr(parent, f'spindle_override_{i}_sl').setMaximum(max_override)
-				if max_override >= 100:
-					getattr(parent, f'spindle_override_{i}_sl').setValue(100)
-				else:
-					getattr(parent, f'spindle_override_{i}_sl').setValue(max_override)
-				getattr(parent, f'spindle_override_{i}_sl').blockSignals(False)
-
-				getattr(parent, f'spindle_override_{i}_sl').valueChanged.connect(
-				partial(commands.spindle_override, parent, i))
-			else:
-				title = 'Configuration Error'
-				msg = (f'The spindle control spindle_override_{i}_sl is '
-				'more than the number of spindles')
-				info = 'The slider will be disabled!'
-				dialogs.error_msg_ok(parent, title, msg, info)
-				getattr(parent, f'spindle_override_{i}_sl').setEnabled(False)
 
 	# Spindle Speed Spin Boxes
 	for i in range(8):
@@ -2205,8 +2591,8 @@ def setup_spindle(parent):
 				getattr(parent, f'spindle_speed_{i}_sb').setMaximum(max_rpm)
 				getattr(parent, f'spindle_speed_{i}_sb').setMinimum(min_rpm)
 				getattr(parent, f'spindle_speed_{i}_sb').setSingleStep(increment)
-				def_rpm  = getattr(parent, f'spindle_rpm_{i}')
-				getattr(parent, f'spindle_speed_{i}_sb').setValue(def_rpm)
+				#def_rpm  = getattr(parent, f'spindle_rpm_{i}') FIXME
+				#getattr(parent, f'spindle_speed_{i}_sb').setValue(def_rpm) FIXME
 				getattr(parent, f'spindle_speed_{i}_sb').blockSignals(False)
 
 				getattr(parent, f'spindle_speed_{i}_sb').valueChanged.connect(
@@ -2226,10 +2612,10 @@ def setup_spindle(parent):
 			if i <= max_spindle:
 				min_rpm = getattr(parent, f'spindle_{i}_min_fwd_rpm')
 				max_rpm  = getattr(parent, f'spindle_{i}_max_fwd_rpm')
-				default_rpm = getattr(parent, f'spindle_rpm_{i}')
+				#default_rpm = getattr(parent, f'spindle_rpm_{i}') FIXME
 				getattr(parent, f'spindle_speed_{i}_sl').blockSignals(True)
 				getattr(parent, f'spindle_speed_{i}_sl').setRange(min_rpm, max_rpm)
-				getattr(parent, f'spindle_speed_{i}_sl').setValue(default_rpm)
+				#getattr(parent, f'spindle_speed_{i}_sl').setValue(default_rpm) FIXME
 				getattr(parent, f'spindle_speed_{i}_sl').blockSignals(False)
 				getattr(parent, f'spindle_speed_{i}_sl').valueChanged.connect(partial(
 				commands.spindle_control, parent, i, 'speed'))
@@ -2242,12 +2628,16 @@ def setup_spindle(parent):
 				getattr(parent, f'spindle_speed_{i}_sl').setEnabled(False)
 
 	# Spindle Speed Presets
-	for i in range(8):
+	for i in range(8): # FIXME which to check for fwd or rev?
 		for item in parent.child_names:
 			if item.startswith(f'spindle_set_{i}'):
 				if i <= max_spindle:
-					min_rpm = getattr(parent, f'spindle_{i}_min_fwd_rpm')
-					max_rpm  = getattr(parent, f'spindle_{i}_max_fwd_rpm')
+					min_fwd_rpm = getattr(parent, f'spindle_{i}_min_fwd_rpm')
+					max_fwd_rpm  = getattr(parent, f'spindle_{i}_max_fwd_rpm')
+					min_rev_rpm = getattr(parent, f'spindle_{i}_min_rev_rpm')
+					max_rev_rpm  = getattr(parent, f'spindle_{i}_max_rev_rpm')
+					min_rpm = max(min_fwd_rpm, min_rev_rpm)
+					max_rpm = max(max_fwd_rpm, max_rev_rpm)
 					button = getattr(parent, item)
 					value = item.split('_')[-1]
 					if utilities.is_int(value):
@@ -2272,31 +2662,6 @@ def setup_spindle(parent):
 					button.setEnabled(False)
 					button.setText('Error!')
 
-	# Spindle Override Presets spindle_percent_0_100
-	for i in range(8):
-		for item in parent.child_names:
-			if item.startswith(f'spindle_percent_{i}') and len(item.split('_')) == 4:
-				if i <= max_spindle:
-					button = getattr(parent, item)
-					value = item.split('_')[-1]
-					if utilities.is_int(value):
-						button.clicked.connect(partial(commands.spindle_override_preset, parent, i, int(value)))
-					else:
-						title = 'Configuration Error'
-						msg = (f'The spindle override preset button named "{item}" with the '
-						f'button text of "{button.text()}" "{value}" did not evaluate to an '
-						'integer.')
-						info = 'The button will be disabled.'
-						dialogs.error_msg_ok(parent, title, msg, info)
-						button.setText('Error!')
-						getattr(parent, item).setEnabled(False)
-				else:
-					title = 'Configuration Error'
-					msg = (f'The spindle override preset "{item}" is '
-					'more than the number of spindles')
-					info = 'The pushbutton will be disabled!'
-					dialogs.error_msg_ok(parent, title, msg, info)
-					getattr(parent, item).setEnabled(False)
 
 	##### End of Multi Spindles #####
 
