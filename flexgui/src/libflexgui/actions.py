@@ -321,7 +321,7 @@ def action_run_from_line(parent): # actionRun_from_Line
 	if 'gcode_pte' in parent.child_names:
 		cursor = parent.gcode_pte.textCursor()
 		selected_block = cursor.blockNumber() # get current block number
-		action_run(parent, selected_block)
+		action_run(parent, selected_block + 1) # blocks start at 0, lines at 1
 
 def action_step(parent): # actionStep
 	if parent.status.task_state == emc.STATE_ON:
