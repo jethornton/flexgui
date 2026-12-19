@@ -354,43 +354,6 @@ def status_warning(parent, msg, level='Warning'):
 		elided_msg = metrics.elidedText(clean_msg, Qt.TextElideMode.ElideRight, available_width)
 		parent.statusbar.showMessage(f'{elided_msg}{suffix}')
 
-
-def status_warning_old(parent, msg, level='Warning'):
-	if 'statusbar' not in parent.child_names:
-		return
-
-	if 'clear_status_btn' in parent.child_names:
-		parent.clear_status_btn.show()
-
-	# Normalize newlines and whitespace
-	clean_msg = str(msg).replace('\n', ' ').strip()
-
-	# Set colors and padding offset based on message severity
-	if level == 'Info':
-		parent.statusbar.setStyleSheet('background-color: #F6FE58; color: black;')
-		padding = 20
-	elif level == 'Error':
-		parent.statusbar.setStyleSheet('background-color: #b30000; color: white;')
-		padding = 40
-	else: # 'Warning' (default when called from spindle_control, etc.)
-		parent.statusbar.setStyleSheet('background-color: #b30000; color: white;')
-		clean_msg = f'⚠️ {clean_msg}'
-		padding = 40
-
-	metrics = QFontMetrics(parent.statusbar.font())
-
-	if getattr(parent, 'statusbar_time_out', 0):
-		available_width = max(0, parent.statusbar.width() - padding)
-		elided_msg = metrics.elidedText(clean_msg, Qt.TextElideMode.ElideRight, available_width)
-		display_time = int(parent.statusbar_time_out * 1000)
-		parent.statusbar.showMessage(elided_msg, display_time)
-		QTimer.singleShot(display_time, lambda: reset_status_bar(parent))
-	else: # no statusbar time out
-		suffix = ' — Press X to Dismiss'
-		available_width = max(0, parent.statusbar.width() - padding - metrics.horizontalAdvance(suffix))
-		elided_msg = metrics.elidedText(clean_msg, Qt.TextElideMode.ElideRight, available_width)
-		parent.statusbar.showMessage(f'{elided_msg}{suffix}')
-
 def reset_status_bar(parent):
 	parent.statusbar.clearMessage()
 	parent.statusbar.setStyleSheet('')  # Reset to default stylesheet

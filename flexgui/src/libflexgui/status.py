@@ -664,69 +664,6 @@ def update(parent):
 
 		dialogs.status_warning(parent, f'{error_type}: {text}', level=error_type)
 
-
-	'''
-	# **** HANDLE ERRORS ****
-	error = parent.error.poll()
-	if error:
-		kind, text = error
-		if kind in (emc.NML_ERROR, emc.OPERATOR_ERROR):
-			error_type = 'Error'
-		else:
-			error_type = 'Info'
-		if 'override_limits_cb' in parent.child_names:
-			if 'limit switch error' in text:
-				parent.override_limits_cb.setEnabled(True)
-		if error_type == 'Info':
-			if 'info_pte' in parent.child_names:
-				parent.info_pte.appendPlainText(error_type)
-				parent.info_pte.appendPlainText(text)
-			elif 'errors_pte' in parent.child_names:
-				parent.errors_pte.appendPlainText(error_type)
-				parent.errors_pte.appendPlainText(text)
-				parent.errors_pte.setFocus()
-			if 'statusbar' in parent.child_names:
-				parent.clear_status_btn.show()
-				msg = f'{error_type}: {text}'.replace('\n', ' ').strip()
-				metrics = QFontMetrics(parent.statusbar.font())
-				elided_msg = metrics.elidedText(msg, Qt.TextElideMode.ElideRight, parent.statusbar.width() - 20)
-				parent.statusbar.setStyleSheet('background-color: #F6FE58; color: black;')
-				if parent.statusbar_time_out:
-					available_width = parent.statusbar.width() - 20
-					elided_msg = metrics.elidedText(msg, Qt.TextElideMode.ElideRight, available_width)
-					display_time = parent.statusbar_time_out * 1000
-					parent.statusbar.showMessage(elided_msg, display_time)
-				else: # no statusbar time out
-					suffix = ' — Press X to Dismiss'
-					available_width = parent.statusbar.width() - 20 - metrics.horizontalAdvance(suffix)
-					elided_msg = metrics.elidedText(msg, Qt.TextElideMode.ElideRight, max(0, available_width))
-					parent.statusbar.showMessage(f'{elided_msg}{suffix}')
-
-		elif error_type == 'Error':
-			if 'errors_pte' in parent.child_names:
-				parent.errors_pte.appendPlainText(error_type)
-				parent.errors_pte.appendPlainText(text)
-				parent.errors_pte.setFocus()
-			if 'statusbar' in parent.child_names:
-				parent.clear_status_btn.show()
-				msg = f'{error_type}: {text}'.replace('\n', ' ').strip()
-				metrics = QFontMetrics(parent.statusbar.font())
-				elided_msg = metrics.elidedText(msg, Qt.TextElideMode.ElideRight, parent.statusbar.width() - 20)
-				parent.statusbar.setStyleSheet('background-color: #b30000; color: white;')
-				if parent.statusbar_time_out:
-					available_width = parent.statusbar.width() - 40
-					elided_msg = metrics.elidedText(msg, Qt.TextElideMode.ElideRight, available_width)
-					display_time = parent.statusbar_time_out * 1000
-					parent.statusbar.showMessage(elided_msg, display_time)
-				else: # no statusbar time out
-					suffix = ' — Press X to Dismiss'
-					available_width = parent.statusbar.width() - 40 - metrics.horizontalAdvance(suffix)
-					elided_msg = metrics.elidedText(msg, Qt.TextElideMode.ElideRight, max(0, available_width))
-					parent.statusbar.showMessage(f'{elided_msg}{suffix}')
-
-			if parent.status.task_mode == emc.MODE_MDI:
-				parent.command.mode(emc.MODE_MANUAL)
-	'''
 	if changed:
 		print('End of changes\n')
 		changed = False
