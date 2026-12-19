@@ -49,7 +49,7 @@ def load_file(parent, nc_code_file=None):
 			getattr(parent, item).setEnabled(True)
 
 		if 'start_line_lb' in parent.child_names:
-			parent.start_line_lb.setText('0')
+			parent.start_line_lb.setText('1')
 
 		if not load_file_btn: # called by menu or file open button
 			# get recent files from settings

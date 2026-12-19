@@ -136,7 +136,6 @@ def setup_vars(parent):
 	parent.number_le = []
 	parent.nccode_le = []
 	parent.keyboard_le = []
-	parent.nc_viewer = []
 	#parent.led_pin_names = []
 
 	# put any variables in here that might be called during startup
@@ -1541,7 +1540,7 @@ def setup_status_labels(parent):
 		if gcode_file:
 			parent.file_lb.setText(os.path.basename(gcode_file))
 			if 'start_line_lb' in parent.child_names:
-				parent.start_line_lb.setText('0')
+				parent.start_line_lb.setText('1')
 		else:
 			parent.file_lb.setText('N/A')
 			if 'start_line_lb' in parent.child_names:
@@ -1580,7 +1579,7 @@ def setup_plain_text_edits(parent):
 		parent.gcode_pte.cursorPositionChanged.connect(partial(utilities.update_qcode_pte, parent))
 		parent.gcode_pte.textChanged.connect(partial(utilities.nc_code_changed, parent))
 		if 'start_line_lb' in parent.child_names:
-			parent.nc_viewer.append('gcode_pte_viewport')
+			parent.gcode_pte.cursorPositionChanged.connect(partial(utilities.update_start_line, parent))
 
 def setup_stacked_widgets(parent):
 	for child in parent.findChildren(QPushButton):

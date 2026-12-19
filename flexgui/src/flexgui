@@ -208,8 +208,6 @@ class KeyboardJog(QObject):
 			dialogs.keyboard(self.window, source)
 		elif name in self.window.touch_sb:
 			dialogs.spinbox_numbers(self.window, source.parent())
-		elif name in self.window.nc_viewer:
-			utilities.update_start_line(self.window)
 
 	def _handle_mouse_press(self, source):
 		if self.window.kb_jog_focus:
