@@ -287,6 +287,18 @@ def update_mdi(parent):
 	parent.mdi_command = ''
 	actions.action_reload(parent)
 
+def feed_override(parent, value): # FIXME is this used
+	parent.command.feedrate(float(value / 100))
+
+def rapid_override(parent, value): # FIXME is this used
+	parent.command.rapidrate(float(value / 100))
+
+def max_velocity(parent,value): # FIXME is this used
+	# maxvel(float) set maximum velocity
+	parent.command.maxvel(float(value / 60))
+	if 'max_vel_lb' in parent.child_names:
+		parent.max_vel_lb.setText(f'{value} {parent.units}/min')
+
 def update_qcode_pte(parent): # updates cursor highlight
 	extraSelections = []
 	selection = QTextEdit.ExtraSelection()
