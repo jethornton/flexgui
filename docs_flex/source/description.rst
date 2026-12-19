@@ -43,6 +43,26 @@ Features
 * Touch Screen Controls and Popups
 * Multiple Spindle Support
 
+Tools
+-----
+
+Flex GUI ships with several tools to help you design your perfect GUI. The
+documents for them are in the tools.
+
+* Flex QSS Builder - Helps you build the stylesheet
+* Flex Resources - Builds the image file needed to add images in the stylesheet
+* Flex Copy Examples - Copies the Flex GUI Examples to your config directory
+
+Calculators
+-----------
+
+Flex GUI has several built in calculators that you just drag and drop and name
+them to get a built in calculator. See :ref:`speed_feed_calc`
+
+* Bolt Circle Calculator
+* Drilling Speed and Feed Calculator
+* Milling Speed and Feed Calculator
+
 Acronyms
 --------
 

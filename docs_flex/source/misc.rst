@@ -86,6 +86,8 @@ To clear the information viewer, add a QPushButton and name it `clear_info_pb`.
 
 .. warning:: The information viewer must be a QPlainTextEdit not a QTextEdit.
 
+.. _speed_feed_calc:
+
 Speed & Feed Calculators
 ------------------------
 

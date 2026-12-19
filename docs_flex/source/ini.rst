@@ -584,22 +584,38 @@ show here will be used.
 
 	MIN_RPM = 0
 	MAX_RPM = 1000
-	INCREMENT = 100
+	DEFAULT_RPM = 0
+	INCREMENT_RPM = 100
 	MIN_OVERRIDE = 0
 	MAX_OVERRIDE = 100
-	DEFAULT_RPM = 0
+	DEFAULT_OVERRIDE = 100
 
 The keys `MIN_RPM` and `MAX_RPM` set the minimum and maximum RPM for the
 spindle. The `INCREMENT` key sets the increment for the faster, slower controls
 and the speed spinbox up/down arrow key increment.
 
+The `DEFAULT_RPM` will be the RPM setting at startup.
+
 The `MIN_OVERRIDE` and `MAX_OVERRIDE` set the limits for the spindle speed
 override slider. The value is the percent of override to allow. So if you set
 `MIN_OVERRIDE` to 50 the minimum speed override is 50% of the current programmed
-or manual setting of the spindle. The key `MAX_OVERRIDE` must be set at 100 or
-higher.
+or manual setting of the spindle.
 
-The `DEFAULT_RPM` will be the RPM setting at startup.
+The `DEFAULT_OVERRIDE` will be the override setting at startup.
+
+Optionally you can specify minimum and maximum RPM in both forward and reverse
+if the reverse direction has different limits than forward. If `MAX_REV_RPM` is
+set to 0 then reverse rotation is not allowed.
+
+.. code-block:: ini
+
+	MIN_FWD_RPM = 0
+	MAX_FWD_RPM = 1000
+	MIN_REV_RPM = 500
+	MAX_REV_RPM = 1000
+
+.. warning:: If direction settings and general settings are found the direction
+   specific settings will be used
 
 [HAL]
 =====

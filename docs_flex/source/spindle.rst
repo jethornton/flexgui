@@ -46,6 +46,7 @@ use the following Object Names.
 	Spindle Commanded Speed, QLabel, spindle_cmd_speed_lb
 	Spindle Override Percent, QLabel, spindle_override_lb
 	Spindle Orient State, QLabel, spindle_orient_state_lb
+	Spindle Homed, QLabel, spindle_homed_lb
 
 Multiple Spindles
 -----------------
