@@ -200,9 +200,11 @@ def update(parent):
 	# **** MOTION LINE CHANGE ****
 	if parent.motion_line != parent.status.motion_line:
 		#print(parent.status.motion_line)
-		if 'gcode_pte' in parent.child_names: # update the cursor position
-			cursor = parent.gcode_pte.textCursor()
-			cursor = QTextCursor(parent.gcode_pte.document().findBlockByNumber(parent.motion_line))
+		# update the cursor position, motion line is 0 when nothing is running
+		if 'gcode_pte' in parent.child_names and parent.status.motion_line > 0:
+			# blocks start at 0, lines at 1
+			block = parent.gcode_pte.document().findBlockByNumber(parent.status.motion_line - 1)
+			cursor = QTextCursor(block)
 			cursor.movePosition(QTextCursor.MoveOperation.StartOfBlock, QTextCursor.MoveMode.MoveAnchor)
 			parent.gcode_pte.setTextCursor(cursor)
 
