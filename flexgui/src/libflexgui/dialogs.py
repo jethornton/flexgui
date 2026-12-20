@@ -70,7 +70,7 @@ def spinbox_numbers(parent, obj):
 		if dialog.exit_size is not None: # save last size
 			parent.settings.setValue(f'POPUP/{obj.objectName()}_size', dialog.exit_size)
 
-def numbers(parent, obj): # obj is the qlineedit that is to receive
+def numbers(parent, obj): # obj is the qlineedit that is to receive the number
 	if obj.isEnabled():
 		dialog = numpad.number_pad(parent.lib_path)
 		dialog.numbers_le.setText(obj.text())
