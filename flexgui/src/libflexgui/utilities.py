@@ -590,20 +590,21 @@ def update_controls(parent):
 		for item in parent.file_edit_controls:
 			getattr(parent, item).setEnabled(False)
 
+	# press the buttons to match the machine, it may not have been changed with them
+	for name, pressed in [('estop_pb', task_state != emc.STATE_ESTOP),
+		('power_pb', task_state == emc.STATE_ON)]:
+		if name in parent.child_names:
+			button = getattr(parent, name)
+			button.blockSignals(True) # don't trigger the button's action
+			button.setChecked(pressed)
+			button.blockSignals(False)
+
 	if task_state == emc.STATE_ESTOP:
 		# update led states
 		if 'estop_pb' in parent.child_names:
-			if parent.estop_pb.isChecked():
-				parent.estop_pb.blockSignals(True)
-				parent.estop_pb.setChecked(False)
-				parent.estop_pb.blockSignals(False)
 			if hasattr(parent.estop_pb, 'state'): # if LED button update LED color
 				parent.estop_pb.state = False
 		if 'power_pb' in parent.child_names:
-			if parent.power_pb.isChecked():
-				parent.power_pb.blockSignals(True)
-				parent.power_pb.setChecked(False)
-				parent.power_pb.blockSignals(False)
 			if hasattr(parent.power_pb, 'state'): # if LED button update LED color
 				parent.power_pb.state = False
 
