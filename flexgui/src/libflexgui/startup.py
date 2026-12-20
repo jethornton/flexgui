@@ -33,8 +33,6 @@ from libflexgui import dialogs
 from libflexgui import utilities
 from libflexgui import probe
 
-AXES = ['x', 'y', 'z', 'a', 'b', 'c', 'u', 'v', 'w']
-
 # 1. Resolve the active hal constants for the installed LinuxCNC version
 if hasattr(hal, 'Type'):
 	# LinuxCNC 2.10+ (avoids touching deprecated HAL_* attributes)
@@ -1094,8 +1092,8 @@ def setup_buttons(parent): # connect buttons to functions
 		parent.feed_override_pb.setChecked(parent.status.feed_override_enabled)
 
 	# clear axis offset button setup
-	for axis in AXES:
-		name = f'clear_{axis}_pb'
+	for axis in parent.axis_letters:
+		name = f'clear_{axis.lower()}_pb'
 		if name in parent.child_names:
 			button = getattr(parent, name)
 			button.clicked.connect(partial(commands.clear_axis_offset, parent, axis.upper()))
@@ -1161,8 +1159,8 @@ def setup_buttons(parent): # connect buttons to functions
 
 def setup_labels(parent):
 	parent.axis_labels = {}
-	for axis in AXES:
-		name = f'axis_lb_{axis}'
+	for axis in parent.axis_letters:
+		name = f'axis_lb_{axis.lower()}'
 		if name in parent.child_names:
 			child = getattr(parent, name)
 			# Set initial default state
@@ -1295,8 +1293,8 @@ def setup_status_labels(parent):
 				parent.status_joint_prec[item] = [i, p] # add the label, tuple position & precision
 
 	parent.status_position = {} # create an empty dictionary
-	for i, axis in enumerate(AXES):
-		label = f'actual_lb_{axis}'
+	for i, axis in enumerate(parent.axis_letters):
+		label = f'actual_lb_{axis.lower()}'
 		if label in parent.child_names:
 			p = getattr(parent, label).property('precision')
 			p = p if p is not None else parent.default_precision
@@ -1304,8 +1302,8 @@ def setup_status_labels(parent):
 
 	# DRO labels
 	parent.status_dro = {} # create an empty dictionary
-	for i, axis in enumerate(AXES):
-		label = f'dro_lb_{axis}'
+	for i, axis in enumerate(parent.axis_letters):
+		label = f'dro_lb_{axis.lower()}'
 		if label in parent.child_names:
 			p = getattr(parent, label).property('precision')
 			p = p if p is not None else parent.default_precision
@@ -1313,8 +1311,8 @@ def setup_status_labels(parent):
 
 	# G5x Offset Labels
 	parent.status_g5x_offset = {} # create an empty dictionary
-	for i, axis in enumerate(AXES):
-		label = f'g5x_lb_{axis}'
+	for i, axis in enumerate(parent.axis_letters):
+		label = f'g5x_lb_{axis.lower()}'
 		if label in parent.child_names:
 			p = getattr(parent, label).property('precision')
 			p = p if p is not None else parent.default_precision
@@ -1322,8 +1320,8 @@ def setup_status_labels(parent):
 
 	# G92 Offset Labels
 	parent.status_g92 = {} # create an empty dictionary
-	for i, axis in enumerate(AXES):
-		label = f'g92_lb_{axis}'
+	for i, axis in enumerate(parent.axis_letters):
+		label = f'g92_lb_{axis.lower()}'
 		if label in parent.child_names:
 			p = getattr(parent, label).property('precision')
 			p = p if p is not None else parent.default_precision
@@ -1331,8 +1329,8 @@ def setup_status_labels(parent):
 
 	# Distance to Go Labels
 	parent.status_dtg = {} # create an empty dictionary
-	for i, axis in enumerate(AXES):
-		label = f'dtg_lb_{axis}'
+	for i, axis in enumerate(parent.axis_letters):
+		label = f'dtg_lb_{axis.lower()}'
 		if label in parent.child_names:
 			p = getattr(parent, label).property('precision')
 			p = p if p is not None else parent.default_precision
@@ -2364,8 +2362,8 @@ def setup_touchoff(parent): # touchoff an axis
 				parent.number_le.append(le_name)
 
 def setup_touchoff_current(parent):
-	for axis in AXES:
-		name = f'zero_pb_{axis}'
+	for axis in parent.axis_letters:
+		name = f'zero_pb_{axis.lower()}'
 		if name in parent.child_names:
 			getattr(parent, name).clicked.connect(
 				lambda clicked, a=axis: commands.touchoff_current(parent, a)
@@ -2394,8 +2392,8 @@ def setup_touchoff_selected(parent):
 			dialogs.error_msg_ok(parent, title, msg, info)
 			parent.touchoff_selected_pb.setEnabled(False)
 
-	for axis in AXES:
-		item = f'tool_touchoff_{axis}'
+	for axis in parent.axis_letters:
+		item = f'tool_touchoff_{axis.lower()}'
 		if item in parent.child_names:
 			source = getattr(parent, item).property('source')
 			if source is None: # check for tool_touchoff_le
@@ -2786,8 +2784,8 @@ def setup_hal(parent):
 				controls.append(f'home_pb_{i}')
 				controls.append(f'unhome_pb_{i}')
 
-			for axis in AXES:
-				controls.append(f'clear_{axis}_pb')
+			for axis in parent.axis_letters:
+				controls.append(f'clear_{axis.lower()}_pb')
 
 			if obj_name in controls:
 				title = 'Configuration Error'
