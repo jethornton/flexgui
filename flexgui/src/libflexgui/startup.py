@@ -1590,7 +1590,7 @@ def setup_stacked_widgets(parent):
 			child.clicked.connect(partial(utilities.next_page, parent))
 		elif child.property('previous_page'):
 			child.clicked.connect(partial(utilities.previous_page, parent))
-
+ # gnipsel
 def setup_line_edits(parent):
 	for child in parent.findChildren(QLineEdit):
 		if child.property('input') == 'number': # enable the number pad
@@ -1602,6 +1602,42 @@ def setup_line_edits(parent):
 		elif child.property('input') == 'keyboard': # enable the keyboard pad
 			parent.keyboard_le.append(child.objectName())
 			child.installEventFilter(parent)
+		elif b'return_button' in child.dynamicPropertyNames(): # warn about old type
+			title = 'Configuration Error!'
+			msg = ('The "return_button" Dynamic Property was replaced with the '
+			f'"enter_key" Dynamic Property. Update the "{child.objectName()}" '
+			'QLineEdit.')
+			info = 'The Enter Key will not function'
+			dialogs.error_msg_ok(parent, title, msg, info)
+		elif b'enter_key' in child.dynamicPropertyNames(): # enable the enter key
+			btn_name = child.property('enter_key')
+			target_btn = parent.findChild(QPushButton, btn_name)
+			if target_btn is not None:
+				child.returnPressed.connect(target_btn.animateClick)
+
+
+'''
+def setup_line_edits(parent):
+	for child in parent.findChildren(QLineEdit):
+		if child.property('input') == 'number': # enable the number pad
+			parent.number_le.append(child.objectName())
+			child.installEventFilter(parent)
+		elif child.property('input') == 'nccode': # enable the nc code pad
+			parent.nccode_le.append(child.objectName())
+			child.installEventFilter(parent)
+		elif child.property('input') == 'keyboard': # enable the keyboard pad
+			parent.keyboard_le.append(child.objectName())
+			child.installEventFilter(parent)
+		elif b'enter_key' in child.dynamicPropertyNames(): # enable the enter key
+			print(f'Dynamic property "enter_key" is set to {child.property("enter_key")}')
+			# result Dynamic property "enter_key" is set to touchoff_pb_x
+			# how to connect the enter key to qpushbutton .click()
+
+		elif b'return' in child.dynamicPropertyNames():
+			print('Dynamic property "return" is set on this QLineEdit.')
+		elif b'return_button' in child.dynamicPropertyNames():
+			print('Dynamic property "return_button" is set on this QLineEdit.')
+'''
 
 def setup_spin_boxes(parent):
 	parent.touch_sb = []
@@ -2275,19 +2311,145 @@ def setup_tool_touchoff_selected(parent):
 			parent.tool_touchoff_selected_pb.setEnabled(False)
 
 def setup_touchoff(parent): # touchoff an axis
-	# check for required items touchoff_le touchoff_pb_{axis} touchoff_system_cb
+	touchoff_les = set()
+	if 'touchoff_le' in parent.child_names and isinstance(parent.touchoff_le, QLineEdit):
+		touchoff_les.add('touchoff_le')
+
+	for axis in parent.axis_letters:
+		item = f'touchoff_pb_{axis.lower()}'
+		if item in parent.child_names:
+			msg = None
+			child = getattr(parent, item)
+
+			# 1. Check if 'source' dynamic property exists
+			if b'source' in child.dynamicPropertyNames():
+				source_name = child.property('source')
+				if source_name not in parent.child_names:
+					msg = (f'The Axis Touchoff button source object name "{source_name}" '
+						f'for QPushButton "{item}" was not found.')
+				elif not isinstance(getattr(parent, source_name), QLineEdit):
+					msg = (f'The source "{source_name}" for QPushButton "{item}" '
+						f'must be a QLineEdit.')
+				else:
+					touchoff_les.add(source_name)
+
+			# 2. Otherwise, fall back to checking for 'touchoff_le'
+			else:
+				if 'touchoff_le' not in parent.child_names:
+					msg = ('The Touchoff Axis button requires a QLineEdit named '
+						'touchoff_le or a Dynamic Property named source that '
+						'has the name of the QLineEdit to be used.')
+				elif not isinstance(getattr(parent, 'touchoff_le'), QLineEdit):
+					msg = 'The widget "touchoff_le" must be a QLineEdit.'
+
+			# 3. Handle any configuration errors found above
+			if msg is not None:
+				title = 'Configuration Error'
+				info = f'The "{item}" button will be disabled!'
+				dialogs.error_msg_ok(parent, title, msg, info)
+				child.setEnabled(False)
+				child.setText('Error!')
+				continue
+
+			# 4. Connect and register the valid button
+			child.clicked.connect(partial(getattr(commands, 'touchoff'), parent))
+			parent.axis_touchoff_controls.append(item)
+
+	# 5. Initialize all valid QLineEdits (both 'touchoff_le' and custom 'source' widgets)
+	for le_name in touchoff_les:
+		le = getattr(parent, le_name)
+		if le.property('input') == 'number': # enable the number pad
+			if le_name not in parent.number_le:
+				le.installEventFilter(parent)
+				parent.number_le.append(le_name)
+
+# FIXME me remove after testing
+def setup_touchoff_old(parent): # touchoff an axis
 	if 'touchoff_le' in parent.child_names:
 		parent.touchoff_le.setText('0')
 		if parent.touchoff_le.property('input') == 'number': # enable the number pad
 			parent.touchoff_le.installEventFilter(parent)
 			parent.number_le.append('touchoff_le')
 
+	for axis in parent.axis_letters:
+		item = f'touchoff_pb_{axis.lower()}'
+		if item in parent.child_names:
+			msg = None
+			child = getattr(parent, item)
+
+			# 1. Check if 'source' dynamic property exists
+			if b'source' in child.dynamicPropertyNames():
+				source_name = child.property('source')
+				if source_name not in parent.child_names:
+					msg = (f'The Axis Touchoff button source object name "{source_name}" '
+						f'for QPushButton "{item}" was not found.')
+				elif not isinstance(getattr(parent, source_name), QLineEdit):
+					msg = (f'The source "{source_name}" for QPushButton "{item}" '
+						f'must be a QLineEdit.')
+
+			# 2. Otherwise, fall back to checking for 'touchoff_le'
+			else:
+				if 'touchoff_le' not in parent.child_names:
+					msg = ('The Touchoff Axis button requires a QLineEdit named '
+						'touchoff_le or a Dynamic Property named source that '
+						'has the name of the QLineEdit to be used.')
+				elif not isinstance(getattr(parent, 'touchoff_le'), QLineEdit):
+					msg = 'The widget "touchoff_le" must be a QLineEdit.'
+
+			# 3. Handle any configuration errors found above
+			if msg is not None:
+				title = 'Configuration Error'
+				info = f'The "{item}" button will be disabled!'
+				dialogs.error_msg_ok(parent, title, msg, info)
+				child.setEnabled(False)
+				child.setText('Error!')
+				continue
+
+			# 4. Connect and register the valid button
+			child.clicked.connect(partial(getattr(commands, 'touchoff'), parent))
+			parent.axis_touchoff_controls.append(item)
+
+
+	# gnipsel
 	# setup touch off buttons, source is a QLineEdit for that button
 	# source just needs to verify that the QLineEdit exists
 	# also need to check to see if the axis is in the configuration
-	for axis in AXES:
-		item = f'touchoff_pb_{axis}'
-		if item in parent.child_names:
+	#for axis in AXES:
+
+	''' Flex GUI LinuxCNC 
+	parent.axis_letters contains a list of configured axes in upper case
+	if the QPushButton dynamic property source is there and the source value
+	is a valid qlineedit in parent.child_names or the qlineedit touchoff_le is in
+	parent.child_names then make the connection otherwise aleart the user of the
+	configuration error
+	for axis in parent.axis_letters:
+		item = f'touchoff_pb_{axis.lower()}' # there can be 9 touch off buttons
+		if item in parent.child_names: # QPushButton with the object name is found
+			msg = None
+			child = getattr(parent, item)
+			if b'source' in child.dynamicPropertyNames(): # verify if source object name is found
+				source_name = child.property('source')
+				if source_name not in parent.child_names:
+					msg = (f'The Tool Touchoff button source object name "{source_name}" '
+					f'for QPushButton "{item}" was not found.')
+					continue
+			if 'touchoff_le' not in parent.child_names: # check for touchoff_le
+				msg = ('The Touchoff Axis button requires a QLineEdit named '
+				'touchoff_le or a Dynamic Property named source that '
+				'has the name of the QLineEdit to be used.')
+			if msg is not None:
+				title = 'Configuration Error'
+				info = f'The "{item}" button will be disabled!'
+				dialogs.error_msg_ok(parent, title, msg, info)
+				getattr(parent, item).setEnabled(False)
+				getattr(parent, item).setText('Error!')
+				continue
+
+			getattr(parent, item).clicked.connect(partial(getattr(commands, 'touchoff'), parent))
+			parent.axis_touchoff_controls.append(item)
+	'''
+
+	'''
 			source = getattr(parent, item).property('source')
 			if source is None:
 				if 'touchoff_le' in parent.child_names: # check for touchoff_le
@@ -2315,7 +2477,7 @@ def setup_touchoff(parent): # touchoff an axis
 					dialogs.error_msg_ok(parent, title, msg, info)
 					getattr(parent, item).setEnabled(False)
 					getattr(parent, item).setText('Error!')
-
+	'''
 def setup_touchoff_current(parent):
 	for axis in AXES:
 		name = f'zero_pb_{axis}'

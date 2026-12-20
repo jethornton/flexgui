@@ -111,10 +111,6 @@ A QLineEdit can have a popup entry for numbers, G codes, or a full keyboard.
 Add a Dynamic Property named `input` and set the value to one of these
 `number`, `nccode`, or `keyboard`.
 
-Optionally, a QLineEdit can have a String type Dynamic Property `return_button`
-with the objectName of a QPushButton that you want to receive a click event when
-the Save button is pressed using a touch popup.
-
 File Navigator
 --------------
 

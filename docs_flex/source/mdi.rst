@@ -16,7 +16,7 @@ QLineEdit and name it `input` and set the value to either `nccode` or
 `keyboard`.
 
 Note, QLineEdit widgets with object names that begin with 'mdi' do not respond
-to the `return_button` dynamic property as the keyboard and mouse behavior
+to the `enter_key` dynamic property as the keyboard and mouse behavior
 of these objects are handled internally by FlexGUI.
 
 Dynamic Property

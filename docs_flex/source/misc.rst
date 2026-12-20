@@ -6,9 +6,10 @@ Line Edit
 ---------
 
 A QLineEdit can trigger a click event on a QPushButton by pressing the Enter key
-or if a touch screen popup keypad is used when Save is pressed. Add a String
-Type Dynamic Property called `return_button` with the value being the object
-name of the QPushButton.
+Add a String Type Dynamic Property called `enter_key` with the value being the
+object name of the QPushButton who's click event should be called.
+
+.. WARNING:: The QPushButton must be enabled for the click event to happen.
 
 File Selector
 -------------
