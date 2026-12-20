@@ -959,6 +959,7 @@ def setup_buttons(parent): # connect buttons to functions
 		off_text = parent.power_pb.property('off_text')
 		if off_text is not None:
 			parent.state_estop_names['power_pb'] = off_text
+			parent.state_estop_reset_names['power_pb'] = off_text
 
 		on_text = parent.power_pb.property('on_text')
 		if on_text is not None:
