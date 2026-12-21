@@ -287,14 +287,13 @@ def update_mdi(parent):
 	parent.mdi_command = ''
 	actions.action_reload(parent)
 
-def feed_override(parent, value): # FIXME is this used
+def feed_override(parent, value):
 	parent.command.feedrate(float(value / 100))
 
-def rapid_override(parent, value): # FIXME is this used
+def rapid_override(parent, value):
 	parent.command.rapidrate(float(value / 100))
 
-def max_velocity(parent,value): # FIXME is this used
-	# maxvel(float) set maximum velocity
+def max_velocity(parent,value):
 	parent.command.maxvel(float(value / 60))
 	if 'max_vel_lb' in parent.child_names:
 		parent.max_vel_lb.setText(f'{value} {parent.units}/min')
