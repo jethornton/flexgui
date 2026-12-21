@@ -1540,7 +1540,7 @@ def setup_status_labels(parent):
 		if gcode_file:
 			parent.file_lb.setText(os.path.basename(gcode_file))
 			if 'start_line_lb' in parent.child_names:
-				parent.start_line_lb.setText('0')
+				parent.start_line_lb.setText('1')
 		else:
 			parent.file_lb.setText('N/A')
 			if 'start_line_lb' in parent.child_names:

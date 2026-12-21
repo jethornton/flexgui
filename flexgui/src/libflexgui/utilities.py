@@ -313,7 +313,7 @@ def update_qcode_pte(parent): # updates cursor highlight
 def update_start_line(parent):
 		cursor = parent.gcode_pte.textCursor()
 		selected_block = cursor.blockNumber() # get current block number
-		parent.start_line_lb.setText(f'{selected_block}')
+		parent.start_line_lb.setText(f'{selected_block + 1}') # line numbers start at 1
 
 def nc_code_changed(parent):
 	parent.file_changed = True

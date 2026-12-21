@@ -49,7 +49,7 @@ def load_file(parent, nc_code_file=None):
 			getattr(parent, item).setEnabled(True)
 
 		if 'start_line_lb' in parent.child_names:
-			parent.start_line_lb.setText('0')
+			parent.start_line_lb.setText('1')
 
 		if not load_file_btn: # called by menu or file open button
 			# get recent files from settings
@@ -321,7 +321,7 @@ def action_run_from_line(parent): # actionRun_from_Line
 	if 'gcode_pte' in parent.child_names:
 		cursor = parent.gcode_pte.textCursor()
 		selected_block = cursor.blockNumber() # get current block number
-		action_run(parent, selected_block)
+		action_run(parent, selected_block + 1) # line numbers start at 1
 
 def action_step(parent): # actionStep
 	if parent.status.task_state == emc.STATE_ON:
