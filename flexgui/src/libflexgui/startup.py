@@ -1614,30 +1614,6 @@ def setup_line_edits(parent):
 			if target_btn is not None:
 				child.returnPressed.connect(target_btn.animateClick)
 
-
-'''
-def setup_line_edits(parent):
-	for child in parent.findChildren(QLineEdit):
-		if child.property('input') == 'number': # enable the number pad
-			parent.number_le.append(child.objectName())
-			child.installEventFilter(parent)
-		elif child.property('input') == 'nccode': # enable the nc code pad
-			parent.nccode_le.append(child.objectName())
-			child.installEventFilter(parent)
-		elif child.property('input') == 'keyboard': # enable the keyboard pad
-			parent.keyboard_le.append(child.objectName())
-			child.installEventFilter(parent)
-		elif b'enter_key' in child.dynamicPropertyNames(): # enable the enter key
-			print(f'Dynamic property "enter_key" is set to {child.property("enter_key")}')
-			# result Dynamic property "enter_key" is set to touchoff_pb_x
-			# how to connect the enter key to qpushbutton .click()
-
-		elif b'return' in child.dynamicPropertyNames():
-			print('Dynamic property "return" is set on this QLineEdit.')
-		elif b'return_button' in child.dynamicPropertyNames():
-			print('Dynamic property "return_button" is set on this QLineEdit.')
-'''
-
 def setup_spin_boxes(parent):
 	parent.touch_sb = []
 	for child in parent.findChildren(QAbstractSpinBox):
