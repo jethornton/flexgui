@@ -2482,6 +2482,19 @@ def setup_set_var(parent):
 		var_list = f.readlines()
 
 	parent.set_var = {}
+	# set_var changes wait in var_pending until utilities.sync_var_file writes them
+	parent.var_pending = {}
+	parent.var_sync_timer = QTimer(parent)
+	parent.var_sync_timer.setSingleShot(True)
+	parent.var_sync_timer.timeout.connect(partial(utilities.sync_var_file, parent))
+	parent.var_retry_timer = QTimer(parent) # writes them once the machine is ready
+	parent.var_retry_timer.timeout.connect(partial(utilities.var_retry, parent))
+	parent.var_retry_timer.start(250)
+	# a button that runs an MDI command or opens a file first writes the pending
+	# values, so the command uses what the spin boxes show
+	for child in parent.findChildren(QPushButton):
+		if child.property('function') in ('mdi', 'load_file'):
+			child.pressed.connect(partial(utilities.flush_var_file, parent))
 	for child in parent.findChildren(QDoubleSpinBox):
 		if child.property('function') == 'set_var':
 			obj_name = child.objectName()

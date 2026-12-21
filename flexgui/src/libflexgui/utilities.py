@@ -1,4 +1,4 @@
-import os, re
+import os, re, time
 #from string import digits
 from fractions import Fraction
 
@@ -381,21 +381,59 @@ def sync_toolbuttons(parent, view):
 			parent.flex_View_Z2.setStyleSheet(parent.selected_style)
 
 def var_value_changed(parent, value):
+	# keep the change until it is written: a change dropped here would leave the
+	# variable different from what the spin box shows
 	variable = parent.sender().property('variable')
-	QTimer.singleShot(750, lambda: sync_var_file(parent, f'#{variable}={value}'))
+	parent.var_pending[variable] = value
+	parent.var_sync_timer.start(750) # restarted by each change
 
-def sync_var_file(parent, command):
+def var_sync_ready(parent):
 	parent.status.poll()
-	if (parent.status.task_state == emc.STATE_ON
+	return (parent.status.task_state == emc.STATE_ON
 		and parent.status.task_mode == emc.MODE_MANUAL
 		and parent.status.motion_mode == emc.TRAJ_MODE_TELEOP
-		and parent.status.interp_state == emc.INTERP_IDLE):
-		if parent.status.task_mode != emc.MODE_MDI:
-			parent.command.mode(emc.MODE_MDI)
-			parent.command.wait_complete()
-		parent.command.mdi(command)
+		and parent.status.interp_state == emc.INTERP_IDLE)
+
+def sync_var_file(parent):
+	# write all pending set_var values with one MDI command, returns True if none are left
+	if not parent.var_pending:
+		return True
+	if not var_sync_ready(parent): # var_retry_timer tries again
+		return False
+	sent = dict(parent.var_pending)
+	words = [f'#{var}={value}' for var, value in sent.items()]
+	parent.command.mode(emc.MODE_MDI)
+	parent.command.wait_complete()
+	for i in range(0, len(words), 8): # keep each line well under 255 characters
+		parent.command.mdi(' '.join(words[i:i + 8]))
 		parent.command.wait_complete()
-		parent.command.task_plan_synch()
+	# let the interpreter finish before leaving MDI mode, then go back to manual mode
+	# so an MDI button pressed right after still finds the machine in manual mode
+	end = time.monotonic() + 3
+	while time.monotonic() < end:
+		parent.status.poll()
+		if (parent.status.interp_state == emc.INTERP_IDLE
+			and parent.status.echo_serial_number >= parent.command.serial):
+			break
+		time.sleep(0.01)
+	parent.command.mode(emc.MODE_MANUAL)
+	parent.command.wait_complete()
+	parent.command.task_plan_synch()
+	parent.status.poll() # run_mdi reads the mode from it
+	for var, value in sent.items():
+		if parent.var_pending.get(var) == value:
+			del parent.var_pending[var]
+	return not parent.var_pending
+
+def var_retry(parent):
+	if parent.var_pending and not parent.var_sync_timer.isActive():
+		sync_var_file(parent)
+
+def flush_var_file(parent):
+	# an MDI or file button writes the pending values before its own command:
+	# pressed is emitted before clicked
+	parent.var_sync_timer.stop()
+	sync_var_file(parent)
 
 def var_file_watch(parent):
 	parent.status.poll()
@@ -413,9 +451,14 @@ def var_file_watch(parent):
 					if line.startswith(value[0]):
 						getattr(parent, key).setText(f'{float(line.split()[1]):.{value[1]}f}')
 			for key, value in parent.set_var.items():
+				if value in parent.var_pending: # not written yet, keep what was typed
+					continue
 				for line in var_list:
 					if line.split()[0] == value:
-						getattr(parent, key).setValue(float(line.split()[1]))
+						box = getattr(parent, key)
+						box.blockSignals(True) # this is not a change to write back
+						box.setValue(float(line.split()[1]))
+						box.blockSignals(False)
 			parent.var_mod_time = var_current_time
 
 def io_watch(parent):
