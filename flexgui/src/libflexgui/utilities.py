@@ -660,8 +660,16 @@ def update_controls(parent):
 		 # if LED button update LED color
 		if 'estop_pb' in parent.child_names and hasattr(parent.estop_pb, 'state'):
 			parent.estop_pb.state = True
-		if 'power_pb' in parent.child_names and hasattr(parent.power_pb, 'state'):
-			parent.power_pb.state = False
+		if 'power_pb' in parent.child_names:
+			if parent.power_pb.isChecked():
+				parent.power_pb.blockSignals(True)
+				parent.power_pb.setChecked(False)
+				parent.power_pb.blockSignals(False)
+			if hasattr(parent.power_pb, 'state'): # if LED button update LED color
+				parent.power_pb.state = False
+
+		#if 'power_pb' in parent.child_names and hasattr(parent.power_pb, 'state'):
+		#	parent.power_pb.state = False
 
 		# update estop and power text
 		for key, value in parent.state_estop_reset_names.items():
