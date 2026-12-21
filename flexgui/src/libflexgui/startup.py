@@ -1590,7 +1590,7 @@ def setup_stacked_widgets(parent):
 		elif child.property('previous_page'):
 			child.clicked.connect(partial(utilities.previous_page, parent))
  # gnipsel
-def setup_line_edits(parent):
+def setup_line_edits(parent): # enter_key for popups are handled in dialogs.py
 	for child in parent.findChildren(QLineEdit):
 		if child.property('input') == 'number': # enable the number pad
 			parent.number_le.append(child.objectName())

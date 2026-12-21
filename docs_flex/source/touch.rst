@@ -111,6 +111,10 @@ A QLineEdit can have a popup entry for numbers, G codes, or a full keyboard.
 Add a Dynamic Property named `input` and set the value to one of these
 `number`, `nccode`, or `keyboard`.
 
+A QLineEdit can trigger a click event on a QPushButton by adding a Dynamic
+Property named `enter_key` and set the value to the object name of the
+QPushButton.
+
 File Navigator
 --------------
 

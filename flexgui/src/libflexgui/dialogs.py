@@ -39,12 +39,12 @@ def spinbox_numbers(parent, obj):
 				max_val = obj.maximum()
 				value = utilities.string_to_int(dialog.retval())
 				if value < min_val:
-					msg = (f'The value "{value}: is lower than the Spinbox minimum limit '
+					msg = (f'The value "{value}" is lower than the Spinbox minimum limit '
 					f'"{min_val}". Value will be set to "{min_val}"!')
 					status_warning(parent, msg)
 					value = min_val
 				if value > max_val:
-					msg = (f'The value "{value}: is higher than the Spinbox maximum limit '
+					msg = (f'The value "{value}" is higher than the Spinbox maximum limit '
 					f'"{max_val}". Value will be set to "{max_val}"!')
 					status_warning(parent, msg)
 					value = max_val
@@ -54,12 +54,12 @@ def spinbox_numbers(parent, obj):
 				max_val = obj.maximum()
 				value = utilities.string_to_float(dialog.retval())
 				if value < min_val:
-					msg = (f'The value "{value}: is lower than the Spinbox minimum limit '
+					msg = (f'The value "{value}" is lower than the Spinbox minimum limit '
 					f'"{min_val}". Value will be set to "{min_val}"!')
 					status_warning(parent, msg)
 					value = min_val
 				if value > max_val:
-					msg = (f'The value "{value}: is higher than the Spinbox maximum limit '
+					msg = (f'The value "{value}" is higher than the Spinbox maximum limit '
 					f'"{max_val}". Value will be set to "{max_val}"!')
 					status_warning(parent, msg)
 					value = max_val
@@ -74,6 +74,9 @@ def numbers(parent, obj): # obj is the qlineedit that is to receive the number
 	if obj.isEnabled():
 		dialog = numpad.number_pad(parent.lib_path)
 		dialog.numbers_le.setText(obj.text())
+		if b'enter_key' in obj.dynamicPropertyNames(): # enable the enter key
+			btn_name = obj.property('enter_key')
+			print(f'numbers btn_name {btn_name}')
 
 		with open(parent.popup_qss,'r') as fh:
 			dialog.setStyleSheet(fh.read())
@@ -87,6 +90,18 @@ def numbers(parent, obj): # obj is the qlineedit that is to receive the number
 
 		if result and utilities.is_number(dialog.retval()):
 			obj.setText(dialog.retval())
+
+			# if the enter key is configured in the QLineEdit
+			if b'enter_key' in obj.dynamicPropertyNames(): # enable the enter key
+				btn_name = obj.property('enter_key')
+				print(f'gcode btn_name {btn_name}')
+				if btn_name in parent.child_names:
+					if getattr(parent, btn_name).isEnabled(): # safeguard 
+						getattr(parent, btn_name).animateClick()
+					else:
+						print('error button not enabled')
+						msg = (f'The QPushButton "{btn_name}" is is not enabled.')
+						status_warning(parent, msg)
 
 		if dialog.exit_pos is not None: # save last position
 			parent.settings.setValue(f'POPUP/{obj.objectName()}_pos', dialog.exit_pos)
@@ -110,6 +125,18 @@ def gcode(parent, obj):
 		if result:
 			obj.setText(dialog.retval())
 
+			# if the enter key is configured in the QLineEdit
+			if b'enter_key' in obj.dynamicPropertyNames(): # enable the enter key
+				btn_name = obj.property('enter_key')
+				print(f'gcode btn_name {btn_name}')
+				if btn_name in parent.child_names:
+					if getattr(parent, btn_name).isEnabled(): # safeguard 
+						getattr(parent, btn_name).animateClick()
+					else:
+						print('error button not enabled')
+						msg = (f'The QPushButton "{btn_name}" is is not enabled.')
+						status_warning(parent, msg)
+
 		if dialog.exit_pos is not None: # save last position
 			parent.settings.setValue(f'POPUP/{obj.objectName()}_pos', dialog.exit_pos)
 		if dialog.exit_size is not None: # save last size
@@ -119,6 +146,9 @@ def keyboard(parent, obj):
 	if obj.isEnabled():
 		dialog = keyboard_pad.keyboard_pad(parent.lib_path)
 		dialog.keyboard_le.setText(obj.text())
+		if b'enter_key' in obj.dynamicPropertyNames(): # enable the enter key
+			btn_name = obj.property('enter_key')
+			print(f'keyboard btn_name {btn_name}')
 
 		with open(parent.popup_qss,'r') as fh:
 			dialog.setStyleSheet(fh.read())
@@ -132,6 +162,18 @@ def keyboard(parent, obj):
 		result = dialog.exec()
 		if result:
 			obj.setText(dialog.retval())
+
+			# if the enter key is configured in the QLineEdit
+			if b'enter_key' in obj.dynamicPropertyNames(): # enable the enter key
+				btn_name = obj.property('enter_key')
+				print(f'gcode btn_name {btn_name}')
+				if btn_name in parent.child_names:
+					if getattr(parent, btn_name).isEnabled(): # safeguard 
+						getattr(parent, btn_name).animateClick()
+					else:
+						print('error button not enabled')
+						msg = (f'The QPushButton "{btn_name}" is is not enabled.')
+						status_warning(parent, msg)
 
 		if dialog.exit_pos is not None: # save last position
 			parent.settings.setValue(f'POPUP/{obj.objectName()}_pos', dialog.exit_pos)
