@@ -1782,11 +1782,6 @@ def setup_jog(parent):
 			if 'min_jog_vel_lb' in parent.child_names:
 				parent.min_jog_vel_lb.setText(f'{int(float(parent.min_jog_vel) * 60)}')
 
-		if parent.default_jog_vel:
-			parent.jog_vel_sl.blockSignals(True)
-			parent.jog_vel_sl.setValue(int(float(parent.default_jog_vel) * 60))
-			parent.jog_vel_sl.blockSignals(False)
-
 		if parent.max_jog_vel:
 			parent.jog_vel_sl.setMaximum(int(float(parent.max_jog_vel) * 60))
 			if 'max_jog_vel_lb' in parent.child_names:
@@ -1807,6 +1802,12 @@ def setup_jog(parent):
 				'was not found. The jog slider maximum will be set to the lowest joint '
 				'maximum velocity')
 				dialogs.error_msg_ok(parent, title, msg)
+
+		# set the value after the range or it gets clamped to the old range
+		if parent.default_jog_vel:
+			parent.jog_vel_sl.blockSignals(True)
+			parent.jog_vel_sl.setValue(int(float(parent.default_jog_vel) * 60))
+			parent.jog_vel_sl.blockSignals(False)
 
 		if 'jog_vel_lb' in parent.child_names:
 			parent.jog_vel_sl.valueChanged.connect(partial(utilities.update_jog_lb, parent))
