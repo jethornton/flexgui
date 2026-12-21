@@ -199,12 +199,17 @@ def update(parent):
 
 	# **** MOTION LINE CHANGE ****
 	if parent.motion_line != parent.status.motion_line:
-		#print(parent.status.motion_line)
-		if 'gcode_pte' in parent.child_names: # update the cursor position
-			cursor = parent.gcode_pte.textCursor()
-			cursor = QTextCursor(parent.gcode_pte.document().findBlockByNumber(parent.motion_line))
-			cursor.movePosition(QTextCursor.MoveOperation.StartOfBlock, QTextCursor.MoveMode.MoveAnchor)
-			parent.gcode_pte.setTextCursor(cursor)
+		line = parent.status.motion_line
+		print(f'line {line} {type(line)}')
+		if line != 0: # only update if running
+			if 'gcode_pte' in parent.child_names: # update the cursor position
+				cursor = parent.gcode_pte.textCursor()
+				# line numbers in QTextCursor start at 0 EMC starts at 1
+				cursor = QTextCursor(parent.gcode_pte.document().findBlockByNumber(line -1))
+				cursor.movePosition(QTextCursor.MoveOperation.StartOfBlock, QTextCursor.MoveMode.MoveAnchor)
+				parent.gcode_pte.setTextCursor(cursor)
+			if 'start_line_lb' in parent.child_names:
+				parent.start_line_lb.setText(f'{line}')
 
 		parent.motion_line = parent.status.motion_line
 
