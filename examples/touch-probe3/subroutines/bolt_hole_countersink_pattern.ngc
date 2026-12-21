@@ -15,7 +15,7 @@ o<bolt_hole_countersink_pattern> sub
 	o101 while [#2058 GT 0] 			; hole count use 0 for now (may need to decrement a var)
 		G92 X0 Y0						; Shift the work offset
 		G0 G90 X0 Y0
-		o102 if[#2068 EQ 0]
+		o102 if[#2111 EQ 0]				; was 2068 changed due to conflict
 			o<hole_mill> call			; mill the hole
 		o102 else
 			o<rigid_tap> call			; tap the hole

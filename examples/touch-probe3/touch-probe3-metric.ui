@@ -3011,7 +3011,7 @@ SET</string>
        </rect>
       </property>
       <property name="currentIndex">
-       <number>4</number>
+       <number>0</number>
       </property>
       <widget class="QWidget" name="tab_2">
        <attribute name="title">
@@ -3720,7 +3720,7 @@ SET</string>
           <string>set_var</string>
          </property>
          <property name="variable" stdset="0">
-          <string>2068</string>
+          <string>2111</string>
          </property>
         </widget>
         <widget class="QLabel" name="label_72">
