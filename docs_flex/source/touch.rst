@@ -2,9 +2,65 @@
 Touch Screens
 =============
 
-Some entry widgets like MDI and Touch-Off have a touch-screen popup available
-to make it easier for those users to enter the data.
+Popup Keypads
+-------------
 
+A touch-screen popup can be added to any QLineEdit or QSpinBox or
+QDoubleSpinBox. Popup types are `number`, `gcode` and `keyboard`. In addition
+you can configure the popup to issue a click event on a QPushButton when you
+press `Save`.
+
+The Number Dialog
+
+.. image:: /images/touch-04.png
+   :align: center
+
+To add the Number Dialog add a String type Dynamic Property to the QLineEdit,
+QSpinBox or QDoubleSpinBox named `input` and set the value to `number`.
+
+The G codes Dialog
+
+.. image:: /images/touch-01.png
+   :align: center
+
+To add the G codes Dialog add a String type Dynamic Property to the QLineEdit,
+QSpinBox or QDoubleSpinBox named `input` and set the value to `gcode`.
+
+
+The arrow buttons change the letters section to different letters
+
+.. image:: /images/touch-02.png
+   :align: center
+
+The Keyboard Dialog
+
+.. image:: /images/touch-03.png
+   :align: center
+
+To add the Keyboard Dialog add a String type Dynamic Property to the QLineEdit,
+QSpinBox or QDoubleSpinBox named `input` and set the value to `keyboard`.
+
+To add the click event to the popup add a String type Dynamic Property to the
+QLineEdit, QSpinBox or QDoubleSpinBox named `enter_key` and set the value to
+object name of the QPushButton.
+
+If you drag a popup keypad to a different location, next time you use the keypad
+for that object the popup keypad will remember the last location and move to
+that location.
+
+If you use a custom stylesheet for the popup keypads the letters and numbers
+start with key so they can be targeted with the following QSS style for example
+to change the font size and weight. See :ref:`Touch Section<touch_ini>` of the
+ini settings document.
+
+.. code-block:: text
+
+	QPushButton[objectName*="key"] {
+		font-size: 24px;
+		font-weight: 700;
+	}
+
+See :doc:`property` for more information on adding a Dynamic Property
 
 Tool Bar
 --------
@@ -33,8 +89,8 @@ Now you just drag the action into the tool bar to create a new tool bar button
 Another option is to just use QPushButtons in a QFrame, as every menu action
 has a QPushButton as well that executes the same function.
 
-Popup Keypads
--------------
+Popup Location
+--------------
 
 If you drag a popup keypad to a different location, next time you use the keypad
 for that object the popup keypad will remember the last location and move to
@@ -51,69 +107,6 @@ ini settings document.
 		font-size: 24px;
 		font-weight: 700;
 	}
-
-MDI
----
-
-To enable the popup entry dialogs for the MDI entry, the QLineEdit object name
-must be `mdi_command_le` and the Dynamic Property `input` must be `nccode` for
-the NC codes popup or `keyboard` for a full keyboard popup.
-
-The G codes dialog will appear when you touch the MDI entry box
-
-.. image:: /images/touch-01.png
-   :align: center
-
-The arrow buttons change the letters section to different letters
-
-.. image:: /images/touch-02.png
-   :align: center
-
-The full keyboard
-
-.. image:: /images/touch-03.png
-   :align: center
-
-
-Touch Off
----------
-
-The Coordinate System Touch-Off offset is a QLineEdit named `touchoff_le`.
-To enable the number pad popup for the offset entry, add a Dynamic Property
-named `input` and set the value to `number`
-
-.. image:: /images/touch-04.png
-   :align: center
-
-Touch-Off:
-
-.. image:: /images/touch-05.png
-   :align: center
-
-Tool Touch-Off
---------------
-
-The Tool Touch-Off offset is a QLineEdit named `tool_touchoff_le`. To enable
-the number pad popup for the offset entry, add a Dynamic Property named
-`input` and set the value to `number`.
-
-Spin Boxes
-----------
-
-QDoubleSpinBox and QSpinBox can use the popup numbers keypad by adding a
-Dynamic Property named `input` and setting the value to `number`. If you enter
-a float value for a QSpinBox the value will get converted to an integer
-
-Line Edits
-----------
-
-A QLineEdit can have a popup entry for numbers, G codes, or a full keyboard.
-Add a Dynamic Property named `input` and set the value to one of these
-`number`, `nccode`, or `keyboard`.
-
-A QLineEdit can trigger a click event on a QPushButton by adding a Dynamic
-Property named `enter_key` and set the value to the object name of the
-QPushButton.
 
 File Navigator
 --------------
