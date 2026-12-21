@@ -132,7 +132,8 @@ Some are used in the UI file and some are workspace variables.
 #2109 probing X- bar first pass edge Result
 #2110 probing Y- bar first pass edge Result
 
-#2111	reserved
+#2111	holemill/tap select
+
 #2112	reserved
 #2113	reserved
 #2114	reserved
