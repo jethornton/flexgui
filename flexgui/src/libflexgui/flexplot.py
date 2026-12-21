@@ -15,6 +15,8 @@ from rs274 import interpret
 import linuxcnc
 import gcode
 
+from libflexgui import dialogs
+
 import re
 import tempfile
 import shutil
@@ -107,6 +109,7 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 
 	def __init__(self, parent=None):
 		super(emc_plot,self).__init__(parent)
+		self.main_window = parent # the layout reparents the plot, errors go to the window
 		self.plot_zoom = getattr(parent, 'plot_zoom', 0.75)
 		if GL3_RENDERER:
 			# a core profile context is required by the new shader-based
@@ -352,6 +355,20 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 			except UnboundLocalError:
 				pass
 		self._redraw()
+
+	# load() calls this when the program has an error: without it the call raised
+	# and the except in load() dropped the error, so the plot just stopped there
+	def report_gcode_error(self, result, seq, filename):
+		msg = (f'G-code error in {os.path.basename(filename)} near line {seq}: '
+			f'{gcode.strerror(result)}')
+		parent = self.main_window
+		if parent is None or not hasattr(parent, 'child_names'):
+			print(msg)
+			return
+		if 'errors_pte' in parent.child_names:
+			parent.errors_pte.appendPlainText('Error')
+			parent.errors_pte.appendPlainText(msg)
+		dialogs.status_warning(parent, msg, level='Error')
 
 	# monkey patched function from StatCanon class
 	def output_notify_message(self, message):
