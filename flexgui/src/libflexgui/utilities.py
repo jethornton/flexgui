@@ -382,7 +382,7 @@ def sync_toolbuttons(parent, view):
 
 def var_value_changed(parent, value):
 	variable = parent.sender().property('variable')
-	QTimer.singleShot(750, lambda: sync_var_file(parent, f'#{variable}={value}'))
+	QTimer.singleShot(500, lambda: sync_var_file(parent, f'#{variable}={value}'))
 
 def sync_var_file(parent, command):
 	parent.status.poll()
