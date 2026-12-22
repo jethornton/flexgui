@@ -947,6 +947,7 @@ def setup_buttons(parent): # connect buttons to functions
 		on_text = parent.estop_pb.property('on_text')
 		if on_text is not None:
 			parent.state_estop_reset_names['estop_pb'] = on_text
+			parent.state_on_names['estop_pb'] = on_text
 
 	if 'power_pb' in parent.child_names:
 		parent.power_pb.toggled.connect(partial(actions.action_power, parent))
