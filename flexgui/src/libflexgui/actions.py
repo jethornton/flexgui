@@ -146,6 +146,9 @@ def action_reload(parent): # actionReload
 		elif not parent.gcode_pte.document().isEmpty():
 			action_save_as(parent)
 
+	if 'start_line_lb' in parent.child_names:
+		parent.start_line_lb.setText('1')
+
 	if 'plot_widget' in parent.child_names:
 		if nc_code_file:
 			parent.plotter.clear_live_plotter()
