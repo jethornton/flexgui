@@ -310,6 +310,12 @@ def update_qcode_pte(parent): # updates cursor highlight
 	extraSelections.append(selection)
 	parent.gcode_pte.setExtraSelections(extraSelections)
 
+	# Get the line number from the cursor
+	line_number = selection.cursor.blockNumber() + 1
+	# Pass it to start_line_lb if it exists
+	if 'start_line_lb' in parent.child_names:
+		parent.start_line_lb.setText(str(line_number))
+
 def update_start_line(parent):
 		cursor = parent.gcode_pte.textCursor()
 		selected_block = cursor.blockNumber() # get current block number
