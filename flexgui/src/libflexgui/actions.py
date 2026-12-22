@@ -16,6 +16,7 @@ def load_file(parent, nc_code_file=None):
 		if parent.sender() is not None:
 			if parent.sender().property('function') == 'load_file':
 				nc_code_file = parent.sender().property('filename')
+				load_file_btn = True
 				if nc_code_file in ['', None]:
 					title = 'Configuration Error'
 					msg = ('The property "filename" was not found or it was blank.')
