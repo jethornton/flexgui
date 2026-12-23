@@ -91,6 +91,15 @@ INVALID_HAL_CHAR_RE = re.compile(r'[^a-zA-Z0-9\-_.]')
 
 TASK_MODES = {1: 'MANUAL', 2: 'AUTO', 3: 'MDI'}
 
+def show_missing_widget_error(parent, disabled_items, requirement):
+	title = 'Configuration Error'
+	items_str = ' and '.join(f'"{item}"' for item in disabled_items)
+	plural = len(disabled_items) > 1
+
+	msg = (f'The {items_str} {"require" if plural else "requires"} {requirement}.')
+	info = f'{"These" if plural else "This"} {"items" if plural else "item"} will be disabled!'
+	dialogs.error_msg_ok(parent, title, msg, info)
+
 def set_screen(parent):
 	position = parent.settings.value('gui/window_position', type=QPoint)
 	size = parent.settings.value('gui/window_size', type=QSize)
@@ -786,43 +795,19 @@ def setup_actions(parent): # setup menu actions
 			getattr(parent, f'{key}').triggered.connect(partial(getattr(actions, f'{value}'), parent))
 
 	save_actions = {'actionSave': 'action_save', 'actionSave_As': 'action_save_as'}
-	disabled_items = []
-	for key, value in save_actions.items():
-		if key in parent.child_names:
-			action = getattr(parent, key)
-			if 'gcode_pte' in parent.child_names:
-				action.triggered.connect(partial(getattr(actions, value), parent))
-				parent.file_save_controls.append(key)
-			else:
-				disabled_items.append(action.text()) # gnipsel
-				action.setEnabled(False)
-				action.setText('Error')
-
-	if disabled_items:
-		title = 'Configuration Error'
-		items_str = ' and '.join(f'"{item}"' for item in disabled_items)
-		plural = len(disabled_items) > 1
-		
-		msg = (
-			f'The {items_str} menu {"items require" if plural else "item requires"} '
-			'the "gcode_pte" QPlainTextEdit.'
-		)
-		info = f'{"These Menu Items" if plural else "This Menu Item"} will be disabled!'
-		dialogs.error_msg_ok(parent, title, msg, info)
-
-	'''
-	for key, value in save_actions.items(): # FIXME make only one popup if both are found
-		if key in parent.child_names:
-			if 'gcode_pte' in parent.child_names:
+	if 'gcode_pte' in parent.child_names:
+		for key, value in save_actions.items():
+			if key in parent.child_names:
 				getattr(parent, key).triggered.connect(partial(getattr(actions, value), parent))
-			else:
-				getattr(parent, key).setEnabled(False)
-				title = 'Configuration Error'
-				msg = (f'The {getattr(parent, key).text()} requires the "gcode_pte" '
-				'Plain Text Edit.')
-				info = f'The {getattr(parent, key).text()} Menu Item will be disabled!'
-				dialogs.error_msg_ok(parent, title, msg, info)
-	'''
+	else:
+		disabled_items = []
+		for key in save_actions:
+			if key in parent.child_names:
+				action = getattr(parent, key)
+				action.setEnabled(False)
+				disabled_items.append(action.text())
+		show_missing_widget_error(parent, disabled_items, 'the "gcode_pte" QPlainTextEdit')
+
 	# special check for MDI
 	if 'mdi_history_lw' in parent.child_names:
 		if 'actionClear_MDI_History' in parent.child_names:
@@ -905,18 +890,27 @@ def setup_enables(parent):
 		if item in parent.child_names:
 			parent.tool_table_controls.append(item)
 
-	# classic ladder
-	for item in ['edit_ladder_pb', 'actionLadder_Editor']:
-		if item in parent.child_names:
-			if hal.component_exists("classicladder_rt"):
-				parent.ladder_editor_control.append(item)
-			else:
-				title = 'Configuration Error'
-				msg = (f'The Classic Ladder control "{item}" was found but Classic '
-				'Ladder is not loaded.')
-				info = f'The "{item}" will be disabled!'
-				dialogs.error_msg_ok(parent, title, msg, info)
-				getattr(parent, item).setEnabled(False)
+	#### Classic Ladder ####
+	ladder_editor = {
+		'edit_ladder_pb': 'action_ladder_editor',
+		'actionLadder_Editor': 'action_ladder_editor'
+	}
+
+	if hal.component_exists('classicladder_rt'):
+		for key, value in ladder_editor.items():
+			if key in parent.child_names:
+				getattr(parent, key).clicked.connect(partial(getattr(actions, value), parent))
+				parent.ladder_editor_control.append(key)
+	else:
+		disabled_items = []
+		for key in ladder_editor:
+			if key in parent.child_names:
+				control = getattr(parent, key)
+				control.setEnabled(False)
+				disabled_items.append(control.text() or key)
+
+		show_missing_widget_error(parent, disabled_items,
+			'the "classicladder_rt" HAL component to be loaded')
 
 	# home controls
 	for item in ['home_all_pb', 'actionHoming', 'actionHome_All']:
@@ -1608,7 +1602,7 @@ def setup_stacked_widgets(parent):
 			child.clicked.connect(partial(utilities.next_page, parent))
 		elif child.property('previous_page'):
 			child.clicked.connect(partial(utilities.previous_page, parent))
- # gnipsel
+
 def setup_line_edits(parent): # enter_key for popups are handled in dialogs.py
 	for child in parent.findChildren(QLineEdit):
 		if child.property('input') == 'number': # enable the number pad
