@@ -126,8 +126,21 @@ class KeyboardJog(QObject):
 			self._handle_mouse_release(source)
 		elif event_type == QEvent.Type.MouseButtonPress:
 			self._handle_mouse_press(source)
+		elif event_type == QEvent.Type.WindowBlocked and source is self.window:
+			self._release_jog_buttons()
 
 		return super().eventFilter(source, event)
+
+	def _release_jog_buttons(self):
+		# a modal dialog gets the mouse release of a held jog button, so the
+		# button would never send the jog stop: release it now
+		names = getattr(self.window, 'jog_buttons', []) + ['jog_selected_plus', 'jog_selected_minus']
+		for name in names:
+			if name in self.window.child_names:
+				button = getattr(self.window, name)
+				if button.isDown():
+					button.setDown(False)
+					button.released.emit() # the button's own jog stop
 
 	def _app_state_changed(self, state):
 		# another application has the keyboard now and will get the key release
