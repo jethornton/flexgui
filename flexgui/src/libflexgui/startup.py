@@ -798,14 +798,6 @@ def setup_actions(parent): # setup menu actions
 				action.setEnabled(False)
 				action.setText('Error')
 
-	'''
-	# file save controls FIXME add file_save_controls to pb
-	if 'gcode_pte' in parent.child_names:
-		for item in ['save_pb', 'actionSave', 'save_as_pb', 'actionSave_As']:
-			if item in parent.child_names:
-	'''
-
-
 	if disabled_items:
 		title = 'Configuration Error'
 		items_str = ' and '.join(f'"{item}"' for item in disabled_items)
@@ -1042,6 +1034,7 @@ def setup_buttons(parent): # connect buttons to functions
 		if key in parent.child_names:
 			if 'gcode_pte' in parent.child_names:
 				getattr(parent, key).clicked.connect(partial(getattr(actions, value), parent))
+				parent.file_save_controls.append(key)
 			else:
 				getattr(parent, key).setEnabled(False)
 				title = 'Configuration Error'
