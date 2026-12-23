@@ -871,6 +871,12 @@
        <layout class="QGridLayout" name="gridLayout_5">
         <item row="6" column="2">
          <widget class="QPushButton" name="home_pb_1">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
           <property name="text">
            <string>Home J1</string>
           </property>
@@ -878,6 +884,12 @@
         </item>
         <item row="6" column="1">
          <widget class="QPushButton" name="home_pb_0">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
           <property name="text">
            <string>Home J0</string>
           </property>
@@ -885,6 +897,12 @@
         </item>
         <item row="6" column="0">
          <widget class="QPushButton" name="home_all_pb">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
           <property name="text">
            <string>Home All</string>
           </property>
@@ -895,6 +913,12 @@
         </item>
         <item row="6" column="3">
          <widget class="QPushButton" name="home_pb_2">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
           <property name="text">
            <string>Home J2</string>
           </property>
@@ -902,6 +926,12 @@
         </item>
         <item row="7" column="3">
          <widget class="QPushButton" name="unhome_pb_2">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
           <property name="text">
            <string>UnHome J2</string>
           </property>
@@ -909,6 +939,12 @@
         </item>
         <item row="7" column="0">
          <widget class="QPushButton" name="unhome_all_pb">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
           <property name="text">
            <string>UnHome All</string>
           </property>
@@ -929,6 +965,12 @@
         </item>
         <item row="7" column="2">
          <widget class="QPushButton" name="unhome_pb_1">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
           <property name="text">
            <string>UnHome J1</string>
           </property>
@@ -952,6 +994,12 @@
         </item>
         <item row="7" column="1">
          <widget class="QPushButton" name="unhome_pb_0">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
           <property name="text">
            <string>UnHome J0</string>
           </property>
@@ -985,6 +1033,19 @@
            <string>G0 X0 Y0 Z0</string>
           </property>
          </widget>
+        </item>
+        <item row="1" column="2">
+         <spacer name="verticalSpacer">
+          <property name="orientation">
+           <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>20</width>
+            <height>40</height>
+           </size>
+          </property>
+         </spacer>
         </item>
        </layout>
       </widget>
