@@ -92,11 +92,13 @@ INVALID_HAL_CHAR_RE = re.compile(r'[^a-zA-Z0-9\-_.]')
 TASK_MODES = {1: 'MANUAL', 2: 'AUTO', 3: 'MDI'}
 
 def show_missing_widget_error(parent, disabled_items, requirement):
+	if not disabled_items:
+		return
 	title = 'Configuration Error'
-	items_str = ' and '.join(f'"{item}"' for item in disabled_items)
+	items_str = ', '.join(f'"{item}"' for item in disabled_items)
 	plural = len(disabled_items) > 1
 
-	msg = (f'The {items_str} {"require" if plural else "requires"} {requirement}.')
+	msg = (f'The {items_str} {"require" if plural else "requires"} the {requirement}.')
 	info = f'{"These" if plural else "This"} {"items" if plural else "item"} will be disabled!'
 	dialogs.error_msg_ok(parent, title, msg, info)
 
@@ -804,7 +806,8 @@ def setup_actions(parent): # setup menu actions
 				action = getattr(parent, key)
 				action.setEnabled(False)
 				disabled_items.append(action.text())
-		show_missing_widget_error(parent, disabled_items, 'the "gcode_pte" QPlainTextEdit')
+				action.setText('Error!')
+		show_missing_widget_error(parent, disabled_items, '"gcode_pte" QPlainTextEdit')
 
 	# special check for MDI
 	if 'mdi_history_lw' in parent.child_names:
@@ -897,18 +900,22 @@ def setup_enables(parent):
 	if hal.component_exists('classicladder_rt'):
 		for key, value in ladder_editor.items():
 			if key in parent.child_names:
-				getattr(parent, key).clicked.connect(partial(getattr(actions, value), parent))
+				widget = getattr(parent, key)
+				if isinstance(widget, QPushButton):
+					widget.clicked.connect(partial(getattr(actions, value), parent))
+				elif isinstance(widget, QAction):
+					widget.triggered.connect(partial(getattr(actions, value), parent))
 				parent.ladder_editor_control.append(key)
 	else:
 		disabled_items = []
 		for key in ladder_editor:
 			if key in parent.child_names:
-				control = getattr(parent, key)
+				control = getattr(parent, key) # FIXME use the same work for the widget control or item
 				control.setEnabled(False)
 				disabled_items.append(control.text() or key)
-
+				control.setText('Error!')
 		show_missing_widget_error(parent, disabled_items,
-			'the "classicladder_rt" HAL component to be loaded')
+			'"classicladder_rt" HAL component to be loaded')
 
 	# home controls
 	for item in ['home_all_pb', 'actionHoming', 'actionHome_All']:
@@ -3172,6 +3179,94 @@ def setup_toolbar(parent):
 		parent.flex_E_Stop.setStyleSheet(parent.selected_style)
 
 def setup_plotter(parent):
+	#key object name, value[0] function, value[1] plot function
+	plot_actions = {
+	'actionDRO': ['action_toggle_dro', 'enable_dro'],
+	'actionLimits': ['action_toggle_limits', 'show_limits'],
+	'actionExtents_Option': ['action_toggle_extents_option', 'show_extents_option'],
+	'actionLive_Plot': ['action_toggle_live_plot', 'show_live_plot'],
+	'actionVelocity': ['action_toggle_velocity', 'show_velocity'],
+	'actionMetric_Units': ['action_toggle_metric_units', 'metric_units'],
+	'actionProgram': ['action_toggle_program', 'show_program'],
+	'actionRapids': ['action_toggle_rapids', 'show_rapids'],
+	'actionTool': ['action_toggle_tool', 'show_tool'],
+	'actionLathe_Radius': ['action_toggle_lathe_radius', 'show_lathe_radius'],
+	'actionDTG': ['action_toggle_dtg', 'show_dtg'],
+	'actionOffsets': ['action_toggle_offsets', 'show_offsets'],
+	'actionOverlay': ['action_toggle_overlay', 'show_overlay']
+	}
+
+	view_checkboxes = {
+		'view_dro_cb': ['action_toggle_dro', 'enable_dro'],
+		'view_limits_cb': ['action_toggle_limits', 'show_limits'],
+		'view_extents_option_cb': ['action_toggle_extents_option', 'show_extents_option'],
+		'view_live_plot_cb': ['action_toggle_live_plot', 'show_live_plot'],
+		'view_velocity_cb': ['action_toggle_velocity', 'show_velocity'],
+		'view_metric_units_cb': ['action_toggle_metric_units', 'metric_units'],
+		'view_program_cb': ['action_toggle_program', 'show_program'],
+		'view_rapids_cb': ['action_toggle_rapids', 'show_rapids'],
+		'view_tool_cb': ['action_toggle_tool', 'show_tool'],
+		'view_lathe_radius_cb': ['action_toggle_lathe_radius', 'show_lathe_radius'],
+		'view_dtg_cb': ['action_toggle_dtg', 'show_dtg'],
+		'view_offsets_cb': ['action_toggle_offsets', 'show_offsets'],
+		'view_overlay_cb': ['action_toggle_overlay', 'show_overlay']
+	}
+
+	view_pushbuttons = {
+		'view_dro_pb': ['action_toggle_dro', 'enable_dro'],
+		'view_limits_pb': ['action_toggle_limits', 'show_limits'],
+		'view_extents_option_pb': ['action_toggle_extents_option', 'show_extents_option'],
+		'view_live_plot_pb': ['action_toggle_live_plot', 'show_live_plot'],
+		'view_velocity_pb': ['action_toggle_velocity', 'show_velocity'],
+		'view_metric_units_pb': ['action_toggle_metric_units', 'metric_units'],
+		'view_program_pb': ['action_toggle_program', 'show_program'],
+		'view_rapids_pb': ['action_toggle_rapids', 'show_rapids'],
+		'view_tool_pb': ['action_toggle_tool', 'show_tool'],
+		'view_lathe_radius_pb': ['action_toggle_lathe_radius', 'show_lathe_radius'],
+		'view_dtg_pb': ['action_toggle_dtg', 'show_dtg'],
+		'view_offsets_pb': ['action_toggle_offsets', 'show_offsets'],
+		'view_overlay_pb': ['action_toggle_overlay', 'show_overlay']
+	}
+
+	view_adjust_controls = {
+		'view_rotate_up_pb': ('rotateView', 0, -5),
+		'view_rotate_down_pb': ('rotateView', 0, 5),
+		'view_rotate_left_pb': ('rotateView', 5, 0),
+		'view_rotate_right_pb': ('rotateView', -5, 0),
+		'view_pan_up_pb': ('panView', 0, -5),
+		'view_pan_down_pb': ('panView', 0, 5),
+		'view_pan_left_pb': ('panView', -5, 0),
+		'view_pan_right_pb': ('panView', 5, 0),
+		'view_zoom_in_pb': ('zoomin',),
+		'view_zoom_out_pb': ('zoomout',),
+		'view_clear_pb': ('clear_live_plotter',)
+	}
+
+	view_preset_controls = {
+		'view_p_pb': 'p',
+		'view_x_pb': 'x',
+		'view_y_pb': 'y',
+		'view_y2_pb': 'y2',
+		'view_z_pb': 'z',
+		'view_z2_pb': 'z2'
+	}
+
+	action_view_controls = {
+		'actionView_Zoom_In': 'zoomin',
+		'actionView_Zoom_Out': 'zoomout',
+		'actionView_Clear': 'clear_live_plotter'
+	}
+
+	# toolbar view actions
+	view_actions = {
+	'actionView_P': 'p',
+	'actionView_X': 'x',
+	'actionView_Y': 'y',
+	'actionView_Y2': 'y2',
+	'actionView_Z': 'z',
+	'actionView_Z2': 'z2',
+	}
+
 	if 'plot_widget' in parent.child_names:
 		# add the plotter to the container
 		from libflexgui import flexplot
@@ -3202,23 +3297,6 @@ def setup_plotter(parent):
 			case 'z2' if 'flex_View_Z2' in parent.child_names:
 				parent.flex_View_Z2.setStyleSheet(parent.selected_style)
 
-		#key object name, value[0] function, value[1] plot function
-		plot_actions = {
-		'actionDRO': ['action_toggle_dro', 'enable_dro'],
-		'actionLimits': ['action_toggle_limits', 'show_limits'],
-		'actionExtents_Option': ['action_toggle_extents_option', 'show_extents_option'],
-		'actionLive_Plot': ['action_toggle_live_plot', 'show_live_plot'],
-		'actionVelocity': ['action_toggle_velocity', 'show_velocity'],
-		'actionMetric_Units': ['action_toggle_metric_units', 'metric_units'],
-		'actionProgram': ['action_toggle_program', 'show_program'],
-		'actionRapids': ['action_toggle_rapids', 'show_rapids'],
-		'actionTool': ['action_toggle_tool', 'show_tool'],
-		'actionLathe_Radius': ['action_toggle_lathe_radius', 'show_lathe_radius'],
-		'actionDTG': ['action_toggle_dtg', 'show_dtg'],
-		'actionOffsets': ['action_toggle_offsets', 'show_offsets'],
-		'actionOverlay': ['action_toggle_overlay', 'show_overlay']
-		}
-
 		for key, value in plot_actions.items():
 			if key in parent.child_names:
 				getattr(parent, f'{key}').triggered.connect(partial(getattr(actions, f'{value[0]}'), parent))
@@ -3233,22 +3311,6 @@ def setup_plotter(parent):
 				getattr(parent, key).setChecked(state)
 				setattr(parent.plotter, value[1], state)
 
-		view_checkboxes = {
-			'view_dro_cb': ['action_toggle_dro', 'enable_dro'],
-			'view_limits_cb': ['action_toggle_limits', 'show_limits'],
-			'view_extents_option_cb': ['action_toggle_extents_option', 'show_extents_option'],
-			'view_live_plot_cb': ['action_toggle_live_plot', 'show_live_plot'],
-			'view_velocity_cb': ['action_toggle_velocity', 'show_velocity'],
-			'view_metric_units_cb': ['action_toggle_metric_units', 'metric_units'],
-			'view_program_cb': ['action_toggle_program', 'show_program'],
-			'view_rapids_cb': ['action_toggle_rapids', 'show_rapids'],
-			'view_tool_cb': ['action_toggle_tool', 'show_tool'],
-			'view_lathe_radius_cb': ['action_toggle_lathe_radius', 'show_lathe_radius'],
-			'view_dtg_cb': ['action_toggle_dtg', 'show_dtg'],
-			'view_offsets_cb': ['action_toggle_offsets', 'show_offsets'],
-			'view_overlay_cb': ['action_toggle_overlay', 'show_overlay']
-		}
-
 		# if a checkbox is found connect it to the function
 		for key, value in view_checkboxes.items():
 			if key in parent.child_names:
@@ -3262,22 +3324,6 @@ def setup_plotter(parent):
 					parent.settings.endGroup()
 				getattr(parent, key).setChecked(state)
 				setattr(parent.plotter, value[1], state)
-
-		view_pushbuttons = {
-			'view_dro_pb': ['action_toggle_dro', 'enable_dro'],
-			'view_limits_pb': ['action_toggle_limits', 'show_limits'],
-			'view_extents_option_pb': ['action_toggle_extents_option', 'show_extents_option'],
-			'view_live_plot_pb': ['action_toggle_live_plot', 'show_live_plot'],
-			'view_velocity_pb': ['action_toggle_velocity', 'show_velocity'],
-			'view_metric_units_pb': ['action_toggle_metric_units', 'metric_units'],
-			'view_program_pb': ['action_toggle_program', 'show_program'],
-			'view_rapids_pb': ['action_toggle_rapids', 'show_rapids'],
-			'view_tool_pb': ['action_toggle_tool', 'show_tool'],
-			'view_lathe_radius_pb': ['action_toggle_lathe_radius', 'show_lathe_radius'],
-			'view_dtg_pb': ['action_toggle_dtg', 'show_dtg'],
-			'view_offsets_pb': ['action_toggle_offsets', 'show_offsets'],
-			'view_overlay_pb': ['action_toggle_overlay', 'show_overlay']
-		}
 
 		# if a pushbutton is found connect it to the function
 		for key, value in view_pushbuttons.items():
@@ -3323,21 +3369,7 @@ def setup_plotter(parent):
 
 		parent.plotter.update()
 
-		view_controls = {
-			'view_rotate_up_pb': ('rotateView', 0, -5),
-			'view_rotate_down_pb': ('rotateView', 0, 5),
-			'view_rotate_left_pb': ('rotateView', 5, 0),
-			'view_rotate_right_pb': ('rotateView', -5, 0),
-			'view_pan_up_pb': ('panView', 0, -5),
-			'view_pan_down_pb': ('panView', 0, 5),
-			'view_pan_left_pb': ('panView', -5, 0),
-			'view_pan_right_pb': ('panView', 5, 0),
-			'view_zoom_in_pb': ('zoomin',),
-			'view_zoom_out_pb': ('zoomout',),
-			'view_clear_pb': ('clear_live_plotter',)
-		}
-
-		for key, value in view_controls.items():
+		for key, value in view_adjust_controls.items():
 			if key in parent.child_names:
 				button = getattr(parent, key)
 				if len(value) == 3:
@@ -3351,17 +3383,8 @@ def setup_plotter(parent):
 						getattr(parent.plotter, m)()
 					))
 
-		views = {
-			'view_p_pb': 'p',
-			'view_x_pb': 'x',
-			'view_y_pb': 'y',
-			'view_y2_pb': 'y2',
-			'view_z_pb': 'z',
-			'view_z2_pb': 'z2'
-		}
-
 		# this connects the view buttons to the plotter
-		for key, value in views.items():
+		for key, value in view_preset_controls.items():
 			if key in parent.child_names:
 				button = getattr(parent, key)
 				button.clicked.connect(lambda _, v=value: (
@@ -3370,27 +3393,11 @@ def setup_plotter(parent):
 					parent.plotter.set_current_view()
 				))
 
-		action_view_controls = {
-			'actionView_Zoom_In': 'zoomin',
-			'actionView_Zoom_Out': 'zoomout',
-			'actionView_Clear': 'clear_live_plotter'
-		}
-
 		for key, value in action_view_controls.items():
 			if key in parent.child_names:
 				action = getattr(parent, key)
 				action.triggered.connect(lambda _, m=value: (
 					getattr(parent.plotter, m)()))
-
-		# toolbar view actions
-		view_actions = {
-		'actionView_P': 'p',
-		'actionView_X': 'x',
-		'actionView_Y': 'y',
-		'actionView_Y2': 'y2',
-		'actionView_Z': 'z',
-		'actionView_Z2': 'z2',
-		}
 
 		for key, value in view_actions.items():
 			if key in parent.child_names:
@@ -3488,6 +3495,76 @@ def setup_plotter(parent):
 
 	else: # no plot widget
 		parent.plotter = False
+		# check for menu and controls for plotter
+		disabled_items = []
+		for key in plot_actions:
+			if key in parent.child_names:
+				widget = getattr(parent, key)
+				widget.setEnabled(False)
+				disabled_items.append(widget.text())
+				widget.setText('Error!')
+		for item in ['actionClear_Live_Plot', 'actionGrids']:
+			if item in parent.child_names:
+				widget = getattr(parent, item)
+				widget.setEnabled(False)
+				disabled_items.append(widget.text())
+				widget.setText('Error!')
+		show_missing_widget_error(parent, disabled_items, '"plot_widget"')
+
+		disabled_items = []
+		for key in view_checkboxes:
+			if key in parent.child_names:
+				widget = getattr(parent, key)
+				widget.setEnabled(False)
+				disabled_items.append(widget.text())
+				widget.setText('Error!')
+		show_missing_widget_error(parent, disabled_items, '"plot_widget"')
+
+		disabled_items = []
+		for key in view_pushbuttons:
+			if key in parent.child_names:
+				widget = getattr(parent, key)
+				widget.setEnabled(False)
+				disabled_items.append(widget.text())
+				widget.setText('Error!')
+		show_missing_widget_error(parent, disabled_items, '"plot_widget"')
+
+		disabled_items = []
+		for key in view_adjust_controls:
+			if key in parent.child_names:
+				widget = getattr(parent, key)
+				widget.setEnabled(False)
+				disabled_items.append(widget.text())
+				widget.setText('Error!')
+		show_missing_widget_error(parent, disabled_items, '"plot_widget"')
+
+		disabled_items = []
+		for key in view_preset_controls:
+			if key in parent.child_names:
+				widget = getattr(parent, key)
+				widget.setEnabled(False)
+				disabled_items.append(widget.text())
+				widget.setText('Error!')
+		show_missing_widget_error(parent, disabled_items, '"plot_widget"')
+
+		disabled_items = []
+		for key in action_view_controls:
+			if key in parent.child_names:
+				widget = getattr(parent, key)
+				widget.setEnabled(False)
+				disabled_items.append(widget.text())
+				widget.setText('Error!')
+		show_missing_widget_error(parent, disabled_items, '"plot_widget"')
+
+		disabled_items = []
+		for key in view_actions:
+			if key in parent.child_names:
+				widget = getattr(parent, key)
+				widget.setEnabled(False)
+				disabled_items.append(widget.text())
+				widget.setText('Error!')
+		show_missing_widget_error(parent, disabled_items, '"plot_widget"')
+
 
 def setup_fsc(parent): # mill feed and speed calculator
 	if 'fsc_container' in parent.child_names:
