@@ -53,8 +53,7 @@ Keyboard jogging uses the following keys to jog the X, Y, Z, A, B and C axes.
 
 Keyboard jogging can jog more than one axis at the same time.
 
-There are two ways to enable keyboard jogging, the recommended way is to add the
-following to the ini file.
+To enable keyboard jogging add the following to the ini file.
 
 .. code-block:: text
 
@@ -64,18 +63,6 @@ following to the ini file.
 When keyboard jogging is enabled in this manner the Ctrl key must be pressed
 before pressing one of the jog keys. If you release the Ctrl key all axes will
 stop jogging.
-
-The second way to enable keyboard jogging is to add a QCheckBox to turn keyboard
-jog on and off. Currently the jog keys work all the time when the QCheckBox is
-checked.
-
-.. csv-table:: **Keyboard Jogging**
-   :width: 100%
-   :align: left
-   :widths: 33 33 33
-
-	**Function**, **Widget**, **Name**
-	Jog Enable, QCheckBox, keyboard_jog_cb
 
 Turbo Jog
 ~~~~~~~~~

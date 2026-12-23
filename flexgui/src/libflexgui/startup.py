@@ -965,7 +965,7 @@ def setup_buttons(parent): # connect buttons to functions
 		if on_text is not None:
 			parent.state_estop_reset_names['estop_pb'] = on_text
 
-	if 'power_pb' in parent.child_names:
+	if 'power_pb' in parent.child_names: # FIXME move enable to here
 		parent.power_pb.toggled.connect(partial(actions.action_power, parent))
 		parent.power_pb.setCheckable(True)
 
@@ -1708,7 +1708,20 @@ def setup_jog(parent):
 	# keyboard jog
 	parent.kb_jog_cb_enabled = False
 	parent.kb_jog_ctrl_enabled = False
+	if 'keyboard_jog_cb' in parent.child_names:
+		title = 'Configuration Error'
+		msg = ('The keyboard jog checkbox is no longer used for jogging due to '
+		'possible unwanted jog when power is on and user forgets that it is '
+		'checked. This is a major safety issue')
+		info = 'The keyboard_jog_cb will be disabled'
+		dialogs.error_msg_ok(parent, title, msg, info)
+		parent.keyboard_jog_cb.setEnabled(False)
+		parent.keyboard_jog_cb.setText('Error!')
 
+	if parent.ctrl_kb_jogging:
+		parent.kb_jog_ctrl_enabled = True
+
+	''' keyboard_jog_cb is no longer used due to safety reasons
 	if 'keyboard_jog_cb' in parent.child_names and not parent.ctrl_kb_jogging:
 		parent.keyboard_jog_cb.toggled.connect(partial(utilities.jog_toggled, parent))
 		if parent.keyboard_jog_cb.isChecked():
@@ -1734,8 +1747,9 @@ def setup_jog(parent):
 		info = 'Keyboard jog is disabled!'
 		dialogs.error_msg_ok(parent, title, msg, info)
 		parent.kb_jog_focus = False
+	'''
 
-	if parent.kb_jog_focus and parent.ctrl_kb_jogging:
+	if parent.kb_jog_focus and parent.ctrl_kb_jogging: # FIXME remove jog focus too many issues
 		title = 'Configuration Error'
 		msg = ('Auto keyboard jog focus handling and control-based keyboard '
 		'jogging are both enabled. Both auto focus handling and control-based '
