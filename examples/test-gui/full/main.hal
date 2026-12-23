@@ -91,7 +91,7 @@ net cenable joint.5.amp-enable-out => stepgen.5.enable
 # U axis joint 6
 setp stepgen.6.position-scale [JOINT_6]SCALE
 setp stepgen.6.steplen 1
-setp stepgen.6.stepspace 6
+setp stepgen.6.stepspace 0
 setp stepgen.6.dirhold 35000
 setp stepgen.6.dirsetup 35000
 setp stepgen.6.maxaccel [JOINT_6]STEPGEN_MAXACCEL
@@ -132,10 +132,10 @@ net estop-out <= iocontrol.0.user-enable-out
 net estop-out => iocontrol.0.emc-enable-in
 
 # Load the realtime component
-#loadrt classicladder_rt
-#addf classicladder.0.refresh servo-thread
+loadrt classicladder_rt
+addf classicladder.0.refresh servo-thread
 
 # Load the userspace component (GUI editor + ladder logic)
-#loadusr -w classicladder --nogui ladder.clp
+loadusr -w classicladder --nogui ladder.clp
 
 

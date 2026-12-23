@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>800</width>
-    <height>600</height>
+    <width>1015</width>
+    <height>583</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -21,7 +21,7 @@
        <enum>QTabWidget::South</enum>
       </property>
       <property name="currentIndex">
-       <number>0</number>
+       <number>1</number>
       </property>
       <widget class="QWidget" name="tab_4">
        <attribute name="title">
@@ -55,8 +55,59 @@
         <string>Plot</string>
        </attribute>
        <layout class="QGridLayout" name="gridLayout">
-        <item row="0" column="0">
-         <widget class="QFrame" name="frame">
+        <item row="1" column="3">
+         <widget class="QGroupBox" name="groupBox_2">
+          <property name="title">
+           <string>Display Views</string>
+          </property>
+          <layout class="QVBoxLayout" name="verticalLayout_3">
+           <item>
+            <widget class="QPushButton" name="view_p_pb">
+             <property name="text">
+              <string>View P</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="view_x_pb">
+             <property name="text">
+              <string>View X</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="view_y_pb">
+             <property name="text">
+              <string>View Y</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="view_y2_pb">
+             <property name="text">
+              <string>View Y2</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="view_z_pb">
+             <property name="text">
+              <string>View Z</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="view_z2_pb">
+             <property name="text">
+              <string>View Z2</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item row="1" column="0">
+         <widget class="QFrame" name="plot_widget">
           <property name="frameShape">
            <enum>QFrame::StyledPanel</enum>
           </property>
@@ -65,28 +116,23 @@
           </property>
          </widget>
         </item>
-        <item row="0" column="1">
-         <widget class="QGroupBox" name="groupBox_4">
-          <property name="title">
-           <string>GroupBox</string>
-          </property>
-         </widget>
-        </item>
-        <item row="0" column="2">
-         <widget class="QGroupBox" name="groupBox_3">
-          <property name="title">
-           <string>GroupBox</string>
-          </property>
-         </widget>
-        </item>
         <item row="0" column="3">
-         <widget class="QGroupBox" name="groupBox_2">
+         <widget class="QGroupBox" name="groupBox_5">
           <property name="title">
            <string>GroupBox</string>
           </property>
+          <layout class="QVBoxLayout" name="verticalLayout_4">
+           <item>
+            <widget class="QPushButton" name="view_clear_pb">
+             <property name="text">
+              <string>Clear Live Plot</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
          </widget>
         </item>
-        <item row="0" column="4">
+        <item row="0" column="4" rowspan="2">
          <widget class="QGroupBox" name="groupBox">
           <property name="title">
            <string>View Controls</string>
@@ -165,12 +211,217 @@
           </layout>
          </widget>
         </item>
+        <item row="0" column="2" rowspan="2">
+         <widget class="QGroupBox" name="groupBox_3">
+          <property name="title">
+           <string>View Checkbox Options</string>
+          </property>
+          <layout class="QVBoxLayout" name="verticalLayout_5">
+           <item>
+            <widget class="QCheckBox" name="view_dro_cb">
+             <property name="text">
+              <string>DRO</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QCheckBox" name="view_limits_cb">
+             <property name="text">
+              <string>Machine Limits</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QCheckBox" name="view_extents_option_cb">
+             <property name="text">
+              <string>Extents Option</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QCheckBox" name="view_live_plot_cb">
+             <property name="text">
+              <string>Live Plot</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QCheckBox" name="view_velocity_cb">
+             <property name="text">
+              <string>Velocity</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QCheckBox" name="view_metric_units_cb">
+             <property name="text">
+              <string>Use Metric Units</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QCheckBox" name="view_program_cb">
+             <property name="text">
+              <string>Program</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QCheckBox" name="view_rapids_cb">
+             <property name="text">
+              <string>Rapids</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QCheckBox" name="view_tool_cb">
+             <property name="text">
+              <string>Tool</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QCheckBox" name="view_lathe_radius_cb">
+             <property name="text">
+              <string>Lathe Radius</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QCheckBox" name="view_dtg_cb">
+             <property name="text">
+              <string>Distance to Go</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QCheckBox" name="view_offsets_cb">
+             <property name="text">
+              <string>Offsets</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QCheckBox" name="view_overlay_cb">
+             <property name="text">
+              <string>Overlay</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item row="0" column="1" rowspan="2">
+         <widget class="QGroupBox" name="groupBox_4">
+          <property name="title">
+           <string>View Button Options</string>
+          </property>
+          <layout class="QVBoxLayout" name="verticalLayout_6">
+           <item>
+            <widget class="QPushButton" name="view_dro_pb">
+             <property name="text">
+              <string>DRO</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="view_limits_pb">
+             <property name="text">
+              <string>Machine Limits</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="view_extents_option_pb">
+             <property name="text">
+              <string>Extents Option</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="view_live_plot_pb">
+             <property name="text">
+              <string>Live Plot</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="view_velocity_pb">
+             <property name="text">
+              <string>Velocity</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="view_metric_units_pb">
+             <property name="text">
+              <string>Use Metric Units</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="view_program_pb">
+             <property name="text">
+              <string>Program</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="view_rapids_pb">
+             <property name="text">
+              <string>Rapids</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="view_tool_pb">
+             <property name="text">
+              <string>Tool</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="view_lathe_radius_pb">
+             <property name="text">
+              <string>Lathe Radius</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="view_dtg_pb">
+             <property name="text">
+              <string>Distance to Go</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="view_offsets_pb">
+             <property name="text">
+              <string>Offsets</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="view_overlay_pb">
+             <property name="text">
+              <string>Overlay</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
        </layout>
       </widget>
       <widget class="QWidget" name="tab_2">
        <attribute name="title">
         <string>Code</string>
        </attribute>
+       <layout class="QGridLayout" name="gridLayout_3">
+        <item row="0" column="0">
+         <widget class="QPlainTextEdit" name="gcode_pte"/>
+        </item>
+       </layout>
       </widget>
       <widget class="QWidget" name="tab_3">
        <attribute name="title">
@@ -186,7 +437,7 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>800</width>
+     <width>1015</width>
      <height>23</height>
     </rect>
    </property>
@@ -234,6 +485,12 @@
     <property name="title">
      <string>View</string>
     </property>
+    <addaction name="actionView_P"/>
+    <addaction name="actionView_X"/>
+    <addaction name="actionView_Y"/>
+    <addaction name="actionView_Y2"/>
+    <addaction name="actionView_Z"/>
+    <addaction name="actionView_Z2"/>
     <addaction name="actionDRO"/>
     <addaction name="actionLimits"/>
     <addaction name="actionExtents_Option"/>
@@ -264,6 +521,23 @@
    <addaction name="menuHelp"/>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
+  <widget class="QToolBar" name="toolBar">
+   <property name="windowTitle">
+    <string>toolBar</string>
+   </property>
+   <attribute name="toolBarArea">
+    <enum>TopToolBarArea</enum>
+   </attribute>
+   <attribute name="toolBarBreak">
+    <bool>false</bool>
+   </attribute>
+   <addaction name="actionView_P"/>
+   <addaction name="actionView_X"/>
+   <addaction name="actionView_Y"/>
+   <addaction name="actionView_Y2"/>
+   <addaction name="actionView_Z"/>
+   <addaction name="actionView_Z2"/>
+  </widget>
   <action name="actionOpen">
    <property name="text">
     <string>Open</string>
@@ -472,6 +746,36 @@
   <action name="actionQuick_Reference">
    <property name="text">
     <string>Quick Reference</string>
+   </property>
+  </action>
+  <action name="actionView_P">
+   <property name="text">
+    <string>View P</string>
+   </property>
+  </action>
+  <action name="actionView_X">
+   <property name="text">
+    <string>View X</string>
+   </property>
+  </action>
+  <action name="actionView_Y">
+   <property name="text">
+    <string>View Y</string>
+   </property>
+  </action>
+  <action name="actionView_Y2">
+   <property name="text">
+    <string>View Y2</string>
+   </property>
+  </action>
+  <action name="actionView_Z">
+   <property name="text">
+    <string>View Z</string>
+   </property>
+  </action>
+  <action name="actionView_Z2">
+   <property name="text">
+    <string>View Z2</string>
    </property>
   </action>
  </widget>
