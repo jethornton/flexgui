@@ -786,8 +786,40 @@ def setup_actions(parent): # setup menu actions
 			getattr(parent, f'{key}').triggered.connect(partial(getattr(actions, f'{value}'), parent))
 
 	save_actions = {'actionSave': 'action_save', 'actionSave_As': 'action_save_as'}
-
+	disabled_items = []
 	for key, value in save_actions.items():
+		if key in parent.child_names:
+			action = getattr(parent, key)
+			if 'gcode_pte' in parent.child_names:
+				action.triggered.connect(partial(getattr(actions, value), parent))
+				parent.file_save_controls.append(key)
+			else:
+				disabled_items.append(action.text()) # gnipsel
+				action.setEnabled(False)
+				action.setText('Error')
+
+	'''
+	# file save controls FIXME add file_save_controls to pb
+	if 'gcode_pte' in parent.child_names:
+		for item in ['save_pb', 'actionSave', 'save_as_pb', 'actionSave_As']:
+			if item in parent.child_names:
+	'''
+
+
+	if disabled_items:
+		title = 'Configuration Error'
+		items_str = ' and '.join(f'"{item}"' for item in disabled_items)
+		plural = len(disabled_items) > 1
+		
+		msg = (
+			f'The {items_str} menu {"items require" if plural else "item requires"} '
+			'the "gcode_pte" QPlainTextEdit.'
+		)
+		info = f'{"These Menu Items" if plural else "This Menu Item"} will be disabled!'
+		dialogs.error_msg_ok(parent, title, msg, info)
+
+	'''
+	for key, value in save_actions.items(): # FIXME make only one popup if both are found
 		if key in parent.child_names:
 			if 'gcode_pte' in parent.child_names:
 				getattr(parent, key).triggered.connect(partial(getattr(actions, value), parent))
@@ -798,7 +830,7 @@ def setup_actions(parent): # setup menu actions
 				'Plain Text Edit.')
 				info = f'The {getattr(parent, key).text()} Menu Item will be disabled!'
 				dialogs.error_msg_ok(parent, title, msg, info)
-
+	'''
 	# special check for MDI
 	if 'mdi_history_lw' in parent.child_names:
 		if 'actionClear_MDI_History' in parent.child_names:
@@ -864,12 +896,6 @@ def setup_enables(parent):
 		if child.property('function') == 'load_file':
 			child.clicked.connect(partial(actions.load_file, parent))
 			parent.file_open_controls.append(child.objectName())
-
-	# file save controls
-	if 'gcode_pte' in parent.child_names:
-		for item in ['save_pb', 'actionSave', 'save_as_pb', 'actionSave_As']:
-			if item in parent.child_names:
-				parent.file_save_controls.append(item)
 
 	# file edit controls
 	for item in ['edit_pb', 'actionEdit', 'reload_pb', 'actionReload']:
