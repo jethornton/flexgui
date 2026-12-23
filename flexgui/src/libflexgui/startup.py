@@ -146,7 +146,6 @@ def setup_vars(parent):
 	parent.nccode_le = []
 	parent.keyboard_le = []
 	parent.nc_viewer = []
-	#parent.led_pin_names = []
 
 	# put any variables in here that might be called during startup
 	parent.selected_style = '''
@@ -421,7 +420,6 @@ def setup_hal_leds(parent):
 			new_led.setObjectName(led_dict['name'])
 			setattr(parent, led_dict['name'], new_led) # give the new label the old name
 			parent.hal_leds[led_dict['name']] = led_dict['pin_name']
-			#parent.led_pin_names.append(pin_name)
 
 def setup_hal_led_text_labels(parent):
 	parent.hal_led_text_labels = {}
