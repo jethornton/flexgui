@@ -69,6 +69,12 @@ create an action name.
 	HAL Scope, actionHAL_Scope
 
 	**View**, **Action Name**
+	View P, actionView_P
+	View X, actionView_X
+	View Y, actionView_Y
+	View Y2, actionView_Y2
+	View Z, actionView_Z
+	View Z2, actionView_Z2
 	DRO, actionDRO
 	Limits, actionLimits
 	Extents Option, actionExtents_Option
