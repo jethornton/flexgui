@@ -136,6 +136,7 @@ class KeyboardJog(QObject):
 				joint, _ = self.KEY_JOG_MAP[self._jog_keys.pop()]
 				commands.keyboard_jogging(self.window, False, joint)
 
+
 	def _set_ui_jog_enabled(self, enabled):
 		"""Helper to safely toggle UI checkbox or window variable state."""
 		if 'keyboard_jog_cb' in self.window.child_names:
@@ -519,7 +520,6 @@ class flexgui(QMainWindow):
 
 				case 'normal':
 					self.showNormal()
-					print('showNormal')
 
 				case 'maximized':
 					self.showMaximized()
