@@ -76,7 +76,6 @@ def numbers(parent, obj): # obj is the qlineedit that is to receive the number
 		dialog.numbers_le.setText(obj.text())
 		if b'enter_key' in obj.dynamicPropertyNames(): # enable the enter key
 			btn_name = obj.property('enter_key')
-			print(f'numbers btn_name {btn_name}')
 
 		with open(parent.popup_qss,'r') as fh:
 			dialog.setStyleSheet(fh.read())
@@ -94,12 +93,10 @@ def numbers(parent, obj): # obj is the qlineedit that is to receive the number
 			# if the enter key is configured in the QLineEdit
 			if b'enter_key' in obj.dynamicPropertyNames(): # enable the enter key
 				btn_name = obj.property('enter_key')
-				print(f'gcode btn_name {btn_name}')
 				if btn_name in parent.child_names:
 					if getattr(parent, btn_name).isEnabled(): # safeguard 
 						getattr(parent, btn_name).animateClick()
 					else:
-						print('error button not enabled')
 						msg = (f'The QPushButton "{btn_name}" is is not enabled.')
 						status_warning(parent, msg)
 
@@ -128,12 +125,10 @@ def gcode(parent, obj):
 			# if the enter key is configured in the QLineEdit
 			if b'enter_key' in obj.dynamicPropertyNames(): # enable the enter key
 				btn_name = obj.property('enter_key')
-				print(f'gcode btn_name {btn_name}')
 				if btn_name in parent.child_names:
 					if getattr(parent, btn_name).isEnabled(): # safeguard 
 						getattr(parent, btn_name).animateClick()
 					else:
-						print('error button not enabled')
 						msg = (f'The QPushButton "{btn_name}" is is not enabled.')
 						status_warning(parent, msg)
 
@@ -148,7 +143,6 @@ def keyboard(parent, obj):
 		dialog.keyboard_le.setText(obj.text())
 		if b'enter_key' in obj.dynamicPropertyNames(): # enable the enter key
 			btn_name = obj.property('enter_key')
-			print(f'keyboard btn_name {btn_name}')
 
 		with open(parent.popup_qss,'r') as fh:
 			dialog.setStyleSheet(fh.read())
@@ -166,12 +160,10 @@ def keyboard(parent, obj):
 			# if the enter key is configured in the QLineEdit
 			if b'enter_key' in obj.dynamicPropertyNames(): # enable the enter key
 				btn_name = obj.property('enter_key')
-				print(f'gcode btn_name {btn_name}')
 				if btn_name in parent.child_names:
 					if getattr(parent, btn_name).isEnabled(): # safeguard 
 						getattr(parent, btn_name).animateClick()
 					else:
-						print('error button not enabled')
 						msg = (f'The QPushButton "{btn_name}" is is not enabled.')
 						status_warning(parent, msg)
 
