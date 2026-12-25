@@ -611,8 +611,22 @@ def read(parent):
 		max_fwd = abs(int(float(parent.inifile.find(section, 'MAX_FWD_RPM') or max_rpm)))
 		min_rev = abs(int(float(parent.inifile.find(section, 'MIN_REV_RPM') or min_rpm)))
 		max_rev = abs(int(float(parent.inifile.find(section, 'MAX_REV_RPM') or max_rpm)))
-		# FIXME if default rpm is not found or less than min fwd/rev use that
 		default_rpm = abs(int(float(parent.inifile.find(section, 'DEFAULT_RPM') or 0)))
+
+		# make sure default_rpm is within limits
+		if default_rpm < min(min_fwd, min_rev):
+			title = 'Configuration Error'
+			msg = (f'Default RPM {default_rpm} is less than minimum RPM {min(min_fwd, min_rev)}')
+			info = f'Default RPM is set to {min(min_fwd, min_rev)} RPM'
+			dialogs.error_msg_ok(parent, title, msg, info)
+			default_rpm = min(min_fwd, min_rev)
+		elif default_rpm > max(max_fwd, max_rev):
+			title = 'Configuration Error'
+			msg = (f'Default RPM {default_rpm} is more than maximum RPM {max(max_fwd, max_rev)}')
+			info = f'Default RPM is set to {max(max_fwd, max_rev)} RPM'
+			dialogs.error_msg_ok(parent, title, msg, info)
+			default_rpm = max(max_fwd, max_rev)
+
 		increment_rpm = abs(int(float(parent.inifile.find(section, 'INCREMENT_RPM') or 100)))
 		min_override = abs(int(float(parent.inifile.find(section, 'MIN_OVERRIDE') or 0)))
 		max_override = abs(int(float(parent.inifile.find(section, 'MAX_OVERRIDE') or 100)))
