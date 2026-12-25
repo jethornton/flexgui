@@ -200,7 +200,6 @@ def update(parent):
 	# **** MOTION LINE CHANGE ****
 	if parent.motion_line != parent.status.motion_line:
 		line = parent.status.motion_line
-		print(f'line {line} {type(line)}')
 		if line != 0: # only update if running
 			if 'gcode_pte' in parent.child_names: # update the cursor position
 				cursor = parent.gcode_pte.textCursor()
