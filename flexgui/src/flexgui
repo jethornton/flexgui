@@ -129,13 +129,13 @@ class KeyboardJog(QObject):
 
 		return super().eventFilter(source, event)
 
+	# safety check if keyboard jogging and Flex loses focus stop jogging
 	def _app_state_changed(self, state):
 		# another application has the keyboard now and will get the key release
 		if state != Qt.ApplicationState.ApplicationActive:
 			while self._jog_keys:
 				joint, _ = self.KEY_JOG_MAP[self._jog_keys.pop()]
 				commands.keyboard_jogging(self.window, False, joint)
-
 
 	def _set_ui_jog_enabled(self, enabled):
 		"""Helper to safely toggle UI checkbox or window variable state."""
