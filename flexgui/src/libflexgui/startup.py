@@ -910,7 +910,7 @@ def setup_enables(parent):
 		disabled_items = []
 		for key in ladder_editor:
 			if key in parent.child_names:
-				control = getattr(parent, key) # FIXME use the same work for the widget control or item
+				control = getattr(parent, key)
 				control.setEnabled(False)
 				disabled_items.append(control.text() or key)
 				control.setText('Error!')
@@ -965,7 +965,7 @@ def setup_buttons(parent): # connect buttons to functions
 		if on_text is not None:
 			parent.state_estop_reset_names['estop_pb'] = on_text
 
-	if 'power_pb' in parent.child_names: # FIXME move enable to here
+	if 'power_pb' in parent.child_names:
 		parent.power_pb.toggled.connect(partial(actions.action_power, parent))
 		parent.power_pb.setCheckable(True)
 
@@ -1747,7 +1747,6 @@ def setup_jog(parent):
 		info = 'Keyboard jog is disabled!'
 		dialogs.error_msg_ok(parent, title, msg, info)
 		parent.kb_jog_focus = False
-	'''
 
 	if parent.kb_jog_focus and parent.ctrl_kb_jogging: # FIXME remove jog focus too many issues
 		title = 'Configuration Error'
@@ -1758,6 +1757,7 @@ def setup_jog(parent):
 		dialogs.error_msg_ok(parent, title, msg, info)
 		parent.kb_jog_focus = False
 		parent.kb_jog_ctrl_enabled = False
+	'''
 
 	required_jog_items = ['jog_vel_sl', 'jog_modes_cb']
 	parent.jog_buttons = []
