@@ -1047,6 +1047,19 @@
           </property>
          </spacer>
         </item>
+        <item row="1" column="4">
+         <widget class="QPushButton" name="pushButton_3">
+          <property name="text">
+           <string>Load squared.ngc</string>
+          </property>
+          <property name="function" stdset="0">
+           <string>load_file</string>
+          </property>
+          <property name="filename" stdset="0">
+           <string>squared.ngc</string>
+          </property>
+         </widget>
+        </item>
        </layout>
       </widget>
       <widget class="QWidget" name="tab">
