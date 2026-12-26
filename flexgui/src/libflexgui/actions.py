@@ -33,8 +33,6 @@ def load_file(parent, nc_code_file=None):
 		parent.command.program_open(nc_code_file)
 		parent.command.wait_complete()
 
-		# the plot only reloads by itself when the file name changes, so opening
-		# the file that is already open would leave its old drawing
 		if 'plot_widget' in parent.child_names:
 			parent.plotter.clear_live_plotter()
 			parent.plotter.load(nc_code_file)
