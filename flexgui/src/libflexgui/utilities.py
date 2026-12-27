@@ -153,6 +153,24 @@ def is_valid_qcolor(color_str):
 			pass # Failed to parse numbers
 	return False
 
+def find_nc_file(parent, nc_file):
+	if not nc_file:
+		return False
+
+	if nc_file.startswith('./'): # in this directory
+		nc_file = os.path.join(parent.config_directory, nc_file[2:])
+	elif nc_file.startswith('../'): # up one directory
+		nc_file = os.path.join(os.path.dirname(parent.config_directory), nc_file[3:])
+	elif nc_file.startswith('~'): # users home directory
+		nc_file = os.path.expanduser(nc_file)
+	elif not os.path.isabs(nc_file): # check the nc code directory
+		nc_file = os.path.join(parent.nc_code_dir, nc_file)
+
+	if os.path.isfile(nc_file):
+		return nc_file
+	return False
+
+
 def file_chooser(parent, caption, dialog_type, nc_code_dir=None):
 	if nc_code_dir is None:
 		nc_code_dir = parent.nc_code_dir
