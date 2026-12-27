@@ -87,11 +87,21 @@ def read(parent):
 	else:
 		parent.jog_increments = parent.inifile.find('DISPLAY', 'INCREMENTS') or False
 
-	# Flex GUI 
-	# check for default file to open
-	# how to return false if OPEN_FILE = ''
-	parent.open_file = parent.inifile.find('DISPLAY', 'OPEN_FILE') or False
-	print(f'parent.open_file {parent.open_file}')
+	# check for a valid file here
+	open_file = parent.inifile.find('DISPLAY', 'OPEN_FILE')
+	print(f'open_file {open_file}')
+	if open_file:
+		valid_file = utilities.find_nc_file(parent, open_file)
+		if valid_file:
+			parent.open_file = valid_file
+		else:
+			parent.open_file = False
+			title = 'Open File Error'
+			msg = f'The file {open_file} was not found.'
+			info = 'Check [DISPLAY] OPEN_FILE in the INI file.'
+			dialogs.error_msg_ok(parent, title, msg, info)
+	else:
+		parent.open_file = False
 
 	# set max feed override if not a number shut down
 	mfo = parent.inifile.find('DISPLAY', 'MAX_FEED_OVERRIDE') or '1.0'

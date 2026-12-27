@@ -2435,7 +2435,7 @@ def setup_defaults(parent):
 		else:
 			parent.command.set_optional_stop(False)
 
-	if parent.open_file and parent.open_file != '""': # gnipsel
+	if parent.open_file: # file validated in read_ini.py
 		actions.load_file(parent, parent.open_file)
 
 def setup_probing(parent):
