@@ -2,11 +2,11 @@
 Jogging
 =======
 
+Jog Requirements
+~~~~~~~~~~~~~~~~
 Jogging requires a `Jog Velocity Slider` and `Jog Mode Selector`. If either
 is not found, Jogging will be disabled.
 
-Jogging increments are set the ini entry [FLEXGUI] JOG_INCREMENTS section.
-See :ref:`Jog Settings <jog-settings>` for more information.
 
 .. csv-table:: **Required Jog Widgets**
    :width: 100%
@@ -17,8 +17,8 @@ See :ref:`Jog Settings <jog-settings>` for more information.
 	Jog Velocity Slider, QSlider, jog_vel_sl
 	Jog Mode Selector, QComboBox, jog_modes_cb
 
-.. note:: `Jog Mode Selector` reads the ini entry [FLEXGUI] JOG_INCREMENTS and
-   if not found, only `Continuous` will be an option.
+Jog Velocity Label
+~~~~~~~~~~~~~~~~~~
 
 The Jog Velocity Label shows the current jog velocity setting from the Jog
 Velocity Slider
@@ -30,6 +30,21 @@ Velocity Slider
 
 	**Function**, **Widget**, **Name**
 	Jog Velocity Label, QLabel, jog_vel_lb
+
+.. _incremental-jog:
+
+Incremental Jog
+~~~~~~~~~~~~~~~
+
+To add incremental jogging to your GUI the jog increments are set the ini entry
+[FLEXGUI] JOG_INCREMENTS section. See :ref:`Jog Settings <jog-settings>` for
+more information on setting up jog increments.
+
+If an incremental jog is interrupted for any reason the status bar will warn
+that the jog was not completed.
+
+.. note:: `Jog Mode Selector` reads the ini entry [FLEXGUI] JOG_INCREMENTS and
+   if not found, only `Continuous` will be an option.
 
 .. _keyboard-jog:
 
@@ -62,7 +77,11 @@ To enable keyboard jogging add the following to the ini file.
 
 When keyboard jogging is enabled in this manner the Ctrl key must be pressed
 before pressing one of the jog keys. If you release the Ctrl key all axes will
-stop jogging.
+stop jogging. Multiple axes can jog at the same time, if an axis key is released
+that axis will stop jogging.
+
+When jogging in incremental mode for safety you must hold the keys down until
+the jog is finished.
 
 Turbo Jog
 ~~~~~~~~~
@@ -79,13 +98,13 @@ Releasing `Shift` key while jogging in Turbo mode will stop the jog.
 	[FLEXGUI]
 	KEYBOARD_SHIFT_VEL = 1.0
 
-Jog Increment
-~~~~~~~~~~~~~
+Jog Increment Select
+~~~~~~~~~~~~~~~~~~~~
 
 To use the keyboard to select the jog increment in the `jog_modes_cb` combobox
-add the following to the [FLEXGUI] section of the INI file. When keyboard
-jogging is enabled you can press and hold the Ctrl key while pressing a number
-key to select jog incrments in the `jog_modes_cb` combobox.
+add the following to the [FLEXGUI] section of the INI file. If you can press and
+hold the Ctrl key while pressing a number key to select jog incrments in the `jog_modes_cb` combobox. The zero key selects `Continous` and the nubmber keys
+select each jog increment in order of how they are in the ini.
 
 .. code-block:: text
 
@@ -95,7 +114,14 @@ key to select jog incrments in the `jog_modes_cb` combobox.
 Auto Jog Focus
 ~~~~~~~~~~~~~~
 
-When using the `keybaord_jog_cb` QCheckbox to control jogging, the arrow keys
+This funcion is depreciated and will be removed due to safety reasons where
+sometimes the jog will not stop.
+
+The `keyboard_jog_cb` QCheckbox is no longer used in Flex GUI due to safety
+issues with unwanted jogging when the operator thinks they are just using the
+navigation keys.
+
+When using the `keyboard_jog_cb` QCheckbox to control jogging, the arrow keys
 may conflict with some controls (eg. edit lines, text boxes, spin boxes, and 
 other controls that use the arrow keys)
 

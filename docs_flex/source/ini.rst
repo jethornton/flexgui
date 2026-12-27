@@ -421,7 +421,8 @@ Jog Increments
 The Jog Increments Combobox is populated from the `JOG_INCREMENTS` entry.
 Units can be mm, cm, um, in, inch, mil or left out. A space can be between the
 distance and the units for better readability. Fractions are are in inch units
-and can be a whole number with a space then the fraction.
+and can be a whole number with a space then the fraction. For more information
+on using Jog Increments see the :ref:`Jog Settings <incremental-jog>` section.
 
 .. code-block:: ini
 
