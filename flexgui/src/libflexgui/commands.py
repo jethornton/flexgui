@@ -70,6 +70,30 @@ def set_jog_override(parent):
 		parent.override_limits_cb.setChecked(False)
 		parent.override_limits_cb.setEnabled(False)
 
+def track_inc_jog(parent, joint_jog_mode, joint, signed_increment, axis_letter):
+	parent.status.poll()
+	if joint_jog_mode:
+		start_pos = parent.status.joint[joint]['input']
+	else:
+		start_pos = parent.status.position[joint]
+
+	# If this axis already had an active incremental jog, base the new target on its previous target
+	# (or start_pos if starting fresh)
+	key = (joint_jog_mode, joint)
+	if key in parent.inc_jog_targets:
+		base_pos = parent.inc_jog_targets[key]['target']
+	else:
+		base_pos = start_pos
+
+	parent.inc_jog_targets[key] = {
+		'state': 'starting',
+		'joint_mode': joint_jog_mode,
+		'index': joint,
+		'target': base_pos + signed_increment,
+		'axis': axis_letter,
+	}
+
+
 def jog(parent): # only do jog check if button is down
 	# jog buttons are disabled when jogging is not allowed
 	jog_command = parent.sender().objectName().split('_')
@@ -87,6 +111,8 @@ def jog(parent): # only do jog check if button is down
 	if parent.sender().isDown():
 		if jog_check(parent, velocity):
 			if increment:
+				signed_inc = -increment if 'minus' in jog_command else increment
+				track_inc_jog(parent, joint_jog_mode, joint, signed_inc, axis_letter)
 				parent.command.jog(emc.JOG_INCREMENT, joint_jog_mode, joint, velocity, increment)
 			else:
 				parent.command.jog(emc.JOG_CONTINUOUS, joint_jog_mode, joint, velocity)
@@ -94,6 +120,33 @@ def jog(parent): # only do jog check if button is down
 		parent.command.jog(emc.JOG_STOP, joint_jog_mode, joint)
 		set_jog_override(parent)
 
+def jog_selected(parent):
+	joint = int(parent.axes_group.checkedButton().objectName().split('_')[-1])
+	axis_letter = parent.joint_axis_map[joint]
+	direction = parent.sender().objectName().split('_')[-1]
+	velocity = parent.jog_vel_sl.value() / 60
+	if direction == 'minus':
+		velocity = -velocity
+	increment = parent.jog_modes_cb.currentData()
+	joint_jog_mode = True if parent.motion_mode == emc.TRAJ_MODE_FREE else False
+
+	if joint_jog_mode: # not homed use axis_joints
+		joint = parent.axis_joints[axis_letter]
+
+	if parent.sender().isDown():
+		if jog_check(parent, velocity):
+			if increment:
+				signed_inc = -increment if direction == 'minus' else increment
+				track_inc_jog(parent, joint_jog_mode, joint, signed_inc, axis_letter)
+				parent.command.jog(emc.JOG_INCREMENT, joint_jog_mode, joint, velocity, increment)
+			else:
+				parent.command.jog(emc.JOG_CONTINUOUS, joint_jog_mode, joint, velocity)
+	else:
+		parent.command.jog(emc.JOG_STOP, joint_jog_mode, joint)
+		set_jog_override(parent)
+
+
+'''
 def jog_selected(parent):
 	joint = int(parent.axes_group.checkedButton().objectName().split('_')[-1])
 	direction = parent.sender().objectName().split('_')[-1]
@@ -106,13 +159,15 @@ def jog_selected(parent):
 	if parent.sender().isDown():
 		if jog_check(parent, velocity):
 			if increment:
+				signed_inc = -increment if direction == 'neg' else increment
+				track_inc_jog(parent, joint_jog_mode, joint, signed_inc, axis_letter)
 				parent.command.jog(emc.JOG_INCREMENT, joint_jog_mode, joint, velocity, increment)
 			else:
 				parent.command.jog(emc.JOG_CONTINUOUS, joint_jog_mode, joint, velocity)
 	else:
 		parent.command.jog(emc.JOG_STOP, joint_jog_mode, joint)
 		set_jog_override(parent)
-
+'''
 def keyboard_jogging(parent, action, joint=None, direction=None, velocity=None):
 	# called by KeyboardJog class, the joint is figured out in KeyboardJog class
 	joint_jog_mode = True if parent.motion_mode == emc.TRAJ_MODE_FREE else False
@@ -132,6 +187,8 @@ def keyboard_jogging(parent, action, joint=None, direction=None, velocity=None):
 	if parent.status.task_mode == emc.MODE_MANUAL and action:
 		if jog_check(parent, velocity):
 			if increment:
+				signed_inc = -increment if direction == 'neg' else increment
+				track_inc_jog(parent, joint_jog_mode, joint, signed_inc, axis_letter)
 				parent.command.jog(emc.JOG_INCREMENT, joint_jog_mode, joint, velocity, increment)
 			else:
 				parent.command.jog(emc.JOG_CONTINUOUS, joint_jog_mode, joint, velocity)

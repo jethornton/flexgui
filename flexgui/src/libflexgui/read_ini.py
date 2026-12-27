@@ -553,7 +553,7 @@ def read(parent):
 	ctrl_kb_jogging = parent.inifile.find('FLEXGUI', 'KEYBOARD_JOG') or 'false'
 	parent.ctrl_kb_jogging = ctrl_kb_jogging.strip().lower() == 'true'
 
-	# check for kb_jog_focus
+	# check for kb_jog_focus FIXME remove or show dialog
 	kb_jog_focus = parent.inifile.find('FLEXGUI', 'KB_JOG_FOCUS') or 'false'
 	parent.kb_jog_focus = kb_jog_focus.strip().lower() == 'true'
 

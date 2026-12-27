@@ -212,7 +212,43 @@ def update(parent):
 
 		parent.motion_line = parent.status.motion_line
 
-	# **** NC CODES CHANGE ****
+	#### Jog Increment Change ####
+	if parent.inc_jog_targets:
+		aborted_axes = []
+		finished_keys = []
+
+		for key, info in parent.inc_jog_targets.items():
+			idx = info['index']
+			if info['joint_mode']:
+				current_pos = parent.status.joint[idx]['input']
+				axis_moving = not parent.status.joint[idx]['inpos'] or abs(parent.status.joint[idx]['velocity']) > 1e-6
+			else:
+				current_pos = parent.status.position[idx]
+				axis_moving = abs(parent.status.axis[idx]['velocity']) > 1e-6
+
+			if info['state'] == 'starting':
+				if axis_moving:
+					info['state'] = 'moving'
+				elif abs(current_pos - info['target']) <= 0.0005:
+					# Move started and finished between timer ticks
+					finished_keys.append(key)
+				elif parent.status.task_state != emc.STATE_ON:
+					aborted_axes.append(info['axis'])
+					finished_keys.append(key)
+			elif info['state'] == 'moving':
+				if not axis_moving:
+					if abs(current_pos - info['target']) > 0.0005:
+						aborted_axes.append(info['axis'])
+					finished_keys.append(key)
+
+		for key in finished_keys:
+			del parent.inc_jog_targets[key]
+
+		if aborted_axes:
+			axes_str = ', '.join(aborted_axes)
+			dialogs.status_warning(parent, f'{axes_str} incremental jog not completed!', 'Error')
+
+	#### NC CODES CHANGE ####
 	if parent.g_codes != parent.status.gcodes:
 		g_codes = []
 		for i in parent.status.gcodes[1:]:
