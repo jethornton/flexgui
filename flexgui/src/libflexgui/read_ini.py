@@ -49,9 +49,9 @@ def read(parent):
 				parent.nc_code_dir = os.path.expanduser(path)
 				break
 	elif directory.startswith('./'): # in this directory
-		directory = os.path.join(parent.config_path, directory[2:])
+		directory = os.path.join(parent.config_directory, directory[2:])
 	elif directory.startswith('../'): # up one directory
-		directory = os.path.join(os.path.dirname(parent.config_path), directory[3:])
+		directory = os.path.join(os.path.dirname(parent.config_directory), directory[3:])
 	elif directory.startswith('~'): # users home directory
 		directory = os.path.expanduser(directory)
 
@@ -87,8 +87,11 @@ def read(parent):
 	else:
 		parent.jog_increments = parent.inifile.find('DISPLAY', 'INCREMENTS') or False
 
+	# Flex GUI 
 	# check for default file to open
+	# how to return false if OPEN_FILE = ''
 	parent.open_file = parent.inifile.find('DISPLAY', 'OPEN_FILE') or False
+	print(f'parent.open_file {parent.open_file}')
 
 	# set max feed override if not a number shut down
 	mfo = parent.inifile.find('DISPLAY', 'MAX_FEED_OVERRIDE') or '1.0'
@@ -107,7 +110,7 @@ def read(parent):
 	# check for POPUP_QSS file, this must be checked first before any dialogs
 	parent.popup_qss = parent.inifile.find('FLEXGUI', 'POPUP_QSS') or False
 	if parent.popup_qss:
-		if not os.path.exists(os.path.join(parent.config_path, parent.popup_qss)):
+		if not os.path.exists(os.path.join(parent.config_directory, parent.popup_qss)):
 			title = 'INI Error!'
 			msg = (f'The INI entry [FLEXGUI] POPUP_QSS file "{parent.popup_qss}" Was '
 			'not found.')
@@ -283,7 +286,7 @@ def read(parent):
 	# check for a RESOURCES file
 	parent.resources_file = parent.inifile.find('FLEXGUI', 'RESOURCES') or False
 	if parent.resources_file:
-		if not os.path.exists(os.path.join(parent.config_path, parent.resources_file)):
+		if not os.path.exists(os.path.join(parent.config_directory, parent.resources_file)):
 			title = 'Configuration Error'
 			msg = (f'The INI entry [FLEXGUI] RESOURCES file "{parent.resources_file}" '
 			'was not found.')
@@ -294,7 +297,7 @@ def read(parent):
 	# check for QSS file
 	parent.qss_file = parent.inifile.find('FLEXGUI', 'QSS') or False
 	if parent.qss_file:
-		if not os.path.exists(os.path.join(parent.config_path, parent.qss_file)):
+		if not os.path.exists(os.path.join(parent.config_directory, parent.qss_file)):
 			title = 'Configuration Error'
 			msg = (f'The INI entry [FLEXGUI] QSS file "{parent.qss_file}" was not found.')
 			info = 'The Style Sheet can not be applied!'

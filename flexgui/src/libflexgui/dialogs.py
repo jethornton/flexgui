@@ -185,7 +185,7 @@ def manual_tool_change(parent):
 	if parent.theme: # use the theme
 		stylesheet = os.path.join(parent.lib_path, f'{parent.theme}.qss')
 	elif parent.qss_file: # use the configuration qss file
-		stylesheet = os.path.join(parent.config_dir, f'{parent.qss_file}')
+		stylesheet = os.path.join(parent.config_directory, f'{parent.qss_file}')
 	else:
 		stylesheet = os.path.join(parent.lib_path, 'touch.qss')
 	with open(stylesheet,'r') as s:
@@ -218,7 +218,7 @@ def touchoff_selected(parent):
 	if parent.theme: # use the theme
 		stylesheet = os.path.join(parent.lib_path, f'{parent.theme}.qss')
 	elif parent.qss_file: # use the configuration qss file
-		stylesheet = os.path.join(parent.config_dir, f'{parent.qss_file}')
+		stylesheet = os.path.join(parent.config_directory, f'{parent.qss_file}')
 	else:
 		stylesheet = os.path.join(parent.lib_path, 'touch.qss')
 	with open(stylesheet,'r') as s:
@@ -259,7 +259,7 @@ def tool_touchoff_selected(parent):
 	if parent.theme: # use the theme
 		stylesheet = os.path.join(parent.lib_path, f'{parent.theme}.qss')
 	elif parent.qss_file: # use the configuration qss file
-		stylesheet = os.path.join(parent.config_dir, f'{parent.qss_file}')
+		stylesheet = os.path.join(parent.config_directory, f'{parent.qss_file}')
 	else:
 		stylesheet = os.path.join(parent.lib_path, 'touch.qss')
 	with open(stylesheet,'r') as s:
@@ -546,7 +546,7 @@ def help_dialog(parent):
 		btn = parent.sender()
 		file_name = btn.property('file')
 		if file_name is not None:
-			help_file = os.path.join(parent.config_path, file_name)
+			help_file = os.path.join(parent.config_directory, file_name)
 		else:
 			title = 'Configuration Error'
 			msg = ('The property "file" is blank or missing.')
@@ -596,7 +596,7 @@ def help_dialog(parent):
 		else:
 			title = 'Missing File'
 			msg = (f'The help file {file_name} was not found in the configuration '
-			f'directory {parent.config_path}')
+			f'directory {parent.config_directory}')
 			info = 'The Help Dialog can not be launched!'
 			error_msg_ok(parent, title, msg, info)
 

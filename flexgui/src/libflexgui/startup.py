@@ -619,7 +619,7 @@ def setup_hal_led_buttons(parent):
 				if prop_name not in reserved_keys:
 					btn_dict[prop_name] = child.property(prop_name)
 
-			# preserve 0 values by checking "is not None" instead of "or"
+			# preserve 0 values by checking is not None
 			for qt_prop, (kwarg_key, default_val, cast) in led_prop_map.items():
 				val = child.property(qt_prop)
 				btn_dict[kwarg_key] = cast(val if val is not None else default_val)
@@ -684,7 +684,7 @@ def find_children(parent): # get the object names of all widgets
 			widget = parent.toolBar.widgetForAction(action)
 			if widget is not None:
 				# Generate dynamic name (e.g., stripping 'action' prefix)
-				clean_name = action_name[6:].replace(" ", "_") if len(action_name) > 6 else action_name
+				clean_name = action_name[6:].replace(' ', '_') if len(action_name) > 6 else action_name
 				widget_name = f'flex_{clean_name}'
 
 				# Assign object name and class attribute
@@ -1301,7 +1301,7 @@ def setup_status_labels(parent):
 				parent.status_joints[f'joint_{i}_{item}_lb'] = item
 
 	# joint float labels key is item value is [joint, precision]
-	# joint[1]["homed"]
+	# joint[1]['homed']
 	joint_number_items = ['units', 'velocity']
 	parent.status_joint_prec = {}
 	for i in range(parent.joints):
@@ -1644,11 +1644,11 @@ def setup_spin_boxes(parent):
 def load_postgui(parent): # load post gui hal and tcl files if found
 	if parent.postgui_halfiles:
 		for f in parent.postgui_halfiles:
-			if os.path.exists(os.path.join(parent.config_path, f)):
+			if os.path.exists(os.path.join(parent.config_directory, f)):
 				if f.lower().endswith('.tcl'):
-					res = os.spawnvp(os.P_WAIT, "haltcl", ["haltcl", "-i", parent.ini_path, f])
+					res = os.spawnvp(os.P_WAIT, 'haltcl', ['haltcl', '-i', parent.ini_path, f])
 				else:
-					res = os.spawnvp(os.P_WAIT, "halcmd", ["halcmd", "-i", parent.ini_path, "-f", f])
+					res = os.spawnvp(os.P_WAIT, 'halcmd', ['halcmd', '-i', parent.ini_path, '-f', f])
 				if res: raise SystemExit(res)
 			else:
 				title = 'Configuration Error'
@@ -1720,44 +1720,6 @@ def setup_jog(parent):
 
 	if parent.ctrl_kb_jogging:
 		parent.kb_jog_ctrl_enabled = True
-
-	''' keyboard_jog_cb is no longer used due to safety reasons
-	if 'keyboard_jog_cb' in parent.child_names and not parent.ctrl_kb_jogging:
-		parent.keyboard_jog_cb.toggled.connect(partial(utilities.jog_toggled, parent))
-		if parent.keyboard_jog_cb.isChecked():
-			parent.kb_jog_cb_enabled = True
-		else:
-			parent.kb_jog_cb_enabled = False
-	elif parent.ctrl_kb_jogging and not 'keyboard_jog_cb' in parent.child_names:
-		parent.kb_jog_ctrl_enabled = True
-	elif 'keyboard_jog_cb' in parent.child_names and parent.ctrl_kb_jogging:
-		title = 'Configuration Error'
-		msg = ('The Keyboard Jog checkbox "keyboard_jog_cb" and the ini entry '
-		'KEYBOARD_JOG were both found. Only one type of keyboard jog can be used.')
-		info = 'Keyboard jog is disabled!'
-		dialogs.error_msg_ok(parent, title, msg, info)
-		parent.keyboard_jog_cb.setEnabled(False)
-		parent.kb_jog_ctrl_enabled = False
-		parent.kb_jog_cb_enabled = False
-
-	if parent.kb_jog_focus and 'keyboard_jog_cb' not in parent.child_names:
-		title = 'Configuration Error'
-		msg = ('Auto keyboard jog focus handling requires the '
-		'"keyboard_jog_cb" checkbox.')
-		info = 'Keyboard jog is disabled!'
-		dialogs.error_msg_ok(parent, title, msg, info)
-		parent.kb_jog_focus = False
-
-	if parent.kb_jog_focus and parent.ctrl_kb_jogging: # FIXME remove jog focus too many issues
-		title = 'Configuration Error'
-		msg = ('Auto keyboard jog focus handling and control-based keyboard '
-		'jogging are both enabled. Both auto focus handling and control-based '
-		'keyboard jog can not be used together.')
-		info = 'Keyboard jog is disabled!'
-		dialogs.error_msg_ok(parent, title, msg, info)
-		parent.kb_jog_focus = False
-		parent.kb_jog_ctrl_enabled = False
-	'''
 
 	required_jog_items = ['jog_vel_sl', 'jog_modes_cb']
 	parent.jog_buttons = []
@@ -2113,7 +2075,7 @@ def setup_spindle(parent):
 
 	for i in range(parent.spindles):
 		for base_item in spindle_settings:
-			setting = "_".join(base_item.split('_')[2:4])
+			setting = '_'.join(base_item.split('_')[2:4])
 			val_str = str(parent.spindle_list[i][setting])
 
 			targets = [base_item.replace('_s_', f'_{i}_')]
@@ -2162,8 +2124,8 @@ def setup_tool_change(parent):
 				info = 'Would you like to add one?'
 				result = dialogs.warn_msg_yes_no(parent, title, msg, info)
 				if result:
-					tool_table_file = os.path.join(parent.config_path, parent.tool_table)
-					with open(tool_table_file, "w") as file:
+					tool_table_file = os.path.join(parent.config_directory, parent.tool_table)
+					with open(tool_table_file, 'w') as file:
 						file.write(';\nT1 P1 ;Added by Flex GUI\n')
 					# update the tool table
 					parent.command.load_tool_table()
@@ -2195,7 +2157,7 @@ def setup_tool_change(parent):
 	# tool change with description
 	if parent.tool_change_cb.property('option') == 'description':
 		parent.tool_change_cb.addItem('T0: No Tool in Spindle', 0)
-		tools = os.path.join(parent.config_path, parent.tool_table)
+		tools = os.path.join(parent.config_directory, parent.tool_table)
 		with open(tools, 'r') as t:
 			tool_list = t.readlines()
 		for line in tool_list:
@@ -2473,7 +2435,7 @@ def setup_defaults(parent):
 		else:
 			parent.command.set_optional_stop(False)
 
-	if parent.open_file and parent.open_file != '""':
+	if parent.open_file and parent.open_file != '""': # gnipsel
 		actions.load_file(parent, parent.open_file)
 
 def setup_probing(parent):
@@ -2509,7 +2471,7 @@ def setup_probing(parent):
 
 def setup_set_var(parent):
 	# variables are floats so only put them in a QDoubleSpinBox
-	var_file = os.path.join(parent.config_path, parent.var_file)
+	var_file = os.path.join(parent.config_directory, parent.var_file)
 	with open(var_file, 'r') as f:
 		var_list = f.readlines()
 
@@ -2554,7 +2516,7 @@ def setup_watch_var(parent):
 			parent.watch_var[obj_name] = [var, prec]
 
 	if len(parent.watch_var) > 0: # update the labels
-		var_file = os.path.join(parent.config_path, parent.var_file)
+		var_file = os.path.join(parent.config_directory, parent.var_file)
 		with open(var_file, 'r') as f:
 			var_list = f.readlines()
 		for key, value in parent.watch_var.items():
@@ -2591,7 +2553,7 @@ def setup_hal(parent):
 	parent.hal_float_lcds = {}
 	parent.hal_progressbars = {}
 
-	var_file = os.path.join(parent.config_path, parent.var_file)
+	var_file = os.path.join(parent.config_directory, parent.var_file)
 	with open(var_file, 'r') as f:
 		var_list = f.readlines()
 
@@ -2923,7 +2885,7 @@ def setup_hal(parent):
 				#hal_dir = getattr(hal, 'HAL_IN')
 				setattr(parent, f'{pin_name}', parent.halcomp.newpin(pin_name, hal_type, ACTIVE_DIRS['IN']))
 				# if hal type is float add it to hal_float with precision
-				if hal_type == ACTIVE_TYPES["REAL"]: # HAL_FLOAT or REAL
+				if hal_type == ACTIVE_TYPES['REAL']:
 					p = child.property('precision')
 					p = p if p is not None else parent.default_precision
 					parent.hal_float_lcds[f'{obj_name}'] = [pin_name, p] # lcd ,status item, precision
@@ -3021,7 +2983,7 @@ def setup_hal(parent):
 
 			s = child.property('samples') or 10
 
-			if hal_type in (ACTIVE_TYPES['SINT'], ACTIVE_TYPES['UINT']): # FIXME need to standardize this
+			if hal_type in (ACTIVE_TYPES['SINT'], ACTIVE_TYPES['UINT']):
 
 				setattr(parent, f'{pin_name}', parent.halcomp.newpin(pin_name, hal_type, ACTIVE_DIRS['IN']))
 				parent.hal_avr_int[obj_name] = [pin_name, deque([0], maxlen=s)]
@@ -3658,10 +3620,10 @@ def setup_import(parent):
 				dialogs.error_msg_ok(parent, title, msg, info)
 				continue
 
-			module_path = os.path.join(parent.config_path, f'{module_name}.py')
+			module_path = os.path.join(parent.config_directory, f'{module_name}.py')
 			if os.path.exists(module_path):
 				try:
-					sys.path.append(parent.config_path)
+					sys.path.append(parent.config_directory)
 					module = importlib.import_module(module_name)
 					module.startup(parent)
 				except Exception:
@@ -3679,8 +3641,8 @@ def setup_import(parent):
 				dialogs.error_msg_ok(parent, title, msg, info)
 
 		# Always remove path from sys.path to prevent namespace pollution
-		if parent.config_path in sys.path:
-			sys.path.remove(parent.config_path)
+		if parent.config_directory in sys.path:
+			sys.path.remove(parent.config_directory)
 
 def setup_help(parent): # Flex GUI custom help
 	children = parent.findChildren(QPushButton)

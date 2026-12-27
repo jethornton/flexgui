@@ -409,9 +409,9 @@ def var_file_watch(parent):
 		and parent.status.task_mode == emc.MODE_MANUAL
 		and parent.status.motion_mode == emc.TRAJ_MODE_TELEOP
 		and parent.status.interp_state == emc.INTERP_IDLE):
-		var_current_time = os.stat(os.path.join(parent.config_path, parent.var_file)).st_mtime
+		var_current_time = os.stat(os.path.join(parent.config_directory, parent.var_file)).st_mtime
 		if parent.var_mod_time != var_current_time:
-			var_file = os.path.join(parent.config_path, parent.var_file)
+			var_file = os.path.join(parent.config_directory, parent.var_file)
 			with open(var_file, 'r') as f:
 				var_list = f.readlines()
 			for key, value in parent.watch_var.items():

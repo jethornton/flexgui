@@ -214,7 +214,7 @@ def action_save_as(parent): # actionSave_As requires the QPlainTextEdit gcode_pt
 		parent.file_changed = False
 
 def action_edit_tool_table(parent): # actionEdit_Tool_Table
-	tool_table_file = os.path.join(parent.config_path, parent.tool_table)
+	tool_table_file = os.path.join(parent.config_directory, parent.tool_table)
 	if os.path.isfile(tool_table_file):
 		file_size = os.path.getsize(tool_table_file)
 		if file_size == 0:
@@ -236,7 +236,7 @@ def action_edit_tool_table(parent): # actionEdit_Tool_Table
 			for axis in parent.axis_letters:
 				args.append(axis)
 			args.append('diam')
-		args.append(f'{parent.config_path}/{parent.tool_table}')
+		args.append(f'{parent.config_directory}/{parent.tool_table}')
 		# Start the process (non-blocking)
 		# Pass the program name and a list of arguments
 		parent.tool_edit_process.start('tooledit', args)
@@ -252,7 +252,7 @@ def action_reload_tool_table(parent): # actionReload_Tool_Table
 		# tool change with description
 		if parent.tool_change_cb.property('option') == 'description':
 			parent.tool_change_cb.addItem('T0: No Tool in Spindle', 0)
-			tools = os.path.join(parent.config_path, parent.tool_table)
+			tools = os.path.join(parent.config_directory, parent.tool_table)
 			with open(tools, 'r') as t:
 				tool_list = t.readlines()
 			for line in tool_list:
@@ -370,7 +370,7 @@ def action_copy_mdi(parent): # actionCopy_MDI
 
 def action_save_mdi(parent): # actionSave_MDI
 	if parent.mdi_history_lw.count() > 0:
-		mdi_history_file = os.path.join(parent.config_path, 'mdi_history.txt')
+		mdi_history_file = os.path.join(parent.config_directory, 'mdi_history.txt')
 		# Add a newline character to the end of every item
 		#history = [parent.mdi_history_lw.item(i).text() + '\n' for i in range(parent.mdi_history_lw.count())]
 		#history = [parent.mdi_history_lw.item(i).text() for i in range(parent.mdi_history_lw.count())]
@@ -624,13 +624,13 @@ def action_clear_live_plot(parent):
 	parent.plotter.clear_live_plotter()
 
 def action_show_hal(parent): # actionShow_HAL
-	subprocess.Popen('halshow', cwd=parent.config_path)
+	subprocess.Popen('halshow', cwd=parent.config_directory)
 
 def action_hal_meter(parent): # actionHal_Meter
-	subprocess.Popen('halmeter', cwd=parent.config_path)
+	subprocess.Popen('halmeter', cwd=parent.config_directory)
 
 def action_hal_scope(parent): # actionHal_Scope
-	subprocess.Popen('halscope', cwd=parent.config_path)
+	subprocess.Popen('halscope', cwd=parent.config_directory)
 
 def action_about(parent): # actionAbout
 	dialogs.about_dialog(parent)

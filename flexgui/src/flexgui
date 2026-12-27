@@ -262,7 +262,8 @@ class flexgui(QMainWindow):
 				# the full path to the ini file
 				self.ini_path = sys.argv[i]
 				# the path to the configuration directory
-				self.config_path = os.path.split(sys.argv[i])[0]
+				#self.config_path = os.path.split(sys.argv[i])[0] FIXME remove this
+				#print(f'self.config_path {self.config_path}')
 				# the ini file object
 				self.inifile = emc.ini(sys.argv[i])
 				break
@@ -296,7 +297,9 @@ class flexgui(QMainWindow):
 		self.keyboard_jogging = False
 
 		self.home_dir = os.path.expanduser('~')
-		self.config_dir = os.path.dirname(self.status.ini_filename)
+		#self.config_dir = os.path.dirname(self.status.ini_filename) FIXME remove
+		self.config_directory = os.path.dirname(self.status.ini_filename)
+		print(f'self.config_dir {self.config_dir}')
 
 		# setup hal components
 		self.halcomp = hal.component('flexhal')
@@ -385,7 +388,7 @@ class flexgui(QMainWindow):
 		# check for a resources.py file with images for the stylesheet
 		if self.resources_file: # import the resources file
 			try:
-				sys.path.append(self.config_path)
+				sys.path.append(self.config_directory)
 				import resources
 			except:
 				title = 'Import Failed'
@@ -401,7 +404,7 @@ class flexgui(QMainWindow):
 				stylesheet = os.path.join(self.lib_path, f'{self.theme}.qss')
 				from libflexgui import resources
 		elif self.qss_file: # use a local qss file
-			stylesheet = os.path.join(self.config_path, self.qss_file)
+			stylesheet = os.path.join(self.config_directory, self.qss_file)
 
 		if stylesheet:
 			if os.path.isfile(stylesheet):
