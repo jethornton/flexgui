@@ -162,6 +162,8 @@ def setup_vars(parent):
 
 	parent.file_changed = False
 
+	parent.inc_jog_targets = {} # incremental jog completion check
+
 	parent.state_estop_names = {}
 	parent.state_estop_reset_names = {}
 	parent.state_on_names = {}
@@ -874,7 +876,7 @@ def setup_enables(parent):
 		if child.property('function') == 'load_file':
 			filename = child.property('filename')
 			if utilities.find_nc_file(parent, filename):
-				child.clicked.connect(partial(actions.load_file, parent))
+				child.clicked.connect(partial(actions.load_file, parent, filename))
 				parent.file_open_controls.append(child.objectName())
 			else:
 				child.setEnabled(False)

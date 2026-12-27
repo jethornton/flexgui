@@ -10,9 +10,9 @@ from libflexgui import dialogs
 from libflexgui import utilities
 
 def load_file(parent, nc_code_file=None):
-	# File load buttons don't pass a file name it has to be read from the property
+	# File load buttons pass a file name
 	load_file_btn = False
-	if not nc_code_file: # function called by a file load button
+	if not nc_code_file: # function called by a file load button file is validated at startup
 		if parent.sender() is not None:
 			if parent.sender().property('function') == 'load_file':
 				nc_code_file = parent.sender().property('filename')
