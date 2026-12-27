@@ -869,20 +869,23 @@
         <string>Home</string>
        </attribute>
        <layout class="QGridLayout" name="gridLayout_5">
-        <item row="6" column="2">
-         <widget class="QPushButton" name="home_pb_1">
-          <property name="sizePolicy">
-           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-            <horstretch>0</horstretch>
-            <verstretch>0</verstretch>
-           </sizepolicy>
+        <item row="0" column="0" colspan="2">
+         <widget class="QGroupBox" name="groupBox_16">
+          <property name="title">
+           <string>Active G codes</string>
           </property>
-          <property name="text">
-           <string>Home J1</string>
-          </property>
+          <layout class="QGridLayout" name="gridLayout_35">
+           <item row="0" column="0">
+            <widget class="QLabel" name="gcodes_lb">
+             <property name="text">
+              <string>TextLabel</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
          </widget>
         </item>
-        <item row="6" column="1">
+        <item row="7" column="1">
          <widget class="QPushButton" name="home_pb_0">
           <property name="sizePolicy">
            <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
@@ -895,36 +898,7 @@
           </property>
          </widget>
         </item>
-        <item row="6" column="0">
-         <widget class="QPushButton" name="home_all_pb">
-          <property name="sizePolicy">
-           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-            <horstretch>0</horstretch>
-            <verstretch>0</verstretch>
-           </sizepolicy>
-          </property>
-          <property name="text">
-           <string>Home All</string>
-          </property>
-          <property name="led_indicator" stdset="0">
-           <bool>true</bool>
-          </property>
-         </widget>
-        </item>
-        <item row="6" column="3">
-         <widget class="QPushButton" name="home_pb_2">
-          <property name="sizePolicy">
-           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-            <horstretch>0</horstretch>
-            <verstretch>0</verstretch>
-           </sizepolicy>
-          </property>
-          <property name="text">
-           <string>Home J2</string>
-          </property>
-         </widget>
-        </item>
-        <item row="7" column="3">
+        <item row="8" column="3">
          <widget class="QPushButton" name="unhome_pb_2">
           <property name="sizePolicy">
            <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
@@ -937,8 +911,47 @@
           </property>
          </widget>
         </item>
+        <item row="7" column="3">
+         <widget class="QPushButton" name="home_pb_2">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="text">
+           <string>Home J2</string>
+          </property>
+         </widget>
+        </item>
+        <item row="8" column="1">
+         <widget class="QPushButton" name="unhome_pb_0">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="text">
+           <string>UnHome J0</string>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="2">
+         <spacer name="verticalSpacer">
+          <property name="orientation">
+           <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>20</width>
+            <height>40</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
         <item row="7" column="0">
-         <widget class="QPushButton" name="unhome_all_pb">
+         <widget class="QPushButton" name="home_all_pb">
           <property name="sizePolicy">
            <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
             <horstretch>0</horstretch>
@@ -946,33 +959,10 @@
            </sizepolicy>
           </property>
           <property name="text">
-           <string>UnHome All</string>
+           <string>Home All</string>
           </property>
-         </widget>
-        </item>
-        <item row="6" column="4" rowspan="2">
-         <widget class="QPushButton" name="quit_pb">
-          <property name="sizePolicy">
-           <sizepolicy hsizetype="Minimum" vsizetype="Preferred">
-            <horstretch>0</horstretch>
-            <verstretch>0</verstretch>
-           </sizepolicy>
-          </property>
-          <property name="text">
-           <string>Quit</string>
-          </property>
-         </widget>
-        </item>
-        <item row="7" column="2">
-         <widget class="QPushButton" name="unhome_pb_1">
-          <property name="sizePolicy">
-           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-            <horstretch>0</horstretch>
-            <verstretch>0</verstretch>
-           </sizepolicy>
-          </property>
-          <property name="text">
-           <string>UnHome J1</string>
+          <property name="led_indicator" stdset="0">
+           <bool>true</bool>
           </property>
          </widget>
         </item>
@@ -992,8 +982,21 @@
           </layout>
          </widget>
         </item>
-        <item row="7" column="1">
-         <widget class="QPushButton" name="unhome_pb_0">
+        <item row="7" column="4" rowspan="2">
+         <widget class="QPushButton" name="quit_pb">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Minimum" vsizetype="Preferred">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="text">
+           <string>Quit</string>
+          </property>
+         </widget>
+        </item>
+        <item row="7" column="2">
+         <widget class="QPushButton" name="home_pb_1">
           <property name="sizePolicy">
            <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
             <horstretch>0</horstretch>
@@ -1001,24 +1004,8 @@
            </sizepolicy>
           </property>
           <property name="text">
-           <string>UnHome J0</string>
+           <string>Home J1</string>
           </property>
-         </widget>
-        </item>
-        <item row="0" column="0" colspan="2">
-         <widget class="QGroupBox" name="groupBox_16">
-          <property name="title">
-           <string>Active G codes</string>
-          </property>
-          <layout class="QGridLayout" name="gridLayout_35">
-           <item row="0" column="0">
-            <widget class="QLabel" name="gcodes_lb">
-             <property name="text">
-              <string>TextLabel</string>
-             </property>
-            </widget>
-           </item>
-          </layout>
          </widget>
         </item>
         <item row="0" column="4">
@@ -1034,18 +1021,18 @@
           </property>
          </widget>
         </item>
-        <item row="1" column="2">
-         <spacer name="verticalSpacer">
-          <property name="orientation">
-           <enum>Qt::Vertical</enum>
+        <item row="8" column="2">
+         <widget class="QPushButton" name="unhome_pb_1">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
           </property>
-          <property name="sizeHint" stdset="0">
-           <size>
-            <width>20</width>
-            <height>40</height>
-           </size>
+          <property name="text">
+           <string>UnHome J1</string>
           </property>
-         </spacer>
+         </widget>
         </item>
         <item row="1" column="4">
          <widget class="QPushButton" name="pushButton_3">
@@ -1057,6 +1044,29 @@
           </property>
           <property name="filename" stdset="0">
            <string>squared.ngc</string>
+          </property>
+         </widget>
+        </item>
+        <item row="8" column="0">
+         <widget class="QPushButton" name="unhome_all_pb">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="text">
+           <string>UnHome All</string>
+          </property>
+         </widget>
+        </item>
+        <item row="2" column="4">
+         <widget class="QPushButton" name="pushButton_4">
+          <property name="text">
+           <string>Load Error</string>
+          </property>
+          <property name="function" stdset="0">
+           <string>load_file</string>
           </property>
          </widget>
         </item>
@@ -1170,7 +1180,7 @@
            </size>
           </property>
           <property name="currentIndex">
-           <number>1</number>
+           <number>0</number>
           </property>
           <widget class="QWidget" name="tab_18">
            <attribute name="title">
