@@ -257,19 +257,28 @@ class flexgui(QMainWindow):
 			msg_box.exec()
 			sys.exit()
 
-		for i in range(len(sys.argv)): # check if running from ini DISPLAY entry
-			if sys.argv[i].endswith('.ini'):
-				# the full path to the ini file
-				self.ini_path = sys.argv[i]
-				# the path to the configuration directory
-				#self.config_path = os.path.split(sys.argv[i])[0] FIXME remove this
-				#print(f'self.config_path {self.config_path}')
-				# the ini file object
-				self.inifile = emc.ini(sys.argv[i])
-				break
+		'''
+		LinuxCNC also exports INI_FILE_NAME into the environment for all child
+		processes. If someone launches your GUI from a custom wrapper script or
+		HAL loadusr command without explicitly passing -ini, sys.argv won't have the
+		.ini file, even though LinuxCNC is running.
+
+		Although rare, an .INI file with uppercase extension wouldn't match
+		.endswith('.ini'), and skipping sys.argv[0] (sys.argv[1:]) avoids ever
+		matching the script name itself.
+		'''
+
+		ini_file = next((arg for arg in sys.argv[1:] if arg.lower().endswith('.ini')), None)
+		if not ini_file:
+			ini_file = os.environ.get('INI_FILE_NAME')
+		print(f"environ {os.environ.get('INI_FILE_NAME')}")
+
+		if ini_file and os.path.isfile(ini_file):
+			self.ini_path = os.path.abspath(ini_file)
+			self.inifile = emc.ini(self.ini_path)
 		else:
 			title = 'Error'
-			msg = ('Flex GUI must be called from the LinuxCNC ini file.')
+			msg = 'Flex GUI must be called from the LinuxCNC ini file.'
 			dialogs.error_msg_ok(self, title, msg)
 			sys.exit()
 
@@ -297,9 +306,7 @@ class flexgui(QMainWindow):
 		self.keyboard_jogging = False
 
 		self.home_dir = os.path.expanduser('~')
-		#self.config_dir = os.path.dirname(self.status.ini_filename) FIXME remove
 		self.config_directory = os.path.dirname(self.status.ini_filename)
-		print(f'self.config_dir {self.config_dir}')
 
 		# setup hal components
 		self.halcomp = hal.component('flexhal')
@@ -346,7 +353,7 @@ class flexgui(QMainWindow):
 		# find and load the gui
 		gui_file = self.inifile.find('DISPLAY', 'GUI') or False
 		if gui_file: # gui is in the ini file
-			gui_path = os.path.join(self.config_dir, gui_file)
+			gui_path = os.path.join(self.config_directory, gui_file)
 			if not os.path.isfile(gui_path): # gui not found
 				gui_path = os.path.join(self.lib_path, 'flex_default.ui')
 				gui_file = 'flex_default.ui'
