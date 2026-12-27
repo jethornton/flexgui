@@ -89,7 +89,6 @@ def read(parent):
 
 	# check for a valid file here
 	open_file = parent.inifile.find('DISPLAY', 'OPEN_FILE')
-	print(f'open_file {open_file}')
 	if open_file:
 		valid_file = utilities.find_nc_file(parent, open_file)
 		if valid_file:

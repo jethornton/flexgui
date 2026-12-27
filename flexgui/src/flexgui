@@ -271,7 +271,6 @@ class flexgui(QMainWindow):
 		ini_file = next((arg for arg in sys.argv[1:] if arg.lower().endswith('.ini')), None)
 		if not ini_file:
 			ini_file = os.environ.get('INI_FILE_NAME')
-		print(f"environ {os.environ.get('INI_FILE_NAME')}")
 
 		if ini_file and os.path.isfile(ini_file):
 			self.ini_path = os.path.abspath(ini_file)
