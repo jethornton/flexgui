@@ -872,8 +872,17 @@ def setup_enables(parent):
 	# file open buttons
 	for child in parent.findChildren(QPushButton):
 		if child.property('function') == 'load_file':
-			child.clicked.connect(partial(actions.load_file, parent))
-			parent.file_open_controls.append(child.objectName())
+			filename = child.property('filename')
+			if utilities.find_nc_file(parent, filename):
+				child.clicked.connect(partial(actions.load_file, parent))
+				parent.file_open_controls.append(child.objectName())
+			else:
+				child.setEnabled(False)
+				child.setText('Error!')
+				title = 'Configuration Error'
+				msg = f'Button "{child.objectName()}" has an invalid or missing filename: "{filename}".'
+				info = 'The button has been disabled.'
+				dialogs.error_msg_ok(parent, title, msg, info)
 
 	# file edit controls
 	for item in ['edit_pb', 'actionEdit', 'reload_pb', 'actionReload']:
