@@ -2446,9 +2446,6 @@ def setup_defaults(parent):
 		else:
 			parent.command.set_optional_stop(False)
 
-	if parent.open_file: # file validated in read_ini.py
-		actions.load_file(parent, parent.open_file)
-
 def setup_probing(parent):
 	# any object name that starts with probe_ is disabled
 	for child in parent.child_names:
@@ -3666,6 +3663,10 @@ def setup_tabs(parent):
 	# When a tab is changed.
 	for child in parent.findChildren(QTabWidget):
 		child.tabBarClicked.connect(parent.setFocus)
+
+def load_startup_file(parent):
+	if parent.open_file: # file validated in read_ini.py
+		actions.load_file(parent, parent.open_file)
 
 def setup_statusbar(parent):
 	if 'statusbar' in parent.child_names:

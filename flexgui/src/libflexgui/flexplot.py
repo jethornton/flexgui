@@ -356,8 +356,7 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 				pass
 		self._redraw()
 
-	# load() calls this when the program has an error: without it the call raised
-	# and the except in load() dropped the error, so the plot just stopped there
+	# load() calls this when the program has an error
 	def report_gcode_error(self, result, seq, filename):
 		msg = (f'G-code error in {os.path.basename(filename)} near line {seq}: '
 			f'{gcode.strerror(result)}')
