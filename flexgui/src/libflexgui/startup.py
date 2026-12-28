@@ -3669,14 +3669,16 @@ def setup_tabs(parent):
 
 def setup_statusbar(parent):
 	if 'statusbar' in parent.child_names:
+		if 'clear_status_pb' in parent.child_names:
+			parent.clear_status_pb.clicked.connect(partial(utilities.clear_status_warning, parent))
 		parent.status_lb = QLabel()
 		parent.status_lb.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
 		parent.status_lb.hide()
 		parent.statusbar.addPermanentWidget(parent.status_lb, 1)
 
-		parent.clear_status_btn = QPushButton('X')
-		parent.clear_status_btn.setFixedSize(20, 20)
-		parent.clear_status_btn.setStyleSheet('''
+		parent.clear_statusbar_btn = QPushButton('X')
+		parent.clear_statusbar_btn.setFixedSize(20, 20)
+		parent.clear_statusbar_btn.setStyleSheet('''
 			QPushButton {
 				min-width: 0px;
 				max-width: 20px;
@@ -3688,10 +3690,10 @@ def setup_statusbar(parent):
 				border: none;
 			}
 		''')
-		parent.clear_status_btn.setToolTip('Dismiss message')
-		parent.clear_status_btn.hide()
-		parent.clear_status_btn.clicked.connect(partial(utilities.clear_status_warning, parent))
-		parent.statusbar.addPermanentWidget(parent.clear_status_btn)
+		parent.clear_statusbar_btn.setToolTip('Dismiss message')
+		parent.clear_statusbar_btn.hide()
+		parent.clear_statusbar_btn.clicked.connect(partial(utilities.clear_status_warning, parent))
+		parent.statusbar.addPermanentWidget(parent.clear_statusbar_btn)
 
 		parent.status_timer = QTimer(parent)
 		parent.status_timer.setSingleShot(True)

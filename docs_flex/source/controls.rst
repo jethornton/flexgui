@@ -46,6 +46,7 @@ with the joint number or `Axis Index`_. More controls are in :doc:`tools`.
 	Clear Error History, clear_errors_pb, Clears the Errors text box
 	Copy Error History, copy_errors_pb, Copy the Errors to the clipboard
 	Clear Information History, clear_info_pb, Clears the Information text box
+	Clear Statusbar Message, clear_status_pb, Clears the message in the Statusbar
 	Show HAL, show_hal_pb, Runs the Show HAL program
 	HAL Meter, hal_meter_pb, Runs the HAL Meter program
 	HAL Scope, hal_scope_pb, Runs the HAL Scope program

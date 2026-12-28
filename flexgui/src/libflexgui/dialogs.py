@@ -361,7 +361,7 @@ def status_warning(parent, msg, level='Warning'):
 
 	parent.status_timer.stop()
 	parent.status_lb.show()
-	parent.clear_status_btn.show()
+	parent.clear_statusbar_btn.show()
 
 	clean_msg = str(msg).replace('\n', ' ').strip()
 

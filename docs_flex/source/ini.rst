@@ -566,8 +566,9 @@ Statusbar
 ---------
 
 Statusbar messages by default stay on until dismissed by pressing the X in the
-right corner. To add a display time for statusbar messages add the following to
-the [FLEXGUI] section and specify the number of seconds to display the message.
+right corner of the statusbar or if the `clear_status_pb` is found pressing it.
+To add a timeout for statusbar messages add the following to the [FLEXGUI]
+section and specify the number of seconds to display the message.
 
 .. code-block:: ini
 

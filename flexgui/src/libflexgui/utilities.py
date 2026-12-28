@@ -1025,6 +1025,6 @@ def clear_status_warning(parent):
 	parent.status_timer.stop()
 	parent.status_lb.clear()
 	parent.status_lb.hide()
-	parent.clear_status_btn.hide()
+	parent.clear_statusbar_btn.hide()
 	parent.statusbar.setStyleSheet('')
 
