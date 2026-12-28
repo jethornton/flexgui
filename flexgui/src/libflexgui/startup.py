@@ -3393,7 +3393,7 @@ def setup_plotter(parent):
 					utilities.sync_toolbuttons(parent, v)
 				))
 
-		# Setup Plotter Grid Toggle # FIXME add view_grid_pb
+		# Setup Plotter Grid Toggle
 		default_grid_size = 0.0
 		menu = parent.findChild(QAction, 'actionGrids') or parent.findChild(QMenu, 'actionGrids')
 		if 'view_grid_cb' in parent.child_names:
