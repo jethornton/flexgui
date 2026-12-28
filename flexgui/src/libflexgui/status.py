@@ -246,7 +246,8 @@ def update(parent):
 
 		if aborted_axes:
 			axes_str = ', '.join(aborted_axes)
-			dialogs.status_warning(parent, f'{axes_str} incremental jog not completed!', 'Error')
+			axis_label = 'axes' if ',' in axes_str else 'axis'
+			dialogs.status_warning(parent, f'Incremental jog aborted for {axis_label} {axes_str}!', 'Error')
 
 	#### NC CODES CHANGE ####
 	if parent.g_codes != parent.status.gcodes:

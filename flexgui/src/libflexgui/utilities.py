@@ -1021,9 +1021,10 @@ def update_grid_size(parent, grid_size):
 			else:
 				action.setChecked(False)
 
-def on_status_message_changed(parent, msg):
-	if not msg:
-		parent.statusbar.setStyleSheet('')
-		parent.clear_status_btn.hide()
-
+def clear_status_warning(parent):
+	parent.status_timer.stop()
+	parent.status_lb.clear()
+	parent.status_lb.hide()
+	parent.clear_status_btn.hide()
+	parent.statusbar.setStyleSheet('')
 

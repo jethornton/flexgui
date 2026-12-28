@@ -3669,6 +3669,11 @@ def setup_tabs(parent):
 
 def setup_statusbar(parent):
 	if 'statusbar' in parent.child_names:
+		parent.status_lb = QLabel()
+		parent.status_lb.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+		parent.status_lb.hide()
+		parent.statusbar.addPermanentWidget(parent.status_lb, 1)
+
 		parent.clear_status_btn = QPushButton('X')
 		parent.clear_status_btn.setFixedSize(20, 20)
 		parent.clear_status_btn.setStyleSheet('''
@@ -3683,11 +3688,13 @@ def setup_statusbar(parent):
 				border: none;
 			}
 		''')
-
 		parent.clear_status_btn.setToolTip('Dismiss message')
 		parent.clear_status_btn.hide()
-		parent.clear_status_btn.clicked.connect(parent.statusbar.clearMessage)
+		parent.clear_status_btn.clicked.connect(partial(utilities.clear_status_warning, parent))
 		parent.statusbar.addPermanentWidget(parent.clear_status_btn)
-		parent.statusbar.messageChanged.connect(partial(utilities.on_status_message_changed, parent))
+
+		parent.status_timer = QTimer(parent)
+		parent.status_timer.setSingleShot(True)
+		parent.status_timer.timeout.connect(partial(utilities.clear_status_warning, parent))
 
 
