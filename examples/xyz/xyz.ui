@@ -24,34 +24,10 @@
        <enum>QFrame::Raised</enum>
       </property>
       <layout class="QGridLayout" name="gridLayout_10">
-       <item row="0" column="0">
-        <widget class="QPushButton" name="run_pb">
-         <property name="text">
-          <string>Run</string>
-         </property>
-         <property name="led_indicator" stdset="0">
-          <bool>true</bool>
-         </property>
-        </widget>
-       </item>
-       <item row="0" column="1">
-        <widget class="QPushButton" name="run_from_line_pb">
-         <property name="text">
-          <string>Run from Line</string>
-         </property>
-        </widget>
-       </item>
        <item row="0" column="5">
         <widget class="QPushButton" name="stop_pb">
          <property name="text">
           <string>Stop</string>
-         </property>
-        </widget>
-       </item>
-       <item row="0" column="3">
-        <widget class="QPushButton" name="pause_pb">
-         <property name="text">
-          <string>Pause</string>
          </property>
         </widget>
        </item>
@@ -62,10 +38,42 @@
          </property>
         </widget>
        </item>
+       <item row="0" column="0">
+        <widget class="QPushButton" name="run_pb">
+         <property name="text">
+          <string>Run</string>
+         </property>
+         <property name="led_indicator" stdset="0">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
        <item row="0" column="4">
         <widget class="QPushButton" name="resume_pb">
          <property name="text">
           <string>Resume</string>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QPushButton" name="run_from_line_pb">
+         <property name="text">
+          <string>Run from Line</string>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="3">
+        <widget class="QPushButton" name="pause_pb">
+         <property name="text">
+          <string>Pause</string>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="6">
+        <widget class="QPushButton" name="clear_status_pb">
+         <property name="text">
+          <string>Clear
+Statusbar</string>
          </property>
         </widget>
        </item>
