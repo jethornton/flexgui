@@ -870,7 +870,7 @@ Statusbar</string>
     <item row="3" column="0" colspan="3">
      <widget class="QTabWidget" name="tabWidget">
       <property name="currentIndex">
-       <number>0</number>
+       <number>2</number>
       </property>
       <widget class="QWidget" name="tab_2">
        <attribute name="title">
@@ -1160,7 +1160,7 @@ Statusbar</string>
         <item row="1" column="1">
          <widget class="QTabWidget" name="tabWidget_6">
           <property name="sizePolicy">
-           <sizepolicy hsizetype="Minimum" vsizetype="Preferred">
+           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
             <horstretch>0</horstretch>
             <verstretch>0</verstretch>
            </sizepolicy>
@@ -1173,12 +1173,12 @@ Statusbar</string>
           </property>
           <property name="maximumSize">
            <size>
-            <width>200</width>
+            <width>275</width>
             <height>16777215</height>
            </size>
           </property>
           <property name="currentIndex">
-           <number>0</number>
+           <number>3</number>
           </property>
           <widget class="QWidget" name="tab_18">
            <attribute name="title">
@@ -1231,6 +1231,13 @@ Statusbar</string>
              <widget class="QPushButton" name="view_clear_pb">
               <property name="text">
                <string>Clear Live Plot</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="view_zoom_extents_pb">
+              <property name="text">
+               <string>Zoom to Extents</string>
               </property>
              </widget>
             </item>
@@ -1336,6 +1343,74 @@ Statusbar</string>
              <widget class="QCheckBox" name="view_overlay_cb">
               <property name="text">
                <string>View Overlay</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+          <widget class="QWidget" name="tab_7">
+           <attribute name="title">
+            <string>Touch</string>
+           </attribute>
+           <layout class="QGridLayout" name="gridLayout_25">
+            <item row="1" column="0">
+             <widget class="QPushButton" name="touch_pan_pb">
+              <property name="text">
+               <string>Pan</string>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="0">
+             <widget class="QPushButton" name="touch_rotate_pb">
+              <property name="text">
+               <string>Rotate</string>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="0">
+             <spacer name="verticalSpacer_2">
+              <property name="orientation">
+               <enum>Qt::Vertical</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>20</width>
+                <height>40</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+            <item row="3" column="0">
+             <widget class="QPushButton" name="touch_zoom_pb">
+              <property name="text">
+               <string>Zoom</string>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="2">
+             <spacer name="horizontalSpacer_2">
+              <property name="orientation">
+               <enum>Qt::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>40</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+            <item row="1" column="1">
+             <widget class="QPushButton" name="touch_zoom_in_pb">
+              <property name="text">
+               <string>Zoom In</string>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="1">
+             <widget class="QPushButton" name="touch_zoom_out_pb">
+              <property name="text">
+               <string>Zoom Out</string>
               </property>
              </widget>
             </item>
