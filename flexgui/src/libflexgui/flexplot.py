@@ -1,4 +1,4 @@
-import os, re, shutil, tempfile
+import os, re, shutil, tempfile, math
 
 from PyQt6.QtCore import pyqtSignal, QSize, Qt, QTimer
 from PyQt6.QtGui import QColor, QSurfaceFormat
@@ -16,7 +16,6 @@ import linuxcnc
 import gcode
 
 from libflexgui import dialogs
-
 
 # LinuxCNC/linuxcnc#4293 (merged 2026-08-12, not in any release as of 2.9.10)
 # rewrote the preview renderer for an OpenGL 3.3 core profile, replacing the
@@ -149,7 +148,7 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 		_thread.start_new_thread(self.logger.start, (.01,))
 		glcanon.GlCanonDraw.__init__(self, stat, self.logger)
 		glcanon.GlCanonDraw.init_glcanondraw(self,trajcoordinates=trajcoordinates,
-							  kinsmodule=kinsmodule)
+			kinsmodule=kinsmodule)
 
 		# set defaults
 		self.display_loaded = False
@@ -338,7 +337,7 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 			if result > gcode.MIN_ERROR:
 				self.report_gcode_error(result, seq, filename)
 			self.logger.set_depth(self.from_internal_linear_unit(self.get_foam_z()),
-					   self.from_internal_linear_unit(self.get_foam_w()))
+				self.from_internal_linear_unit(self.get_foam_w()))
 			self.calculate_gcode_properties(canon)
 		except Exception as e:
 			self.gcode_properties = None
@@ -437,8 +436,8 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 			g1 = (sum(dist(l[1][:3], l[2][:3]) for l in canon.feed) +
 				sum(dist(l[1][:3], l[2][:3]) for l in canon.arcfeed))
 			gt = (sum(dist(l[1][:3], l[2][:3])/min(mf, l[3]) for l in canon.feed) +
-				sum(dist(l[1][:3], l[2][:3])/min(mf, l[3])  for l in canon.arcfeed) +
-				sum(dist(l[1][:3], l[2][:3])/mf  for l in canon.traverse) +
+				sum(dist(l[1][:3], l[2][:3])/min(mf, l[3]) for l in canon.arcfeed) +
+				sum(dist(l[1][:3], l[2][:3])/mf for l in canon.traverse) +
 				canon.dwell_time
 				)
 
@@ -690,10 +689,10 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 				posstrs.append("Extra Joints:")
 				for jno in range(self.get_num_joints() - s.num_extrajoints,
 								 self.get_num_joints()):
-					jval  = s.joint_actual_position[jno]
-					jstr  =	 "   EJ%d:% 9.4f" % (jno,jval)
+					jval = s.joint_actual_position[jno]
+					jstr =	 "   EJ%d:% 9.4f" % (jno,jval)
 					if jno >= 10:
-						jstr  = "  EJ%2d:% 9.4f" % (jno,jval)
+						jstr = "  EJ%2d:% 9.4f" % (jno,jval)
 					posstrs.append(jstr)
 
 			return limit, homed, posstrs, droposstrs
@@ -833,14 +832,14 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 
 		GL.glMatrixMode(GL.GL_PROJECTION)
 		GL.glLoadIdentity()
-		GLU.gluPerspective(self.fovy,			   # The vertical Field of View, in radians: the amount of "zoom".
+		GLU.gluPerspective(self.fovy, # The vertical Field of View, in radians: the amount of "zoom".
 													# Think "camera lens". Usually between 90 (extra wide) and 30 (quite zoomed in)
-						float(w)/float(h),		  # Aspect Ratio. Notice that 4/3 == 800/600 screen resolution
-						self.near,				  # near clipping plane. Keep as big as possible, or you'll get precision issues.
-						self.far + self.distance)   # Far clipping plane. Keep as little as possible.
-		GLU.gluLookAt(0, 0, self.distance,  # the position of your camera, in world space
-			0, 0, 0,						# where you want to look at, in world space
-			0., 1., 0.)					 # probably glm::vec3(0,1,0), but (0,-1,0) would make you looking upside-down
+						float(w)/float(h), # Aspect Ratio. Notice that 4/3 == 800/600 screen resolution
+						self.near, # near clipping plane. Keep as big as possible, or you'll get precision issues.
+						self.far + self.distance) # Far clipping plane. Keep as little as possible.
+		GLU.gluLookAt(0, 0, self.distance, # the position of your camera, in world space
+			0, 0, 0, # where you want to look at, in world space
+			0., 1., 0.) # probably glm::vec3(0,1,0), but (0,-1,0) would make you looking upside-down
 		GL.glMatrixMode(GL.GL_MODELVIEW)
 		GL.glPushMatrix()
 		try:
@@ -926,8 +925,8 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 		try:
 			self.redraw()
 		finally:
-			GL.glFlush()							   # Tidy up
-			GL.glPopMatrix()				   # Restore the matrix
+			GL.glFlush() # Tidy up
+			GL.glPopMatrix() # Restore the matrix
 
 	# override glcanon function
 	#
@@ -1058,7 +1057,7 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 		if traverse is None:
 			traverse = c[1]
 		if feed is None:
-		   feed = c[2]
+			feed = c[2]
 		if arc is None:
 			arc = c[3]
 		if toolchange is None:
@@ -1096,26 +1095,35 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 	def set_eyepoint_from_extents(self, e1, e2):
 		min_half = 1.0
 		scale = 0.5 / self.plot_zoom
-		#w = max(self.width(), 1) changed for HiDPI displays
 		w = max(self.winfo_width(), 1)
-		#h = max(self.height(), 1) changed for HiDPI displays
 		h = max(self.winfo_height(), 1)
-		if w > h:
-			d = max(min_half, e2 * scale, (e1 * scale) * h / w)
-		else:
-			d = max(min_half, e1 * scale, (e2 * scale) * w / h)
-		self.set_eyepoint(d ** 2)
+		# Ortho frustum has vertical half-span = k and horizontal half-span = k * (h / w)
+		k = max(min_half, e2 * scale, (e1 * scale) * w / h)
+		# Invert k = d ** 0.55555 (5/9) -> d = k ** 1.8 (9/5)
+		self.set_eyepoint(k ** 1.8)
 
 	def set_view_p(self):
+		# Let GlNavBase set perspective=True, reset pan/rotations, and set default angles
 		super().set_view_p()
-		# GlNavBase defaults to 1.1x padding (~91% fill); scale to match PLOT_ZOOM
-		d = (self.distance - self.zcenter) / (1.1 * self.plot_zoom)
-		self.set_eyepoint(d)
 
-	'''
-	def zoom_to_extents(self): # FIXME does this do anything?
-		self.set_current_view()
-	'''
+		# Compute exact bounding radius from extents_info() so 2.9 and 2.10 behave identically
+		mid, size = self.extents_info()
+		radius = 0.5 * math.hypot(*size)
+		if radius <= 0:
+			return
+
+		w = max(self.winfo_width(), 1)
+		h = max(self.winfo_height(), 1)
+		aspect = w / h
+
+		# Account for whichever viewport axis is tighter (horizontal vs vertical FOV)
+		half_fovy = math.radians(self.fovy * 0.5)
+		tan_half_fov = math.tan(half_fovy)
+		if aspect < 1.0:
+			tan_half_fov *= aspect
+
+		d = radius / (tan_half_fov * self.plot_zoom)
+		self.set_eyepoint(d)
 
 	def set_prime(self, x, y):
 		if self.select_primed:
@@ -1159,7 +1167,7 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 		self.startZoom(event.pos().y())
 
 	# event.buttons = current button state
-	# event_button  = event causing button
+	# event_button = event causing button
 	def mouseReleaseEvent(self, event):
 		if event.button() & self._buttonList[0]:
 			if self._mousemoved == False:
