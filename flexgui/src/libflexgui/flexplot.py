@@ -280,9 +280,10 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 
 	# when shown for the first time make sure display is set to the default view
 	def showEvent(self, event):
-		super(emc_plot, self).showEvent(event)
-		if not self.display_loaded and self.initialised:
+		if not self.display_loaded:
+			super(emc_plot ,self).showEvent(event)
 			self.set_current_view()
+			#self.zoom_to_extents()
 			self.display_loaded = True
 
 	def load(self, filename = None):
@@ -292,8 +293,6 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 			filename = s.file
 		elif not filename and not s.file:
 			return
-
-		is_new_file = (filename != self._current_file)
 
 		with open(filename) as f:
 			lines = f.readlines()
@@ -316,7 +315,6 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 
 		td = tempfile.mkdtemp()
 		self._current_file = filename
-		canon = None
 		try:
 			random = int(self.inifile.find("EMCIO", "RANDOM_TOOLCHANGER") or 0)
 			arcdivision = int(self.inifile.find("DISPLAY", "ARCDIVISION") or 64)
@@ -327,9 +325,6 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 								self.lathe_option,
 								s, text, random, i,
 								progress, arcdivision)
-			if GL3_RENDERER and hasattr(glcanon, 'program_time'):
-				canon.motion_limits = glcanon.program_time.MachineLimits.from_ini(self.inifile)
-
 			# monkey patched function to call ours
 			canon.output_notify_message = self.output_notify_message
 			parameter = self.inifile.find("RS274NGC", "PARAMETER_FILE")
@@ -355,9 +350,6 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 				progress.done()
 			except UnboundLocalError:
 				pass
-
-		if is_new_file:
-			self.set_current_view()
 		self._redraw()
 
 	# load() calls this when the program has an error
@@ -440,23 +432,15 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 				conv = 1
 
 			mf = max_speed
-			if GL3_RENDERER:
-				g0 = canon.g0_length
-				g1 = canon.g1_length
-				rt = canon.run_time()
-				if rt is not None:
-					gt = rt
-				else:
-					gt = (g1 / mf) + (g0 / mf) + canon.dwell_time
-			else:
-				g0 = sum(dist(l[1][:3], l[2][:3]) for l in canon.traverse)
-				g1 = (sum(dist(l[1][:3], l[2][:3]) for l in canon.feed) +
-					sum(dist(l[1][:3], l[2][:3]) for l in canon.arcfeed))
-				gt = (sum(dist(l[1][:3], l[2][:3])/min(mf, l[3]) for l in canon.feed) +
-					sum(dist(l[1][:3], l[2][:3])/min(mf, l[3])  for l in canon.arcfeed) +
-					sum(dist(l[1][:3], l[2][:3])/mf  for l in canon.traverse) +
-					canon.dwell_time
-					)
+
+			g0 = sum(dist(l[1][:3], l[2][:3]) for l in canon.traverse)
+			g1 = (sum(dist(l[1][:3], l[2][:3]) for l in canon.feed) +
+				sum(dist(l[1][:3], l[2][:3]) for l in canon.arcfeed))
+			gt = (sum(dist(l[1][:3], l[2][:3])/min(mf, l[3]) for l in canon.feed) +
+				sum(dist(l[1][:3], l[2][:3])/min(mf, l[3])  for l in canon.arcfeed) +
+				sum(dist(l[1][:3], l[2][:3])/mf  for l in canon.traverse) +
+				canon.dwell_time
+				)
 
 			props['g0'] = "%f %s".replace("%f", fmt) % (self.from_internal_linear_unit(g0, conv), units)
 			props['g1'] = "%f %s".replace("%f", fmt) % (self.from_internal_linear_unit(g1, conv), units)
@@ -500,6 +484,13 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 
 	# setup details when window shows
 	def realize(self):
+		self.set_current_view()
+		#self.zoom_to_extents()
+		# if user view has not been preset - set it now
+		# as it's in a reasonable place
+		if not self._presetFlag:
+			self.recordCurrentViewSettings()
+
 		s = self.stat
 		try:
 			s.poll()
@@ -508,16 +499,7 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 		self._current_file = None
 		self.set_font(False)
 		glcanon.GlCanonDraw.realize(self)
-		if s.file:
-			self.load()
-		else:
-			self.set_current_view()
-		self.display_loaded = True
-
-		# if user view has not been preset - set it now
-		# as it's in a reasonable place
-		if not self._presetFlag:
-			self.recordCurrentViewSettings()
+		if s.file: self.load()
 
 	# getter / setters
 	def get_font_info(self):
@@ -696,7 +678,7 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 				pos=0
 				for i in range(9):
 					if s.axis_mask & (1<<i): pos +=1
-				if self.is_lathe():
+				if self.is_lathe:
 					pos +=1
 				droposstrs.insert(pos, " " + self.dro_vel % (spd))
 
@@ -761,8 +743,7 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 	def initializeGL(self):
 		#self.object = self.makeObject()
 		self.realize()
-		if not GL3_RENDERER:
-			GL.glEnable(GL.GL_CULL_FACE)
+		GL.glEnable(GL.GL_CULL_FACE)
 		return
 
 	# redraws the screen aprox every 100ms
@@ -793,7 +774,6 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 
 			# clear the background; draws the gradient (if enabled) through
 			# the shader-based renderer instead of the old glBegin/glEnd quad
-			self.renderer.set_viewport(w, h)
 			self._clear_background()
 
 			# GlNavBase (glnav.py) already computes the projection/modelview
@@ -882,7 +862,6 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 			# stack and immediate-mode calls in the legacy branch below
 			# don't exist in a core-profile context, so route through the
 			# new renderer's helper methods instead
-			self.renderer.set_viewport(w, h)
 			self._clear_background()
 
 			# GlNavBase.get_projection_matrix() branches on self.perspective
@@ -1116,33 +1095,27 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 
 	def set_eyepoint_from_extents(self, e1, e2):
 		min_half = 1.0
-		zoom = max(self.plot_zoom, 0.05)
+		scale = 0.5 / self.plot_zoom
+		#w = max(self.width(), 1) changed for HiDPI displays
 		w = max(self.winfo_width(), 1)
+		#h = max(self.height(), 1) changed for HiDPI displays
 		h = max(self.winfo_height(), 1)
-		aspect = float(w) / float(h)
+		if w > h:
+			d = max(min_half, e2 * scale, (e1 * scale) * h / w)
+		else:
+			d = max(min_half, e1 * scale, (e2 * scale) * w / h)
+		self.set_eyepoint(d ** 2)
 
-		# set_view_x/y/y2/z/z2 call this BEFORE setting self.perspective = False,
-		# while set_view_p() rescales distance itself afterward — so always compute
-		# the orthographic eyepoint distance here.
-		half_h = max(min_half, e2 * 0.5, (e1 * 0.5) / aspect) / zoom
-		k = max(half_h * aspect, half_h)
-		d = k ** (1.0 / 0.55555)
-		self.set_eyepoint(d)
-
-	'''
-	If you want Perspective slightly larger (closer) than 1.6, increase 1.6 to 1.8 or 2.0.
-	If you want Perspective slightly smaller (further out), decrease 1.6 to 1.4.
-	'''
 	def set_view_p(self):
 		super().set_view_p()
-		# GlNavBase.set_view_p() computes distance using 1.1x padding;
-		# rescale by plot_zoom so perspective matches orthographic framing
-		d = (self.distance - self.zcenter) / (1.8 * max(self.plot_zoom, 0.05))
+		# GlNavBase defaults to 1.1x padding (~91% fill); scale to match PLOT_ZOOM
+		d = (self.distance - self.zcenter) / (1.1 * self.plot_zoom)
 		self.set_eyepoint(d)
 
-	# this can be called by a touch screen push button
-	def zoom_to_extents(self):
+	'''
+	def zoom_to_extents(self): # FIXME does this do anything?
 		self.set_current_view()
+	'''
 
 	def set_prime(self, x, y):
 		if self.select_primed:
