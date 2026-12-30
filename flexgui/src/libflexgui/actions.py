@@ -156,7 +156,6 @@ def action_reload(parent): # actionReload
 	if 'plot_widget' in parent.child_names:
 		if nc_code_file:
 			parent.plotter.clear_live_plotter()
-			parent.plotter.update()
 			parent.plotter.load(nc_code_file)
 
 	# This updates the LED buttons
