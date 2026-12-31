@@ -349,6 +349,7 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 				progress.done()
 			except UnboundLocalError:
 				pass
+		self.set_current_view()
 		self._redraw()
 
 	# load() calls this when the program has an error
@@ -541,10 +542,16 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 	def get_a_axis_wrapped(self): return self.a_axis_wrapped
 	def get_b_axis_wrapped(self): return self.b_axis_wrapped
 	def get_c_axis_wrapped(self): return self.c_axis_wrapped
+
 	def set_current_view(self):
 		if self.current_view not in ['p', 'x', 'y', 'y2', 'z', 'z2']:
 			return
-		return getattr(self, 'set_view_%s' % self.current_view)()
+		self.activate()
+		try:
+			return getattr(self, 'set_view_%s' % self.current_view)()
+		finally:
+			self.deactivate()
+
 	def clear_live_plotter(self):
 		self.logger.clear()
 		self.update()
