@@ -1,6 +1,6 @@
 # Flex GUI
 
-<img src='./images/FlexGUI-blackbg.png'>
+![FlexGUI](images/FlexGUI-blackbg.png)
 
 A flexible GUI for LinuxCNC
 
