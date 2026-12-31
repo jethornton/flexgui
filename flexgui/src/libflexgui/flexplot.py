@@ -935,28 +935,6 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 			GL.glFlush() # Tidy up
 			GL.glPopMatrix() # Restore the matrix
 
-	# override glcanon function
-	#
-	# NOTE: this is a legacy-only hook. It's a fixed-function-lighting
-	# callback that the *old* glcanon.GlCanonDraw.redraw() invokes as part
-	# of its drawing sequence; the new OpenGL 3.3 core-profile redraw()
-	# resolves per-primitive color/lighting inside its own shaders
-	# (rs274.glcanon_bake) and never calls this method at all. No
-	# GL3_RENDERER branch is needed here -- under the new renderer this
-	# function is simply dead code that nothing ever invokes.
-	def basic_lighting(self):
-		GL.glLightfv(GL.GL_LIGHT0, GL.GL_POSITION, (1, -1, 1, 0))
-		GL.glLightfv(GL.GL_LIGHT0, GL.GL_AMBIENT, self.colors['tool_ambient'] + (0,))
-		GL.glLightfv(GL.GL_LIGHT0, GL.GL_DIFFUSE, self.colors['tool_diffuse'] + (0,))
-		GL.glMaterialfv(GL.GL_FRONT_AND_BACK, GL.GL_AMBIENT, (.6,.6,.6,0))
-		GL.glMaterialfv(GL.GL_FRONT_AND_BACK, GL.GL_DIFFUSE, (1,1,1,0))
-		GL.glEnable(GL.GL_LIGHTING)
-		GL.glEnable(GL.GL_LIGHT0)
-		GL.glDepthFunc(GL.GL_LESS)
-		GL.glEnable(GL.GL_DEPTH_TEST)
-		GL.glMatrixMode(GL.GL_MODELVIEW)
-		GL.glLoadIdentity()
-
 	# --- GL3_RENDERER-only helpers ---
 	# These are only ever called from the GL3_RENDERER branches of
 	# redraw_perspective()/redraw_ortho() above, so they don't need an
