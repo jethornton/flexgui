@@ -7,7 +7,6 @@ debian/flexgui*
 debian/debhelper-build-stamp
 *.bak
 *halshow.preferences
-images
 info
 subroutines
 scripts
