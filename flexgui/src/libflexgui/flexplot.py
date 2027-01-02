@@ -160,6 +160,7 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 		self.maxlat = 90
 
 		self._current_file = None
+		self._program_file = None
 		self.gcode_properties = None
 		self.highlight_line = None
 		self.program_alpha = False
@@ -243,6 +244,14 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 		self.timer.timeout.connect(self.poll)
 		self.timer.start(100)
 
+	# While a program runs stat.file is the file of the move being executed,
+	# which can be a subroutine or remap file. Only trust it when idle.
+	def program_file(self):
+		s = self.stat
+		if s.interp_state == linuxcnc.INTERP_IDLE or not self._program_file:
+			self._program_file = s.file
+		return self._program_file
+
 	def poll(self):
 		s = self.stat
 		try:
@@ -265,12 +274,13 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 			s.tool_offset
 		)
 
-		if fingerprint[9:12] != self.fingerprint[9:12] or s.file != self._current_file:
+		program_file = self.program_file()
+		if fingerprint[9:12] != self.fingerprint[9:12] or program_file != self._current_file:
 			if self.display_loaded:
 				self.load()
 
-		if self._current_file != s.file:
-			self._current_file = s.file
+		if self._current_file != program_file:
+			self._current_file = program_file
 
 		if fingerprint != self.fingerprint:
 			self.fingerprint = fingerprint
@@ -288,9 +298,11 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 	def load(self, filename = None):
 		s = self.stat
 		s.poll()
-		if not filename and s.file:
-			filename = s.file
-		elif not filename and not s.file:
+		if filename:
+			self._program_file = filename
+		else:
+			filename = self.program_file()
+		if not filename:
 			return
 
 		with open(filename) as f:
@@ -499,7 +511,7 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 		self._current_file = None
 		self.set_font(False)
 		glcanon.GlCanonDraw.realize(self)
-		if s.file: self.load()
+		if self.program_file(): self.load()
 
 	# getter / setters
 	def get_font_info(self):
