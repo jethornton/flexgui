@@ -1,5 +1,5 @@
-import os, re, shutil, tempfile, math
 
+# Dec 4, 2026
 from PyQt6.QtCore import pyqtSignal, QSize, Qt, QTimer
 from PyQt6.QtGui import QColor, QSurfaceFormat
 from PyQt6.QtOpenGLWidgets import QOpenGLWidget
@@ -15,7 +15,10 @@ from rs274 import interpret
 import linuxcnc
 import gcode
 
-from libflexgui import dialogs
+import re
+import tempfile
+import shutil
+import os
 
 # LinuxCNC/linuxcnc#4293 (merged 2026-08-12, not in any release as of 2.9.10)
 # rewrote the preview renderer for an OpenGL 3.3 core profile, replacing the
@@ -104,8 +107,6 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 
 	def __init__(self, parent=None):
 		super(emc_plot,self).__init__(parent)
-		self.main_window = parent # the layout reparents the plot, errors go to the window
-		self.plot_zoom = getattr(parent, 'plot_zoom', 0.75)
 		if GL3_RENDERER:
 			# a core profile context is required by the new shader-based
 			# renderer, and rejects the legacy immediate-mode calls below
@@ -148,7 +149,7 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 		_thread.start_new_thread(self.logger.start, (.01,))
 		glcanon.GlCanonDraw.__init__(self, stat, self.logger)
 		glcanon.GlCanonDraw.init_glcanondraw(self,trajcoordinates=trajcoordinates,
-			kinsmodule=kinsmodule)
+							  kinsmodule=kinsmodule)
 
 		# set defaults
 		self.display_loaded = False
@@ -337,7 +338,7 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 			if result > gcode.MIN_ERROR:
 				self.report_gcode_error(result, seq, filename)
 			self.logger.set_depth(self.from_internal_linear_unit(self.get_foam_z()),
-				self.from_internal_linear_unit(self.get_foam_w()))
+					   self.from_internal_linear_unit(self.get_foam_w()))
 			self.calculate_gcode_properties(canon)
 		except Exception as e:
 			self.gcode_properties = None
@@ -349,21 +350,7 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 				progress.done()
 			except UnboundLocalError:
 				pass
-		self.set_current_view()
 		self._redraw()
-
-	# load() calls this when the program has an error
-	def report_gcode_error(self, result, seq, filename):
-		msg = (f'G-code error in {os.path.basename(filename)} near line {seq}: '
-			f'{gcode.strerror(result)}')
-		parent = self.main_window
-		if parent is None or not hasattr(parent, 'child_names'):
-			print(msg)
-			return
-		if 'errors_pte' in parent.child_names:
-			parent.errors_pte.appendPlainText('Error')
-			parent.errors_pte.appendPlainText(msg)
-		dialogs.status_warning(parent, msg, level='Error')
 
 	# monkey patched function from StatCanon class
 	def output_notify_message(self, message):
@@ -437,8 +424,8 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 			g1 = (sum(dist(l[1][:3], l[2][:3]) for l in canon.feed) +
 				sum(dist(l[1][:3], l[2][:3]) for l in canon.arcfeed))
 			gt = (sum(dist(l[1][:3], l[2][:3])/min(mf, l[3]) for l in canon.feed) +
-				sum(dist(l[1][:3], l[2][:3])/min(mf, l[3]) for l in canon.arcfeed) +
-				sum(dist(l[1][:3], l[2][:3])/mf for l in canon.traverse) +
+				sum(dist(l[1][:3], l[2][:3])/min(mf, l[3])  for l in canon.arcfeed) +
+				sum(dist(l[1][:3], l[2][:3])/mf  for l in canon.traverse) +
 				canon.dwell_time
 				)
 
@@ -542,19 +529,19 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 	def get_a_axis_wrapped(self): return self.a_axis_wrapped
 	def get_b_axis_wrapped(self): return self.b_axis_wrapped
 	def get_c_axis_wrapped(self): return self.c_axis_wrapped
-
 	def set_current_view(self):
 		if self.current_view not in ['p', 'x', 'y', 'y2', 'z', 'z2']:
 			return
-		self.activate()
-		try:
-			return getattr(self, 'set_view_%s' % self.current_view)()
-		finally:
-			self.deactivate()
-
+		return getattr(self, 'set_view_%s' % self.current_view)()
 	def clear_live_plotter(self):
 		self.logger.clear()
 		self.update()
+
+	def winfo_width(self):
+		return self.geometry().width()
+
+	def winfo_height(self):
+		return self.geometry().height()
 
 	def activate(self):
 		self.makeCurrent()
@@ -564,18 +551,6 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 
 	def swapbuffers(self):
 		self.swapBuffers()
-
-	def winfo_scale(self):
-		# Device pixels per logical (mouse event) pixel, for glnav's panning.
-		return self.devicePixelRatioF()
-
-	def winfo_width(self):
-		# Device pixels: the area's framebuffer is allocated at the window
-		# scale, and the viewport and pick target are sized from these.
-		return int(self.width() * self.devicePixelRatioF())
-
-	def winfo_height(self):
-		return int(self.height() * self.devicePixelRatioF())
 
 	# redirect for conversion from pygtk to pyqt
 	# gcannon assumes this function name
@@ -696,10 +671,10 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 				posstrs.append("Extra Joints:")
 				for jno in range(self.get_num_joints() - s.num_extrajoints,
 								 self.get_num_joints()):
-					jval = s.joint_actual_position[jno]
-					jstr =	 "   EJ%d:% 9.4f" % (jno,jval)
+					jval  = s.joint_actual_position[jno]
+					jstr  =	 "   EJ%d:% 9.4f" % (jno,jval)
 					if jno >= 10:
-						jstr = "  EJ%2d:% 9.4f" % (jno,jval)
+						jstr  = "  EJ%2d:% 9.4f" % (jno,jval)
 					posstrs.append(jstr)
 
 			return limit, homed, posstrs, droposstrs
@@ -839,14 +814,14 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 
 		GL.glMatrixMode(GL.GL_PROJECTION)
 		GL.glLoadIdentity()
-		GLU.gluPerspective(self.fovy, # The vertical Field of View, in radians: the amount of "zoom".
+		GLU.gluPerspective(self.fovy,			   # The vertical Field of View, in radians: the amount of "zoom".
 													# Think "camera lens". Usually between 90 (extra wide) and 30 (quite zoomed in)
-						float(w)/float(h), # Aspect Ratio. Notice that 4/3 == 800/600 screen resolution
-						self.near, # near clipping plane. Keep as big as possible, or you'll get precision issues.
-						self.far + self.distance) # Far clipping plane. Keep as little as possible.
-		GLU.gluLookAt(0, 0, self.distance, # the position of your camera, in world space
-			0, 0, 0, # where you want to look at, in world space
-			0., 1., 0.) # probably glm::vec3(0,1,0), but (0,-1,0) would make you looking upside-down
+						float(w)/float(h),		  # Aspect Ratio. Notice that 4/3 == 800/600 screen resolution
+						self.near,				  # near clipping plane. Keep as big as possible, or you'll get precision issues.
+						self.far + self.distance)   # Far clipping plane. Keep as little as possible.
+		GLU.gluLookAt(0, 0, self.distance,  # the position of your camera, in world space
+			0, 0, 0,						# where you want to look at, in world space
+			0., 1., 0.)					 # probably glm::vec3(0,1,0), but (0,-1,0) would make you looking upside-down
 		GL.glMatrixMode(GL.GL_MODELVIEW)
 		GL.glPushMatrix()
 		try:
@@ -932,8 +907,30 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 		try:
 			self.redraw()
 		finally:
-			GL.glFlush() # Tidy up
-			GL.glPopMatrix() # Restore the matrix
+			GL.glFlush()							   # Tidy up
+			GL.glPopMatrix()				   # Restore the matrix
+
+	# override glcanon function
+	#
+	# NOTE: this is a legacy-only hook. It's a fixed-function-lighting
+	# callback that the *old* glcanon.GlCanonDraw.redraw() invokes as part
+	# of its drawing sequence; the new OpenGL 3.3 core-profile redraw()
+	# resolves per-primitive color/lighting inside its own shaders
+	# (rs274.glcanon_bake) and never calls this method at all. No
+	# GL3_RENDERER branch is needed here -- under the new renderer this
+	# function is simply dead code that nothing ever invokes.
+	def basic_lighting(self):
+		GL.glLightfv(GL.GL_LIGHT0, GL.GL_POSITION, (1, -1, 1, 0))
+		GL.glLightfv(GL.GL_LIGHT0, GL.GL_AMBIENT, self.colors['tool_ambient'] + (0,))
+		GL.glLightfv(GL.GL_LIGHT0, GL.GL_DIFFUSE, self.colors['tool_diffuse'] + (0,))
+		GL.glMaterialfv(GL.GL_FRONT_AND_BACK, GL.GL_AMBIENT, (.6,.6,.6,0))
+		GL.glMaterialfv(GL.GL_FRONT_AND_BACK, GL.GL_DIFFUSE, (1,1,1,0))
+		GL.glEnable(GL.GL_LIGHTING)
+		GL.glEnable(GL.GL_LIGHT0)
+		GL.glDepthFunc(GL.GL_LESS)
+		GL.glEnable(GL.GL_DEPTH_TEST)
+		GL.glMatrixMode(GL.GL_MODELVIEW)
+		GL.glLoadIdentity()
 
 	# --- GL3_RENDERER-only helpers ---
 	# These are only ever called from the GL3_RENDERER branches of
@@ -985,12 +982,10 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 
 	# resizes the view to fit the window
 	def resizeGL(self, width, height):
-		dpr = self.devicePixelRatioF()
-		w = int(width * dpr)
-		h = int(height * dpr)
-		if w <= 0 or h <= 0:
+		side = min(width, height)
+		if side < 0:
 			return
-		GL.glViewport(0, 0, w, h)
+		GL.glViewport((width - side) // 2, (height - side) // 2, side, side)
 
 		if GL3_RENDERER:
 			# no fixed-function matrix stack to touch under a core-profile
@@ -1042,7 +1037,7 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 		if traverse is None:
 			traverse = c[1]
 		if feed is None:
-			feed = c[2]
+		   feed = c[2]
 		if arc is None:
 			arc = c[3]
 		if toolchange is None:
@@ -1061,54 +1056,22 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 		except Exception as e:
 			pass
 
-	################
+	####################################
 	# view controls
-	################
+	####################################
 	def extents_info(self):
 		if self._current_file and getattr(self, 'canon', None):
-			# if a file is loaded the center is the center of the plot
 			min_ext = self.canon.min_extents
 			max_ext = self.canon.max_extents
 		else:
-			# if no file the center is the center of the soft limits
 			min_ext, max_ext = self.soft_limits()
 
 		mid = [(a + b) / 2.0 for a, b in zip(max_ext, min_ext)]
 		size = [(a - b) for a, b in zip(max_ext, min_ext)]
 		return mid, size
 
-	def set_eyepoint_from_extents(self, e1, e2):
-		min_half = 1.0
-		scale = 0.5 / self.plot_zoom
-		w = max(self.winfo_width(), 1)
-		h = max(self.winfo_height(), 1)
-		# Ortho frustum has vertical half-span = k and horizontal half-span = k * (h / w)
-		k = max(min_half, e2 * scale, (e1 * scale) * w / h)
-		# Invert k = d ** 0.55555 (5/9) -> d = k ** 1.8 (9/5)
-		self.set_eyepoint(k ** 1.8)
-
-	def set_view_p(self):
-		# Let GlNavBase set perspective=True, reset pan/rotations, and set default angles
-		super().set_view_p()
-
-		# Compute exact bounding radius from extents_info() so 2.9 and 2.10 behave identically
-		mid, size = self.extents_info()
-		radius = 0.5 * math.hypot(*size)
-		if radius <= 0:
-			return
-
-		w = max(self.winfo_width(), 1)
-		h = max(self.winfo_height(), 1)
-		aspect = w / h
-
-		# Account for whichever viewport axis is tighter (horizontal vs vertical FOV)
-		half_fovy = math.radians(self.fovy * 0.5)
-		tan_half_fov = math.tan(half_fovy)
-		if aspect < 1.0:
-			tan_half_fov *= aspect
-
-		d = radius / (tan_half_fov * self.plot_zoom)
-		self.set_eyepoint(d)
+	def zoom_to_extents(self):
+		self.set_current_view()
 
 	def set_prime(self, x, y):
 		if self.select_primed:
@@ -1119,7 +1082,7 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 	def select_prime(self, x, y):
 		self.select_primed = x, y
 
-	# If the g code program is large the display pauses plotting update 
+	# If the hcode program is large the display pauses plotting update 
 	# while searching. probably needs a thread or compiled code.
 	# the actual opengl search is in glcanon.py, GlCanonDraw: select()
 	def select_fire(self):
@@ -1127,9 +1090,7 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 		if not self.select_primed: return
 		x, y = self.select_primed
 		self.select_primed = None
-		scale = self.winfo_scale()
-		#self.select(x, y) removed for HiDPI displays
-		self.select(int(x * scale), int(y * scale))
+		self.select(x, y)
 
 	def select_cancel(self, widget=None, event=None):
 		self.select_primed = None
@@ -1152,7 +1113,7 @@ class emc_plot(QOpenGLWidget, glcanon.GlCanonDraw, glnav.GlNavBase):
 		self.startZoom(event.pos().y())
 
 	# event.buttons = current button state
-	# event_button = event causing button
+	# event_button  = event causing button
 	def mouseReleaseEvent(self, event):
 		if event.button() & self._buttonList[0]:
 			if self._mousemoved == False:
