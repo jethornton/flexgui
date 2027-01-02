@@ -1,4 +1,4 @@
-# Dec 30, 2026 this still works and is better than 12-29 with scale
+# Dec 30, 2026 This one works
 import os, re, shutil, tempfile, math
 
 from PyQt6.QtCore import pyqtSignal, QSize, Qt, QTimer
